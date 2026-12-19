@@ -6,7 +6,7 @@ export const PROJECTS = [
     link: "https://getzapcode.org/",
     github: "https://github.com/aprameya-official/ZapCODE-Showcase",
     featured: true,
-    img_src: "/images/projects/ZapCODE.png",
+    img_src: "/images/projects/ZapCODE.webp",
   },
   {
     title: "ATS Precision",
@@ -15,7 +15,7 @@ export const PROJECTS = [
     link: "https://ats-precision.vercel.app/",
     github: "https://github.com/aprameya-official/ATS-Precision",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
-    img_src: "/images/projects/ATS-Precision.png",
+    img_src: "/images/projects/ATS-Precision.webp",
   },
   {
     title: "TextCraft Pro",
@@ -24,7 +24,7 @@ export const PROJECTS = [
     link: "https://textcraftpro-pi.vercel.app/",
     github: "https://github.com/aprameya-official/TextCraftPro",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
-    img_src: "/images/projects/TextCraftPro.png",
+    img_src: "/images/projects/TextCraftPro.webp",
   },
   {
     title: "SmartBookmark",
@@ -33,20 +33,20 @@ export const PROJECTS = [
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "localStorage"],
-    img_src: "/images/projects/SmartBookmark.png",
+    img_src: "/images/projects/SmartBookmark.webp",
   },
   {
     title: "VitaSync",
     desc: "I built VitaSync with my team to help people log meals, track protein, carbs and fat, and see how their eating habits change over time.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Gemini"],
-    img_src: "/images/projects/vitasync.png",
+    img_src: "/images/projects/vitasync.webp",
   },
   {
     title: "Hospital Management",
     desc: "Patients can book appointments, doctors can check their schedules and administrators can manage records. Each person signs in to a different view.",
     github: "https://github.com/aprameya-official/HospitalManagement",
     stack: ["Java", "Spring Boot", "Spring Security", "Thymeleaf", "MySQL"],
-    img_src: "/images/projects/HMS.png",
+    img_src: "/images/projects/HMS.webp",
   },
   {
     title: "Personal Portfolio",
@@ -54,6 +54,6 @@ export const PROJECTS = [
     link: "https://aprameya-portfolio.vercel.app/",
     github: "https://github.com/aprameya-official/PersonalPortfolio",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    img_src: "/images/projects/portfolio.png",
+    img_src: "/images/projects/portfolio.webp",
   },
 ];

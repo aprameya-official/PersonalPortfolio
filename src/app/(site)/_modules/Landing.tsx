@@ -29,8 +29,8 @@ export default function Landing({ contact }: { contact: ContactCue }) {
           Software Developer at <span className="text-accent">Politikos</span>
         </h2>
         <p>
-          I build AI agents and developer tools in Hyderabad. I work with Python
-          and FastAPI on the backend and TypeScript and Next.js on the web.
+          I build AI agents and developer tools with Python, FastAPI,
+          TypeScript and Next.js.
         </p>
         <div className="hero-actions">
           <Link href="/#contacts">

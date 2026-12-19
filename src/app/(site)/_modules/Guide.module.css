@@ -33,23 +33,9 @@
   visibility: hidden;
 }
 .words {
-  --paper: color-mix(in srgb, rgb(var(--surface)), rgb(var(--accent-rgb)) 8%);
-  background: var(--paper);
-  border-radius: 22px;
   transform-origin: 50% 100%;
   position: relative;
   padding: 13px 20px 6px;
-}
-.words::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 13px;
-  height: 13px;
-  background: var(--paper);
-  border-radius: 0 0 4px;
-  transform: translateX(-50%) rotate(45deg);
 }
 @media (prefers-reduced-motion: no-preference) {
   .guide:not([data-crossing]) .words,
@@ -152,22 +138,12 @@
   }
 
   .words {
-    border-radius: 16px;
     padding: 8px 15px 4px 12px;
     transform-origin: left center;
-  }
-  .words::after {
-    left: -1px;
-    bottom: calc(50% - 6px);
-    transform: translateX(-50%) rotate(135deg);
   }
   .guide[data-side="right"] .words {
     padding: 8px 12px 4px 15px;
     transform-origin: right center;
-  }
-  .guide[data-side="right"] .words::after {
-    left: 100%;
-    transform: translateX(-50%) rotate(-45deg);
   }
   .caption {
     top: 50%;

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
   title: "Aprameya Pattnaik",
   description:
-    "Aprameya Pattnaik, Software Developer at Politikos in Hyderabad. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+    "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
   alternates: {
     canonical: "https://aprameya-portfolio.vercel.app",
   },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     url: "https://aprameya-portfolio.vercel.app",
     title: "Aprameya Pattnaik",
     description:
-      "Aprameya Pattnaik, Software Developer at Politikos in Hyderabad. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+      "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
     locale: "en_US",
     type: "website",
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Aprameya Pattnaik",
     description:
-      "Aprameya Pattnaik, Software Developer at Politikos in Hyderabad. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+      "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
   },
 
   authors: [

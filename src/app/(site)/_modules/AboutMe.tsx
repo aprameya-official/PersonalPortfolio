@@ -28,9 +28,8 @@ const AboutMe = () => {
           className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
         >
           <p>
-            I’m a Software Developer at Politikos in Hyderabad. I work with
-            clients to understand how their teams operate, then build AI agents
-            around those workflows.
+            At Politikos, I work with clients to understand how their teams
+            get things done. Then I build AI agents around those workflows.
           </p>
           <p>
             I also build retrieval-augmented generation (RAG) systems. They look
@@ -48,7 +47,7 @@ const AboutMe = () => {
         <div>
           <div className="relative hidden lg:block">
             <Img
-              src="/images/about-me.png"
+              src="/images/about-me.webp"
               alt="Aprameya Pattnaik"
               width="339"
               height="507"

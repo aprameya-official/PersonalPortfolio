@@ -27,7 +27,7 @@ const stops = [
     title: "About",
     note: "Need a hug?",
     action: "Hug the heart",
-    reply: "A hug from Hyderabad!",
+    reply: "One flipper hug, just for you!",
   },
   {
     id: "my-fun-facts",

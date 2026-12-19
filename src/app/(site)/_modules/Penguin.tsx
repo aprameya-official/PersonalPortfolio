@@ -141,7 +141,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
           {!ready && (
             <img
               className="penguin-fallback"
-              src="/images/penguin.png"
+              src="/images/penguin.webp"
               alt=""
             />
           )}

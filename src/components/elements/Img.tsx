@@ -32,6 +32,8 @@ const Img: React.FC<Props> = ({
 
   return (
     <img
+      loading={src.startsWith("/images/") ? "lazy" : undefined}
+      decoding="async"
       title={title}
       draggable={draggable}
       onError={onError}

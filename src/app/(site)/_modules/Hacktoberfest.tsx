@@ -39,7 +39,7 @@ export default function Hacktoberfest() {
         </div>
         <a href="https://dev.to/apremeya">
           <Img
-            src="/images/hacktoberfest.png"
+            src="/images/hacktoberfest.webp"
             width="1595"
             height="790"
             className="w-full h-auto border border-gray"

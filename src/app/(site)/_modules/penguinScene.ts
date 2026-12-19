@@ -14,7 +14,7 @@ export function mountPenguin(
     alpha: true,
     antialias: true,
   });
-  renderer.setPixelRatio(T.MathUtils.clamp(devicePixelRatio, 1.5, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-2.4, 2.4, 3.56, -0.28, 0.1, 30);
   camera.position.set(0, 1.22, 10);
@@ -115,6 +115,7 @@ export function mountPenguin(
     greeting = -10000;
     if (motion.matches) refresh();
   }
+  let canvasWidth = button.clientWidth;
   function draw(now: number) {
     const still = motion.matches;
     if (!still) frame = requestAnimationFrame(draw);
@@ -604,11 +605,14 @@ export function mountPenguin(
       eye.scale.y =
         0.065 + 0.935 * blink * (1 - 0.78 * crouch + 0.13 * watch + 0.1 * land);
     }
-    for (const coat of coats)
-      coat.setDrawRange(
-        0,
-        walking ? 3 * Math.floor(coat.attributes.position.count / 9) : Infinity,
-      );
+    // The randomized strands are evenly distributed. Skip subpixel
+    // detail in the smaller section guide, keeping full detail in the hero.
+    const density = home ? 1 : Math.min(1, Math.max(0.35, canvasWidth / 480));
+    const fraction = walking ? Math.min(density, 1 / 3) : density;
+    for (const coat of coats) {
+      const vertices = coat.attributes.position.count;
+      coat.setDrawRange(0, 3 * Math.floor((vertices * fraction) / 3));
+    }
     if (entryX || button.style.getPropertyValue("--step")) {
       button.style.setProperty(
         "--step",
@@ -628,7 +632,8 @@ export function mountPenguin(
   });
   viewport.observe(button);
   const resize = new ResizeObserver(() => {
-    renderer.setSize(button.clientWidth, button.clientHeight, false);
+    canvasWidth = button.clientWidth;
+    renderer.setSize(canvasWidth, button.clientHeight, false);
     refresh();
   });
   resize.observe(button);
