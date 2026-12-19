@@ -2,7 +2,7 @@
 import { MotionConfig } from "framer-motion";
 import AboutMe from "./AboutMe";
 import Contacts, { type ContactCue } from "./Contacts";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import Landing from "./Landing";
 import Hacktoberfest from "./Hacktoberfest";
 import Projects from "./Projects";
@@ -39,13 +39,27 @@ const Content = () => {
         <div className="container">
           <Landing contact={contact} />
           <div ref={story} className="portfolio-story">
-            <Projects />
-            <Hacktoberfest />
-            <Skills />
-            <AboutMe />
-            <FunFacts />
-            <Education />
-            <Contacts onCue={setContact} />
+            <Suspense fallback={null}>
+              <Projects />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Hacktoberfest />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Skills />
+            </Suspense>
+            <Suspense fallback={null}>
+              <AboutMe />
+            </Suspense>
+            <Suspense fallback={null}>
+              <FunFacts />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Education />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Contacts onCue={setContact} />
+            </Suspense>
           </div>
         </div>
       </div>

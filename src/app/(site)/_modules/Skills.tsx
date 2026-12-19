@@ -1,6 +1,5 @@
 import { skillSources } from "@/constants/skillSources";
 import { stack } from "@/constants/skills";
-import Image from "next/image";
 
 const concepts: Record<string, string> = {
   "@agent": "M12 3v4M5 7h14v13H5zM9 12v2m6-2v2M2 12v4m20-4v4",
@@ -42,12 +41,15 @@ function Mark({ icon }: { icon: string }) {
     "threejs",
   ].includes(icon);
   return (
-    <Image
+    // Static SVGs need no image loader or per-icon hydration callbacks.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={"/icons/tech/" + icon + ".svg"}
       alt=""
       width={19}
       height={19}
-      unoptimized
+      loading="lazy"
+      decoding="async"
       className={"size-[19px] object-contain " + (mono ? "dark:invert" : "")}
     />
   );

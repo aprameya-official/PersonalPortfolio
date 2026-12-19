@@ -23,6 +23,11 @@ export async function mountPenguin(
     antialias: true,
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  await yieldToPage();
+  if (signal.aborted) {
+    renderer.dispose();
+    signal.throwIfAborted();
+  }
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-2.4, 2.4, 3.56, -0.28, 0.1, 30);
   camera.position.set(0, 1.22, 10);

@@ -118,6 +118,7 @@ async function plush(
     return p;
   }
   const skin = new T.SphereGeometry(1, 128, 80);
+  await yieldToPage();
   const vertices = skin.attributes.position;
   const colors = new Float32Array(vertices.count * 3);
   const pos = new T.Vector3();
@@ -130,6 +131,7 @@ async function plush(
     sculpt(pos);
     vertices.setXYZ(i, pos.x, pos.y, pos.z);
   }
+  await yieldToPage();
   skin.computeVertexNormals();
   skin.setAttribute("color", new T.BufferAttribute(colors, 3));
   const material = velvet();
@@ -204,18 +206,20 @@ async function plush(
   return group;
 }
 
-function oval(parent: T.Group, color: string, position: Point, scale: Point) {
-  const mesh = new T.Mesh(
-    new T.SphereGeometry(1, 36, 24),
-    new T.MeshStandardMaterial({ color, roughness: 0.68 }),
-  );
-  mesh.position.set(...position);
-  mesh.scale.set(...scale);
-  parent.add(mesh);
-  return mesh;
-}
-
 export async function createPenguin() {
+  // Share the unit sphere within this model. Only the bow changes its vertices.
+  const sphere = new T.SphereGeometry(1, 36, 24);
+  function oval(parent: T.Group, color: string, position: Point, scale: Point) {
+    const mesh = new T.Mesh(
+      sphere,
+      new T.MeshStandardMaterial({ color, roughness: 0.68 }),
+    );
+    mesh.position.set(...position);
+    mesh.scale.set(...scale);
+    parent.add(mesh);
+    return mesh;
+  }
+
   const root = new T.Group(),
     torso = new T.Group(),
     head = new T.Group();
@@ -225,6 +229,7 @@ export async function createPenguin() {
   await plush(torso, "body", [1.016, 1.06, 0.861], [0, 1.0, 0], 69000);
   await yieldToPage();
   await plush(head, "head", [1.197, 1.034, 1.01], [0, 0, 0], 105000);
+  await yieldToPage();
   // Padded headphones echo the music caption. The arc follows the head tilt.
   const arc = new T.CatmullRomCurve3(
     Array.from({ length: 25 }, (_, i) => {
@@ -322,6 +327,7 @@ export async function createPenguin() {
       [0.196, 0.157, 0.101],
     );
     bow.rotation.z = sign * 0.19;
+    bow.geometry = sphere.clone();
     const v = bow.geometry.attributes.position;
     for (let i = 0; i < v.count; i++) {
       const u = sign * v.getX(i),
@@ -338,5 +344,6 @@ export async function createPenguin() {
   const pin = oval(torso, "#ffcc78", [0, 1.254, 1.036], [0.051, 0.051, 0.02]);
   pin.material.metalness = 0.4;
   pin.material.roughness = 0.2;
+  await yieldToPage();
   return { root, torso, head, sides, bill, chin, mouth, ...accessories(head) };
 }
