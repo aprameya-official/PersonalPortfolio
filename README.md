@@ -1,5 +1,9 @@
 # Aprameya Pattnaik · Developer portfolio
 
+[![Aprameya Pattnaik — portfolio homepage](portfolio-hero.png)](https://aprameya-portfolio.vercel.app/)
+
+[Visit the live portfolio ↗](https://aprameya-portfolio.vercel.app/)
+
 A personal site built with Next.js, TypeScript and Tailwind CSS. Explore the [home page](src/app/(site)/page.tsx), [background](src/app/(site)/about/page.tsx) and [project gallery](src/app/(site)/projects/page.tsx).
 
 ## Run locally
