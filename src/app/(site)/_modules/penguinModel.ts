@@ -7,8 +7,14 @@ const ink = new T.Color("#32354c");
 const cream = new T.Color("#fff6e9");
 const pink = new T.Color("#ff8695");
 
-function coatColor(part: Coat, x: number, y: number, z: number) {
-  const color = ink.clone();
+function coatColor(
+  color: T.Color,
+  part: Coat,
+  x: number,
+  y: number,
+  z: number,
+) {
+  color.copy(ink);
   x = Math.abs(x);
   if (part === "head" && z > 0) {
     // Two rounded heart lobes merge into a single white chin.
@@ -81,7 +87,18 @@ function velvet() {
   });
 }
 
-function plush(
+// Let input and paint run between batches without changing the seeded coat.
+export function yieldToPage() {
+  const scheduler = (
+    window as Window & { scheduler?: { yield?: () => Promise<void> } }
+  ).scheduler;
+  return (
+    scheduler?.yield?.() ??
+    new Promise<void>((resolve) => setTimeout(resolve, 0))
+  );
+}
+
+async function plush(
   parent: T.Group,
   part: Coat,
   size: Point,
@@ -104,9 +121,10 @@ function plush(
   const vertices = skin.attributes.position;
   const colors = new Float32Array(vertices.count * 3);
   const pos = new T.Vector3();
+  const tint = new T.Color();
   for (let i = 0; i < vertices.count; i++) {
     pos.fromBufferAttribute(vertices, i);
-    coatColor(part, pos.x, pos.y, pos.z)
+    coatColor(tint, part, pos.x, pos.y, pos.z)
       .multiplyScalar(0.91)
       .toArray(colors, i * 3);
     sculpt(pos);
@@ -117,6 +135,7 @@ function plush(
   const material = velvet();
   group.add(new T.Mesh(skin, material));
 
+  await yieldToPage();
   const fur = new T.BufferGeometry();
   const points = new Float32Array(count * 9),
     normals = new Float32Array(count * 9),
@@ -129,7 +148,12 @@ function plush(
     across = new T.Vector3(),
     tip = new T.Vector3(),
     flow = new T.Vector3();
+  let sliceStart = performance.now();
   for (let i = 0; i < count; i++) {
+    if ((i & 2047) === 0 && performance.now() - sliceStart >= 5) {
+      await yieldToPage();
+      sliceStart = performance.now();
+    }
     const y = random() * 2 - 1,
       angle = random() * Math.PI * 2,
       r = Math.sqrt(1 - y * y);
@@ -159,7 +183,7 @@ function plush(
     pos.add(across).toArray(points, offset);
     pos.addScaledVector(across, -2).toArray(points, offset + 3);
     tip.toArray(points, offset + 6);
-    const color = coatColor(part, x, y, z).multiplyScalar(
+    const color = coatColor(tint, part, x, y, z).multiplyScalar(
       0.805 + random() * 0.295 + 0.055 * wave,
     );
     n.y += part === "body" ? 0.19 : 0.08;
@@ -172,8 +196,12 @@ function plush(
   fur.setAttribute("position", new T.BufferAttribute(points, 3));
   fur.setAttribute("normal", new T.BufferAttribute(normals, 3));
   fur.setAttribute("color", new T.BufferAttribute(shades, 3));
+  // All strands fit inside this local sphere, including the sculpt and tips.
+  // Avoid a second pass over 609,600 vertices on the first render.
+  fur.boundingSphere = new T.Sphere(new T.Vector3(), 1.6);
   fur.name = "coat";
   group.add(new T.Mesh(fur, material));
+  return group;
 }
 
 function oval(parent: T.Group, color: string, position: Point, scale: Point) {
@@ -187,15 +215,16 @@ function oval(parent: T.Group, color: string, position: Point, scale: Point) {
   return mesh;
 }
 
-export function createPenguin() {
+export async function createPenguin() {
   const root = new T.Group(),
     torso = new T.Group(),
     head = new T.Group();
   root.add(torso);
   torso.add(head);
   head.position.set(0, 2.095, 0.076);
-  plush(torso, "body", [1.016, 1.06, 0.861], [0, 1.0, 0], 69000);
-  plush(head, "head", [1.197, 1.034, 1.01], [0, 0, 0], 105000);
+  await plush(torso, "body", [1.016, 1.06, 0.861], [0, 1.0, 0], 69000);
+  await yieldToPage();
+  await plush(head, "head", [1.197, 1.034, 1.01], [0, 0, 0], 105000);
   // Padded headphones echo the music caption. The arc follows the head tilt.
   const arc = new T.CatmullRomCurve3(
     Array.from({ length: 25 }, (_, i) => {
@@ -217,7 +246,10 @@ export function createPenguin() {
     [0.132, 0.079, 0.104],
   );
   const chin = oval(head, "#e87531", [0, -0.252, 1.05], [0.149, 0.079, 0.13]);
-  const sides = [-1, 1].map((sign) => {
+  const sides = [];
+  let sleeve: T.Group | undefined;
+  for (const sign of [-1, 1]) {
+    await yieldToPage();
     const eye = new T.Group(),
       foot = new T.Group(),
       wing = new T.Group();
@@ -274,7 +306,15 @@ export function createPenguin() {
     }
     torso.add(wing);
     wing.position.set(sign * 0.895, 1.395, 0.16);
-    plush(wing, "wing", [0.272, 0.531, 0.332], [0, -0.363, 0], 14600);
+    if (sleeve) wing.add(sleeve.clone());
+    else
+      sleeve = await plush(
+        wing,
+        "wing",
+        [0.272, 0.531, 0.332],
+        [0, -0.363, 0],
+        14600,
+      );
     const bow = oval(
       torso,
       "#8871eb",
@@ -292,8 +332,8 @@ export function createPenguin() {
     bow.geometry.computeVertexNormals();
     const lid = happyLid(eye);
     head.add(lid);
-    return { eye, wing, foot, sign, lid, pupil, badge };
-  });
+    sides.push({ eye, wing, foot, sign, lid, pupil, badge });
+  }
   oval(torso, "#b3a4ff", [0, 1.247, 0.954], [0.112, 0.115, 0.089]);
   const pin = oval(torso, "#ffcc78", [0, 1.254, 1.036], [0.051, 0.051, 0.02]);
   pin.material.metalness = 0.4;

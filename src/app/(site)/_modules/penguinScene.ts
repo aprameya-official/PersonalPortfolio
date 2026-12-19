@@ -2,13 +2,17 @@ import type { SpeechClock } from "./PenguinSpeech";
 import { createPicker, type TouchZone } from "./penguinTouch";
 import { createRocket, highFiveFlash, keepsakes } from "./penguinAccessories";
 import * as T from "three";
-import { createPenguin } from "./penguinModel";
+import { createPenguin, yieldToPage } from "./penguinModel";
 
-export function mountPenguin(
+export async function mountPenguin(
   canvas: HTMLCanvasElement,
   button: HTMLButtonElement,
   speech: SpeechClock,
+  signal: AbortSignal,
 ) {
+  const model = await createPenguin();
+  signal.throwIfAborted();
+  await yieldToPage();
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -20,7 +24,7 @@ export function mountPenguin(
   camera.position.set(0, 1.22, 10);
   camera.rotation.x = -0.122;
   const { root, torso, head, sides, bill, chin, mouth, glasses, cap, bug } =
-    createPenguin();
+    model;
   const { rocket, flame } = createRocket();
   root.add(rocket);
   head.userData.zone = "head";
@@ -42,6 +46,15 @@ export function mountPenguin(
   rim.position.set(3, 4, -4);
   scene.add(root, key, rim, new T.HemisphereLight(0xfffaff, 0xffdfed, 1.86));
 
+  // Compile programs before the first animated frame while the poster is visible.
+  try {
+    await yieldToPage();
+    await renderer.compileAsync(scene, camera);
+    signal.throwIfAborted();
+  } catch (error) {
+    renderer.dispose();
+    throw error;
+  }
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const smooth = T.MathUtils.smoothstep;
   let frame = 0,

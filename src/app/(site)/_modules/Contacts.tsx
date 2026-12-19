@@ -10,7 +10,6 @@ import contactFormValidation, {
   fields,
   type ContactField,
 } from "@/utils/validations/contactFormValidation";
-import axios from "axios";
 import Link from "next/link";
 import { SyntheticEvent, useEffect, useState } from "react";
 import ModalUnexpectedError from "@/components/commons/ModalUnexpectedError";
@@ -119,21 +118,29 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
     setLoading(true);
     onCue({ phase: "sending" });
     try {
-      await axios.post("https://api.emailjs.com/api/v1.0/email/send", {
-        service_id: EMAILJS_SERVICE_ID,
-        template_id: EMAILJS_TEMPLATE_ID,
-        user_id: EMAILJS_USER_ID,
-        template_params: { ...form, from_email: form.from_email.trim() },
-      });
+      const response = await fetch(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS_SERVICE_ID,
+            template_id: EMAILJS_TEMPLATE_ID,
+            user_id: EMAILJS_USER_ID,
+            template_params: { ...form, from_email: form.from_email.trim() },
+          }),
+        },
+      );
+      if (!response.ok) throw new Error("Message could not be sent");
       setChecked({});
       setPriority(undefined);
       setSent(true);
       setForm(initForm);
       onCue({ phase: "sent", name });
-    } catch (err: any) {
+    } catch {
       onCue({ phase: "idle" });
       createModal(ModalUnexpectedError, {
-        errorMessage: err.response?.message,
+        errorMessage: "Your message couldn’t be sent. Please try again.",
       });
     } finally {
       setLoading(false);

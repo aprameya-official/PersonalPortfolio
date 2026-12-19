@@ -21,22 +21,30 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let dispose: (() => void) | undefined;
-    let cancelled = false;
+    const controller = new AbortController();
     import("./penguinScene")
-      .then(({ mountPenguin }) => {
+      .then(async ({ mountPenguin }) => {
         if (
-          !cancelled &&
+          !controller.signal.aborted &&
           canvas.current &&
           button.current &&
           canvas.current.getContext("webgl2", { alpha: true, antialias: true })
         ) {
-          dispose = mountPenguin(canvas.current, button.current, speech);
+          dispose = await mountPenguin(
+            canvas.current,
+            button.current,
+            speech,
+            controller.signal,
+          );
+          if (controller.signal.aborted) return dispose();
           setReady(true);
         }
       })
-      .catch(() => setReady(false));
+      .catch(() => {
+        if (!controller.signal.aborted) setReady(false);
+      });
     return () => {
-      cancelled = true;
+      controller.abort();
       dispose?.();
     };
   }, []);
@@ -141,6 +149,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
           {!ready && (
             <img
               className="penguin-fallback"
+              fetchPriority="high"
               src="/images/penguin.webp"
               alt=""
             />
