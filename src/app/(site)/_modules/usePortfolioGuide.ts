@@ -194,7 +194,7 @@ export function usePortfolioGuide(correction?: string) {
       const viewport = document.documentElement.clientWidth;
       const narrow = viewport < 1024;
       const w = narrow
-        ? Math.min(204, viewport * 0.435)
+        ? Math.min(204, viewport * 0.435, Math.max(124, innerHeight * 0.32))
         : Math.min(330, viewport * 0.235);
       const h = w * 0.8;
       const lane = innerHeight * 0.55;
@@ -213,7 +213,7 @@ export function usePortfolioGuide(correction?: string) {
         // visible. Otherwise it scrolls behind the header before it turns.
         const length =
           narrow && i === 0
-            ? end - Math.max(0, origin.top + scroll + origin.height * 0.28 - 80)
+            ? end - Math.max(0, origin.top + scroll - 80)
             : Math.min(
                 i === 0 ? 520 : 420,
                 innerHeight * 0.52,
@@ -278,7 +278,7 @@ export function usePortfolioGuide(correction?: string) {
       const from = place(chapter),
         to = place(inTransit ? i : chapter);
       const f = route - chapter;
-      const ramp = ease(clamp(f / 0.16));
+      const ramp = ease(clamp(f / (narrow && i === 0 ? 0.32 : 0.16)));
       const land = ease(clamp((f - 0.84) / 0.16));
       const width = mix(from.width, to.width, ramp);
       // Keep the ground level between the margins. Round the corners
@@ -332,7 +332,7 @@ export function usePortfolioGuide(correction?: string) {
         }
       }
       pet.dataset.unit = String(width);
-      pet.style.setProperty("--band", String(i === 0 ? ramp : 1));
+
       const current = inTransit ? i : chapter;
 
       const changed = current !== active;
@@ -354,7 +354,11 @@ export function usePortfolioGuide(correction?: string) {
       } else {
         pet.style.width = w + "px";
         const scale = width / w;
-        pet.style.transform = `translate3d(${x - origin.left}px,${y - scrollY - origin.top}px,0) scale(${scale})`;
+        // Let the compositor hold the phone guide below the header during
+        // momentum scrolling. Only horizontal travel depends on each frame.
+        const left = narrow ? x : x - origin.left;
+        const topOffset = narrow ? 80 : y - scrollY - origin.top;
+        pet.style.transform = `translate3d(${left}px,${topOffset}px,0) scale(${scale})`;
       }
       if (reduce.matches)
         pet.querySelector("button")?.dispatchEvent(new Event("guide-aim"));

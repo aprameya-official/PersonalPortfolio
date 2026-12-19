@@ -584,13 +584,13 @@ body {
   .portfolio-story > section {
     width: 100%;
     min-height: 0;
-    scroll-margin-top: calc(100px + min(35vw, 164px));
+    scroll-margin-top: calc(100px + min(35vw, 164px, max(100px, 25.6vh)));
   }
   html:has(.portfolio-story) {
     scroll-padding-top: 0;
   }
-  .portfolio-story :is(input, textarea, button, a) {
-    scroll-margin-top: calc(100px + min(35vw, 164px));
+  :is(.portfolio-story, .hero-copy) :is(input, textarea, button, a) {
+    scroll-margin-top: calc(100px + min(35vw, 164px, max(100px, 25.6vh)));
   }
 }
 

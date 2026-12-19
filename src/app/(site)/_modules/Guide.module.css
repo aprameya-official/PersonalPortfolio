@@ -138,12 +138,17 @@
   }
 }
 @media (max-width: 1023px) {
+  .guide[data-chapter]:not([data-chapter="home"]) {
+    position: fixed;
+    touch-action: pan-y pinch-zoom;
+  }
   .guide[data-chapter]:not([data-chapter="home"])::before {
     content: "";
     position: absolute;
-    inset: 0 -100vw -5px;
+    inset: -1px -100vw -6px;
     background: rgb(var(--surface));
-    pointer-events: none;
+    /* Blank space in the guide must not activate obscured links. */
+    pointer-events: auto;
   }
 
   .words {
@@ -219,8 +224,13 @@
   opacity: 0;
   translate: 0 8px;
 }
-.guide::before {
-  opacity: var(--band, 1);
+@media (max-width: 1023px) {
+  .guide[data-crossing] :global(.penguin) {
+    pointer-events: none;
+  }
+  .guide[data-chapter]:not([data-chapter="home"])::before {
+    z-index: -1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .caption {
