@@ -137,10 +137,10 @@
 }
 
 /* Monochrome marks follow the page contrast, multicolor marks keep their brand colors. */
-img:is([src="/icons/github.svg"],[src="/icons/linkedin.svg"],[src="/icons/leetcode.svg"],[src="/icons/quote.svg"]) {
+img:is([src="/icons/github.svg"],[src="/icons/linkedin.svg"],[src="/icons/leetcode.svg"]) {
   filter: brightness(0) saturate(100%) invert(29%) sepia(19%) saturate(811%) hue-rotate(177deg);
 }
-.dark img:is([src="/icons/github.svg"],[src="/icons/linkedin.svg"],[src="/icons/leetcode.svg"],[src="/icons/quote.svg"]) {
+.dark img:is([src="/icons/github.svg"],[src="/icons/linkedin.svg"],[src="/icons/leetcode.svg"]) {
   filter: brightness(0) invert(92%);
 }
 .dark img:is([src="/tech-stack/linux-plain.svg"],[src="/tech-stack/framermotion-original-wordmark.svg"],[src="/tech-stack/next.svg"]) {

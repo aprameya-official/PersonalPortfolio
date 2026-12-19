@@ -16,7 +16,6 @@ export default function ProjectCard({ project }: { project: (typeof PROJECTS)[nu
           </p>
           <h3 className="text-32 font-medium">{title}</h3>
           <p className="text-gray">{desc}</p>
-          <p className="text-sm text-gray">{stack.join(" · ")}</p>
           <div className="flex flex-wrap items-center gap-x-4 mt-2 text-sm font-medium">
             <a href={link} target="_blank" rel="noopener noreferrer"
               className="border border-accent px-3 py-3 hover:underline">Visit ZapCODE ↗</a>
@@ -32,7 +31,7 @@ export default function ProjectCard({ project }: { project: (typeof PROJECTS)[nu
     <article className="flex min-w-0 flex-col border border-gray">
       <Img src={img_src} width="1440" height="810" alt={title + " preview"}
         className="w-full h-auto aspect-video object-cover object-top" />
-      <p className="border-y border-gray px-4 py-1 text-sm text-gray">{stack.join(" · ")}</p>
+      {stack && <p className="border-y border-gray px-4 py-1 text-sm text-gray">{stack.join(" · ")}</p>}
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 className="text-24 font-medium">{title}</h3>
         <p className="text-gray mb-2">{desc}</p>

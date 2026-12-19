@@ -4,7 +4,6 @@ export const PROJECTS = [
     desc: "Describe the web or mobile app you want to build. ZapCODE writes the code, gives you a working preview and lets you make changes before you deploy.",
     link: "https://getzapcode.org/",
     github: "https://github.com/aprameya-official/ZapCODE-Showcase",
-    stack: ["Next.js", "React", "Tailwind CSS", "Supabase"],
     featured: true,
     img_src: "/images/projects/ZapCODE.png",
   },
