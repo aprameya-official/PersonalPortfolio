@@ -3,7 +3,7 @@ import type { stack } from "./skills";
 type Skill = (typeof stack)[number][1][number][0];
 type Source = {
   href: string;
-  label: "Code" | "Commit" | "Showcase";
+  label: "Code" | "Commit" | "Showcase" | "Setup";
 };
 
 const github = "https://github.com/aprameya-official";
@@ -72,25 +72,21 @@ export const skillSources: Record<Skill, Source> = {
     "67f7ca26b674704fc2b9b1d62b6164ee5d93ae98",
   )("src/app/(site)/_modules/penguinTouch.ts", 12, 34),
   Thymeleaf: hospital(form, 175, 185),
-  FastAPI: ats("backend/server.py", 254, 333),
+  FastAPI: ats("backend/server.py", 254, 283),
   "Node.js": ats("frontend/plugins/visual-edits/dev-server-setup.js", 464, 470),
   "Spring Boot": hospital(
     java + "controller/AppointmentController.java",
     65,
     71,
   ),
-  "REST APIs": textCraft("backend/server.py", 1348, 1360),
+  "REST APIs": textCraft(editor, 609, 618),
   PostgreSQL: bookmarks(schema, 5, 11),
   Supabase: bookmarks("src/components/BookmarkList.tsx", 19, 42),
   localStorage: bookmarks("src/components/LocalLibrary.tsx", 44, 51),
   MySQL: hospital("pom.xml", 44, 48),
   Prisma: showcase,
-  "Spring Data JPA": hospital(
-    java + "repository/AppointmentRepository.java",
-    3,
-    7,
-  ),
-  "Google Cloud": bookmarks("src/app/login/page.tsx", 25, 32),
+  "Spring Data JPA": hospital(java + "service/AppointmentService.java", 25, 32),
+  "Google Cloud": { ...bookmarks("README.md", 54, 64), label: "Setup" },
   Docker: showcase,
   "Cloudflare R2": showcase,
   Vercel: ats("vercel.json", 12, 25),

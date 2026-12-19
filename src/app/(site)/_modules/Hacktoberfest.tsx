@@ -19,20 +19,20 @@ export default function Hacktoberfest() {
             four of my pull requests, including Python changes for Dynamic
             Portfolio and documentation for Flipkart Clone.
           </p>
-          <div className="flex flex-wrap gap-x-6 mt-4 underline underline-offset-4">
+          <div className="flex flex-wrap gap-2 mt-5">
             <a
-              className="py-3"
+              className="action compact"
               href="https://github.com/ArshadAman/dynamic_portfolio/pull/8"
             >
               Dynamic Portfolio ↗
             </a>
             <a
-              className="py-3"
+              className="action compact"
               href="https://github.com/ArshadAman/FlipkartClone/pull/2"
             >
               Flipkart Clone ↗
             </a>
-            <a className="py-3" href="https://dev.to/apremeya">
+            <a className="action compact" href="https://dev.to/apremeya">
               DEV profile ↗
             </a>
           </div>

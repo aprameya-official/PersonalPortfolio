@@ -35,22 +35,22 @@ export default function ProjectCard({
           </p>
           <h3 className="text-32 font-medium">{title}</h3>
           <p className="text-gray">{desc}</p>
-          <div className="flex flex-wrap items-center gap-x-4 mt-2 text-sm font-medium">
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-sm font-medium">
             <a
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl bg-accent/10 text-accent px-4 py-2 hover:bg-accent/20"
+              className="action compact primary"
             >
-              Visit ZapCODE ↗
+              Open app ↗
             </a>
             <a
               href={github}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-3 underline underline-offset-4"
+              className="action compact"
             >
-              GitHub showcase ↗
+              Showcase ↗
             </a>
           </div>
         </div>
@@ -80,14 +80,14 @@ export default function ProjectCard({
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 className="text-24 font-medium">{title}</h3>
         <p className="text-gray mb-2">{desc}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-4 text-sm font-medium">
+        <div className="mt-auto flex flex-wrap items-center gap-2 text-sm font-medium">
           {link && (
             <a
               href={link}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={title + " live demo"}
-              className="rounded-xl bg-accent/10 text-accent px-4 py-2 hover:bg-accent/20"
+              className="action compact primary"
             >
               Live demo ↗
             </a>
@@ -98,7 +98,7 @@ export default function ProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={title + " on GitHub"}
-              className="py-3 underline underline-offset-4"
+              className="action compact"
             >
               GitHub ↗
             </a>

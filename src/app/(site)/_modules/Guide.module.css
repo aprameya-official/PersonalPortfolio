@@ -82,13 +82,26 @@
 }
 .toggle[aria-expanded="true"] {
   position: absolute;
-  right: -6px;
+  right: -3px;
   top: -9px;
   width: 32px;
   justify-content: center;
   font-weight: 400;
   color: rgb(var(--muted-rgb));
   font-size: 20px;
+  border-radius: 50%;
+  min-height: 32px;
+  margin-top: 0;
+}
+.toggle[aria-expanded="true"]:hover {
+  text-decoration: none;
+  background: rgb(var(--accent-rgb) / 0.1);
+  color: rgb(var(--accent-rgb));
+}
+.toggle[aria-expanded="false"] {
+  border-radius: 10px;
+  padding-inline: 12px;
+  background: rgb(var(--accent-rgb) / 0.08);
 }
 .charm {
   position: absolute;

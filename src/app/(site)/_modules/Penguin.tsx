@@ -37,9 +37,11 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             button.current,
             speech,
             controller.signal,
+            () => {
+              if (!controller.signal.aborted) setReady(true);
+            },
           );
           if (controller.signal.aborted) return dispose();
-          setReady(true);
         }
       })
       .catch(() => {
@@ -124,6 +126,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
         <button
           type="button"
           ref={button}
+          data-rendered={ready || undefined}
           className="penguin"
           aria-label={
             stop
@@ -148,18 +151,16 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
               <i>✧</i>
             </span>
           )}
-          {!ready && (
-            <img
-              sizes="(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px"
-              srcSet="/images/penguin-400.webp 400w, /images/penguin-640.webp 640w, /images/penguin-800.webp 800w, /images/penguin.webp 1054w"
-              width={1054}
-              height={844}
-              className="penguin-fallback"
-              fetchPriority="high"
-              src="/images/penguin.webp"
-              alt=""
-            />
-          )}
+          <img
+            sizes="(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px"
+            srcSet="/images/penguin-400.webp 400w, /images/penguin-640.webp 640w, /images/penguin-800.webp 800w, /images/penguin.webp 1054w"
+            width={1054}
+            height={844}
+            className="penguin-fallback"
+            fetchPriority="high"
+            src="/images/penguin.webp"
+            alt=""
+          />
           <canvas ref={canvas} className="relative w-full h-full" aria-hidden />
           {!stop && (
             <>

@@ -9,6 +9,7 @@ export async function mountPenguin(
   button: HTMLButtonElement,
   speech: SpeechClock,
   signal: AbortSignal,
+  onFirstFrame: () => void,
 ) {
   await yieldToPage();
   signal.throwIfAborted();
@@ -69,13 +70,14 @@ export async function mountPenguin(
     lookX = 0,
     lookY = 0;
   let visible = false;
+  let rendered = false;
   // Integrate travel and gaze in seconds so slow frames do not change the choreography.
   let preview = true;
   let arrival = 0,
     travel = 0,
     stride = 0,
     pathX = NaN,
-    entryX = -1.08,
+    entryX = -0.38,
     heading = 0,
     lastMove = 0,
     lastScroll = scrollY,
@@ -164,7 +166,7 @@ export async function mountPenguin(
     const unit = Number(pose?.dataset.unit) || button.clientWidth;
     const previousX = entryX;
     entryX =
-      still || !home || greeting > 0 ? 0 : -1.08 * (1 - smooth(t, 0, 0.88));
+      still || !home || greeting > 0 ? 0 : -0.38 * (1 - smooth(t, 0, 0.56));
     const dx = home
       ? entryX - previousX
       : crossing && Number.isFinite(pathX)
@@ -637,6 +639,10 @@ export async function mountPenguin(
     }
     flash.update(sides[0].wing, five ? age : 10);
     renderer.render(scene, camera);
+    if (!rendered) {
+      rendered = true;
+      onFirstFrame();
+    }
   }
   function refresh() {
     cancelAnimationFrame(frame);

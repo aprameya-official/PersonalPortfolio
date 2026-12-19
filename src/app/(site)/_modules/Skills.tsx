@@ -64,8 +64,8 @@ export default function Skills() {
         <div className="h-px flex-1 bg-accent max-w-[255px]" />
       </div>
       <p className="max-w-[66ch] text-gray mb-7 leading-7">
-        I build AI agents and retrieval systems at Politikos. Hover over a skill
-        or tap it to see how I used it in a project.
+        Pick a skill to see where I used it. Open the code on GitHub or explore
+        the public showcase for ZapCODE.
       </p>
       <dl className="border-b border-gray">
         {stack.map(([group, tools]) => (
@@ -98,7 +98,7 @@ export default function Skills() {
         ))}
       </dl>
       <a
-        className="inline-block text-sm text-accent mt-4 hover:underline"
+        className="action compact mt-5"
         target="_blank"
         rel="noopener noreferrer"
         href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/skills/"

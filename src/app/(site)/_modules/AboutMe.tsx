@@ -1,4 +1,5 @@
-import { BtnLink, Img } from "@/components/elements";
+import Portrait from "./Portrait";
+import { BtnLink } from "@/components/elements";
 
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -22,18 +23,19 @@ const AboutMe = () => {
         <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
       </div>
 
-      <div className="flex flex-col-reverse gap-8 lg:flex-row items-center justify-between">
+      <div className="bio-layout">
         <motion.div
           variants={swivelVariants}
           className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
         >
           <p>
-            At Politikos, I work with clients to understand how their teams
-            get things done. Then I build AI agents around those workflows.
+            At Politikos, I build AI agents around the way each client’s team
+            works. I work with clients to decide which steps to automate and
+            what information the agent needs.
           </p>
           <p>
-            I also build retrieval-augmented generation (RAG) systems. They look
-            up relevant information before a language model writes a response.
+            I use retrieval-augmented generation (RAG) to find relevant
+            information and give the model context before it answers.
           </p>
 
           <motion.div
@@ -44,19 +46,7 @@ const AboutMe = () => {
           </motion.div>
         </motion.div>
 
-        <div>
-          <div className="relative hidden lg:block">
-            <Img
-              src="/images/about-me.webp"
-              alt="Aprameya Pattnaik"
-              width="339"
-              height="507"
-              className="p-12 pb-0 lg:p-0"
-            />
-          </div>
-
-          <div className="w-full h-[1px] bg-accent max-w-[271px] mx-auto"></div>
-        </div>
+        <Portrait />
       </div>
     </motion.section>
   );

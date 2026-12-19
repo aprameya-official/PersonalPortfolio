@@ -93,7 +93,7 @@ export default function Education() {
                   aria-label={
                     id ? "Visit " + issuer : "View " + title + " credential"
                   }
-                  className="text-accent text-sm hover:underline py-3"
+                  className="action compact"
                 >
                   {id ? "Issuer" : url.endsWith(".pdf") ? "PDF" : "View"} ↗
                 </a>

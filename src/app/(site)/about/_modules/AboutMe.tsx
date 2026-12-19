@@ -1,4 +1,5 @@
-import { Img } from "@/components/elements";
+import Portrait from "../../_modules/Portrait";
+
 import BoxAccent from "@/components/modules/BoxAccent";
 import { swivelVariants, zoomIn } from "@/utils/motion";
 import { motion } from "framer-motion";
@@ -28,18 +29,19 @@ const AboutMe = () => {
         <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
       </div>
 
-      <div className="scroll-mt-[6rem] flex flex-col-reverse gap-8 lg:flex-row items-center justify-between">
+      <div className="scroll-mt-[6rem] bio-layout">
         <motion.div
           variants={swivelVariants}
           className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
         >
           <p>
-            At Politikos, I work with clients to understand how their teams
-            get things done. Then I build AI agents around those workflows.
+            At Politikos, I build AI agents around the way each client’s team
+            works. I work with clients to decide which steps to automate and
+            what information the agent needs.
           </p>
           <p>
-            I also build retrieval-augmented generation (RAG) systems. They look
-            up relevant information before a language model writes a response.
+            I use retrieval-augmented generation (RAG) to find relevant
+            information and give the model context before it answers.
           </p>
           <p>
             I build web apps and developer tools with Python and TypeScript. I’m
@@ -48,40 +50,7 @@ const AboutMe = () => {
           </p>
         </motion.div>
 
-        <div>
-          <div className="relative hidden lg:block">
-            <Img
-              src="/images/accent-grid-1.png"
-              alt="accent grid"
-              width="420"
-              height="420"
-              className="absolute inset-0 w-full h-full object-contain opacity-30 blur-sm z-0"
-            />
-            <Img
-              src="/images/about-me.webp"
-              alt="Aprameya Pattnaik"
-              width="420"
-              height="630"
-              className="p-0 lg:p-0 relative z-10"
-            />
-            <Img
-              src="/images/accent-grid-2.png"
-              alt="hacker"
-              width="104"
-              height="56"
-              className="absolute top-1/2 -translate-y-1/2 right-0"
-            />
-            <Img
-              src="/images/accent-grid-3.png"
-              alt="hacker"
-              width="80"
-              height="103"
-              className="absolute top-1/2 bottom-[5rem] right-[-9rem]"
-            />
-          </div>
-
-          <div className="w-full h-[1px] bg-accent max-w-[271px] mx-auto"></div>
-        </div>
+        <Portrait />
       </div>
     </motion.section>
   );
