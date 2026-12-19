@@ -1,5 +1,14 @@
 export const PROJECTS = [
   {
+    title: "ZapCODE",
+    desc: "ZapCODE builds web and mobile apps from natural language, with real code and enterprise security.",
+    link: "https://getzapcode.org/",
+    github: "https://github.com/aprameya-official/ZapCODE-Showcase",
+    contribution: "Featured project",
+    featured: true,
+    img_src: "/images/projects/ZapCODE.png",
+  },
+  {
     "title": "ATS Precision",
     "desc": "Compare a résumé with a job description to find missing keywords, review section scores and decide which edits to make.",
     "link": "https://ats-precision.vercel.app/",

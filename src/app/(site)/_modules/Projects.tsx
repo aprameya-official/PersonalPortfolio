@@ -49,7 +49,7 @@ const Project = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  gap-4 lg:gap-6">
-          {PROJECTS.slice(0, 3).map((project) => (
+          {PROJECTS.slice(0, 4).map((project) => (
             <ProjectCard key={project.title} project={project} />
           ))}
         </div>
