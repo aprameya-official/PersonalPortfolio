@@ -24,6 +24,8 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     const controller = new AbortController();
     import("./penguinScene")
       .then(async ({ mountPenguin }) => {
+        // Separate module evaluation from WebGL context creation.
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
         if (
           !controller.signal.aborted &&
           canvas.current &&
@@ -148,6 +150,10 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
           )}
           {!ready && (
             <img
+              sizes="(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px"
+              srcSet="/images/penguin-400.webp 400w, /images/penguin-640.webp 640w, /images/penguin-800.webp 800w, /images/penguin.webp 1054w"
+              width={1054}
+              height={844}
               className="penguin-fallback"
               fetchPriority="high"
               src="/images/penguin.webp"

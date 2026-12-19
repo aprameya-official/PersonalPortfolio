@@ -10,9 +10,12 @@ export async function mountPenguin(
   speech: SpeechClock,
   signal: AbortSignal,
 ) {
+  await yieldToPage();
+  signal.throwIfAborted();
   const model = await createPenguin();
   signal.throwIfAborted();
   await yieldToPage();
+  signal.throwIfAborted();
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,

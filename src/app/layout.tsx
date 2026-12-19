@@ -1,11 +1,32 @@
-import "@fontsource-variable/caveat/index.css";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 import "@fontsource-variable/manrope/index.css";
 import "./globals.css";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+
 import type { ReactNode } from "react";
 import { GoogleAnalytics } from "@next/third-parties/google";
+
+// Give the hero image priority over fonts. The CSS requests only faces in use.
+const GeistSans = localFont({
+  src: "../../public/fonts/Geist-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  preload: false,
+});
+const GeistMono = localFont({
+  src: "../../public/fonts/GeistMono-latin.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "monospace"],
+  preload: false,
+});
+const greeting = localFont({
+  src: "../../public/fonts/greeting.woff2",
+  variable: "--font-greeting",
+  weight: "400 700",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aprameya-portfolio.vercel.app"),
@@ -166,7 +187,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${GeistSans.variable} ${GeistMono.variable} antialiased overflow-x-hidden`}
+        className={`${GeistSans.variable} ${GeistMono.variable} ${greeting.variable} antialiased overflow-x-hidden`}
       >
         <div className="bg-primary min-h-screen">{children}</div>
       </body>

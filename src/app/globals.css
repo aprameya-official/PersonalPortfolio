@@ -427,7 +427,7 @@ body {
   top:1%;
   right:0;
   color:rgb(var(--accent-rgb));
-  font:700 7.5cqw/1 "Caveat Variable",cursive;
+  font:700 7.5cqw/1 var(--font-greeting),cursive;
   transform:rotate(7deg);
   white-space:nowrap;
   padding:2cqw 3.3cqw 2.6cqw;

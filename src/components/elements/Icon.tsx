@@ -30,6 +30,7 @@ const Icon = ({ alt, width, height, src, className }: Props) => {
     </span>
   ) : (
     <img
+      loading="lazy"
       alt={alt}
       width={width}
       height={height}
