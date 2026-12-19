@@ -69,7 +69,8 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
           duration: 0.3,
           easings: "easeOut",
         }}
-        className="flex flex-col justify-center bg-primary fixed inset-0 top-[5rem] z-[50]"
+        style={{ visibility: isOpenNav ? "visible" : "hidden" }}
+        className="flex flex-col justify-center overflow-y-auto bg-primary fixed inset-0 top-[5rem] z-[50]"
       >
         <ul>
           {LINK_LIST.map((x, i) => (
@@ -78,7 +79,7 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
                 type="button"
                 onClick={() => handleMobileNavigate(x.linkTo)}
                 className={[
-                  "px-4 py-6 block text-center w-full transition-colors duration-200",
+                  "code-label px-4 py-4 block text-center w-full transition-colors duration-200",
                   activeSection === x.linkTo.replace("/#", "")
                     ? "text-accent font-bold"
                     : "text-gray-500 dark:text-gray-300",

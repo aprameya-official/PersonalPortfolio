@@ -170,7 +170,7 @@ const Modal = forwardRef(
                   >
                     <path
                       d="M149.5 0L0 0.5L149.5 1L299 0.5L149.5 0Z"
-                      fill="#C778DD"
+                      fill="currentColor" className="text-accent"
                     />
                   </svg>
                 </div>

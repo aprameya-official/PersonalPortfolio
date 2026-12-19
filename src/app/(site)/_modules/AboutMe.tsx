@@ -1,8 +1,8 @@
 import { BtnLink, Img } from "@/components/elements";
-import BoxAccent from "@/components/modules/BoxAccent";
+
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { fadeIn, swivelVariants, zoomIn } from "@/utils/motion";
+import { fadeIn, swivelVariants } from "@/utils/motion";
 
 const AboutMe = () => {
   return (
@@ -13,13 +13,6 @@ const AboutMe = () => {
       id="about"
       className=" scroll-mt-[6rem] relative"
     >
-      <motion.div
-        variants={zoomIn(0.2, 0.6)}
-        className="absolute bottom-[12rem] left-[-17rem]"
-      >
-        <BoxAccent className="aspect-square w-[155px]" />
-      </motion.div>
-
       <div className="flex items-center max-w-[516px] w-full text-32 font-medium">
         <h1>
           <Link href="/#about" title="About" scroll>
@@ -34,14 +27,21 @@ const AboutMe = () => {
           variants={swivelVariants}
           className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
         >
-          <p>I’m Aprameya, a software developer based in Hyderabad. At Politikos, I build AI agents that search through a team’s documents to answer questions.</p>
-          <p>A big part of my job is making sure people only get answers from files they’re allowed to read. I handle that in Python and FastAPI and build the screens people use in TypeScript and Next.js.</p>
-          <p>I also contribute to open source. I completed Hacktoberfest in 2020 and 2021 with seven accepted pull requests.</p>
+          <p>
+            I’m a Software Developer at Politikos in Hyderabad. I work with
+            clients to understand how their teams operate, then build AI agents
+            around those workflows.
+          </p>
+          <p>
+            I also build retrieval-augmented generation (RAG) systems. They look
+            up relevant information before a language model writes a response.
+          </p>
+
           <motion.div
             variants={fadeIn("up", "tween", 0.2, 0.5)}
             className="flex"
           >
-            <BtnLink href="/about" title="Read more ->" />
+            <BtnLink href="/about" title="More about me →" />
           </motion.div>
         </motion.div>
 
@@ -49,34 +49,10 @@ const AboutMe = () => {
           <div className="relative hidden lg:block">
             <Img
               src="/images/about-me.png"
-              alt="hacker"
+              alt="Aprameya Pattnaik"
               width="339"
               height="507"
               className="p-12 pb-0 lg:p-0"
-            />
-
-            <Img
-              src="/images/accent-grid-1.png"
-              alt="hacker"
-              width="84"
-              height="84"
-              className="absolute top-8 left-0"
-            />
-
-            <Img
-              src="/images/accent-grid-2.png"
-              alt="hacker"
-              width="104"
-              height="56"
-              className="absolute top-1/2 -translate-y-1/2 right-0"
-            />
-
-            <Img
-              src="/images/accent-grid-3.png"
-              alt="hacker"
-              width="80"
-              height="103"
-              className="absolute top-1/2 bottom-[5rem] right-[-9rem]"
             />
           </div>
 

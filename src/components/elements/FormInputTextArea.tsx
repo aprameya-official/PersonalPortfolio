@@ -35,6 +35,8 @@ const FormInputTextArea = ({
       <label htmlFor={name} className="relative">
         <textarea
           id={name}
+          aria-invalid={!isValid}
+          aria-describedby={!isValid && name ? name + "-error" : undefined}
           name={name}
           maxLength={maxLength}
           minLength={minLength}
@@ -76,7 +78,12 @@ const FormInputTextArea = ({
             }}
             className="overflow-hidden"
           >
-            <p className="text-xs  text-red-500">{error}</p>
+            <p
+              id={name ? name + "-error" : undefined}
+              className="text-xs  text-red-500"
+            >
+              {error}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

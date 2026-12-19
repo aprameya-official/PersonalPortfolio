@@ -20,7 +20,7 @@ const config: Config = {
       },
     },
     fontFamily: {
-      primary: "var(--font-fira-code)",
+      primary: "var(--font-geist-sans)",
     },
     extend: {
       screens: {
@@ -28,12 +28,12 @@ const config: Config = {
       },
       colors: {
         primary: {
-          DEFAULT: "#f5f8ff",
-          dark: "#101827",
+          DEFAULT: "rgb(var(--surface) / <alpha-value>)",
+          dark: "#101016",
         },
         secondary: {
-          DEFAULT: "#eaf0fa",
-          dark: "#1c283c",
+          DEFAULT: "#eeedf6",
+          dark: "#1d1d29",
         },
         gray: {
           DEFAULT: "rgb(var(--muted-rgb) / <alpha-value>)",
@@ -41,10 +41,10 @@ const config: Config = {
         },
         accent: {
           DEFAULT: "rgb(var(--accent-rgb) / <alpha-value>)",
-          hover: "#2148AC",
-          gradient1: "#2857C7",
-          gradient2: "#2148AC",
-          dark: "#91B9FF",
+          hover: "#5233be",
+          gradient1: "#6545d9",
+          gradient2: "#5233be",
+          dark: "#b2a1ff",
         },
       },
     },

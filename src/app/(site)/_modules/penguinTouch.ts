@@ -1,0 +1,45 @@
+import * as T from "three";
+
+export type TouchZone = "head" | "belly" | "left" | "right";
+
+// Pick the visible surface in the current pose. Skip individual fur strands
+// and let accessories (including the rocket and cap) retain their own action.
+export function createPicker(
+  root: T.Group,
+  camera: T.Camera,
+  canvas: HTMLCanvasElement,
+) {
+  const ray = new T.Raycaster();
+  const pointer = new T.Vector2();
+  const surfaces: T.Mesh[] = [];
+  root.traverse((object) => {
+    if (object instanceof T.Mesh && object.geometry.name !== "coat")
+      surfaces.push(object);
+  });
+  return (event: MouseEvent): TouchZone | undefined => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(
+      (2 * (event.clientX - rect.left)) / rect.width - 1,
+      1 - (2 * (event.clientY - rect.top)) / rect.height,
+    );
+    ray.setFromCamera(pointer, camera);
+    const visible = new Set<T.Object3D>();
+    root.traverseVisible((node) => visible.add(node));
+    const hit = ray.intersectObjects(
+      surfaces.filter((mesh) => visible.has(mesh)),
+      false,
+    )[0];
+    for (let node: T.Object3D | null = hit?.object; node; node = node.parent) {
+      if (node.userData.zone) return node.userData.zone;
+      if (node.userData.action) return;
+    }
+    // Slightly enlarge the outer flipper edges for thumbs on small screens.
+    if (
+      !hit &&
+      Math.abs(pointer.y + 0.24) < 0.23 &&
+      Math.abs(pointer.x) > 0.4 &&
+      Math.abs(pointer.x) < 0.72
+    )
+      return pointer.x < 0 ? "left" : "right";
+  };
+}

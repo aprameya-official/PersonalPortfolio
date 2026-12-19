@@ -1,41 +1,39 @@
-type Errors = { [x: string]: string[] } | false;
+export const fields = ["from_name", "from_email", "message"] as const;
+export type ContactField = (typeof fields)[number];
+type Feedback = { error: string; hint: string };
 
-const contactFormValidation = (obj: { [key: string]: any } | null): Errors => {
-  const errors: Errors = {};
-
-  for (const key in obj) {
-    const value = obj[key];
-    switch (key) {
-      case "from_email":
-        if (!value || value.length <= 0) {
-          errors[key] = ["The email field is required."];
-        } else {
-          // Regular expression for email validation
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailRegex.test(value)) {
-            errors[key] = ["The email field must be a valid email address."];
-          }
-        }
-        break;
-
-      case "from_name":
-        if (!value || value.length <= 0) {
-          errors[key] = ["The name field is required."];
-        }
-        break;
-
-      case "message":
-        if (!value || value.length <= 0) {
-          errors[key] = ["The message field is required."];
-        }
-        break;
-
-      default:
-        break;
-    }
+export default function contactFormValidation(
+  form: Record<ContactField, string>,
+) {
+  const errors: Partial<Record<ContactField, Feedback>> = {};
+  const email = form.from_email.trim();
+  if (!form.from_name.trim()) {
+    errors.from_name = {
+      error: "Enter your name.",
+      hint: "Who’s this from? Add your name here!",
+    };
   }
-
-  return Object.keys(errors).length === 0 ? false : errors;
-};
-
-export default contactFormValidation;
+  if (!email) {
+    errors.from_email = {
+      error: "Enter your email.",
+      hint: "Where can I send a reply? Add your email!",
+    };
+  } else if (
+    !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email) ||
+    /(^\.|\.\.|\.@)/.test(email)
+  ) {
+    errors.from_email = {
+      error: "Use an address like name@example.com.",
+      hint: !email.includes("@")
+        ? "Psst… your email needs an @!"
+        : "Check that email! Try name@example.com.",
+    };
+  }
+  if (!form.message.trim()) {
+    errors.message = {
+      error: "Enter a message.",
+      hint: "My envelope’s empty! Write a little note?",
+    };
+  }
+  return errors;
+}

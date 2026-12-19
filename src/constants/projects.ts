@@ -1,7 +1,8 @@
 export const PROJECTS = [
   {
     title: "ZapCODE",
-    desc: "Describe the web or mobile app you want to build. ZapCODE writes the code, gives you a working preview and lets you make changes before you deploy.",
+    guide: "Describe an app, then try it in your browser. I’d make a fish finder!",
+    desc: "I built ZapCODE so you can describe an app, try the first version in your browser and edit it before deploying.",
     link: "https://getzapcode.org/",
     github: "https://github.com/aprameya-official/ZapCODE-Showcase",
     featured: true,
@@ -9,7 +10,8 @@ export const PROJECTS = [
   },
   {
     title: "ATS Precision",
-    desc: "Upload a PDF or Word résumé and paste a job description. See which skills are missing, review the feedback for each section and download an edited draft.",
+    guide: "Eyeing a job? Check your résumé for missing keywords.",
+    desc: "Compare a PDF or Word résumé with a job description. Review missing keywords by section and export a Word copy.",
     link: "https://ats-precision.vercel.app/",
     github: "https://github.com/aprameya-official/ATS-Precision",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
@@ -17,7 +19,8 @@ export const PROJECTS = [
   },
   {
     title: "TextCraft Pro",
-    desc: "Compare a suggested edit with your original sentence before you accept it. You can also check whether a passage matches text published online.",
+    guide: "Read your draft beside a rewrite. Which sounds more like you?",
+    desc: "Upload a draft, compare each sentence with a suggested rewrite and spot patterns in your writing.",
     link: "https://textcraftpro-pi.vercel.app/",
     github: "https://github.com/aprameya-official/TextCraftPro",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
@@ -25,7 +28,8 @@ export const PROJECTS = [
   },
   {
     title: "SmartBookmark",
-    desc: "Save a link and find it later by title or URL. The demo saves bookmarks in your browser and keeps them in sync across tabs. No account needed.",
+    guide: "Where’d that link go? Find it by title or URL.",
+    desc: "Save links across tabs and search by title or URL. The demo stores bookmarks in your browser without an account.",
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "localStorage"],

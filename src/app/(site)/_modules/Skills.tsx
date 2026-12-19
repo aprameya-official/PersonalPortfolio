@@ -1,130 +1,110 @@
-"use client";
-import Link from "next/link";
-import TagSphere from "./CubeWithTexts";
-import { motion } from "framer-motion";
-import { fadeIn, zoomIn } from "@/utils/motion";
+import { skillSources } from "@/constants/skillSources";
+import { stack } from "@/constants/skills";
+import Image from "next/image";
 
-const toolkit = [
-  ["Models and APIs", "OpenAI, Anthropic Claude, Google Gemini, OpenRouter, Vercel AI Gateway"],
-  ["Agents and search", "Tool calling, MCP, AG-UI, embeddings, vector search, Firecrawl, model evaluations"],
-  ["Data and storage", "Prisma, pgvector, PGlite, Upstash Redis, Cloudflare R2, AWS SDK for S3"],
-  ["Background jobs and APIs", "Inngest, webhooks, GraphQL, server-sent events, Zod"],
-  ["Sign-in and security", "Better Auth, OAuth, passkeys, Supabase Auth, Arcjet, Cloudflare Turnstile"],
-  ["Code editors and sandboxes", "CodeMirror, Sandpack, xterm.js, E2B, Babel parser, Sucrase"],
-  ["UI components", "Radix UI, Base UI, React Hook Form, React Router, TanStack Virtual, Lucide, Hugeicons"],
-  ["Graphics and motion", "Three.js, OGL, GSAP, Lottie, Lenis, D3.js, Recharts, Sharp"],
-  ["Build and release", "Docker, Docker Compose, GitHub Actions, Vite, esbuild, PostCSS, ESLint"],
-  ["Testing", "Vitest, Playwright, Puppeteer, axe-core, cross-browser and accessibility testing"],
-  ["Payments and messaging", "Stripe, Razorpay, Resend, Nodemailer, Twilio Verify"],
-  ["Service integrations", "GitHub API, GitLab API, Vercel API, Figma, Linear, Sentry"],
-];
-
-const Skills = () => {
-  return (
-    <motion.section
-      id="skills"
-      className="scroll-mt-[6rem]"
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: false, amount: 0.08 }}
-    >
-      <motion.div
-        variants={fadeIn("down", "spring", 0.2, 0.4)}
-        className="flex items-center max-w-[391px] w-full text-32 font-medium pb-8"
-      >
-        <h1>
-          <Link href="/#skills" scroll>
-            <span className="text-accent">#</span>skills
-          </Link>
-        </h1>
-        <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
-      </motion.div>
-
-      <motion.div
-        variants={zoomIn(0.2, 0.6)}
-        className="flex flex-col-reverse lg:flex-row items-center"
-      >
-        <TagSphere className="lg:col-start-2 aspect-square z-10 hidden md:block" />
-
-        <motion.div
-          variants={fadeIn("up", "spring", 0.2, 0.4)}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start self-start flex-1 w-full"
-        >
-          <div className="border border-gray">
-            <div className="border-b border-gray px-2">Languages</div>
-            <div className="px-2 text-gray">
-              <p>JavaScript (ES6+), TypeScript, HTML5, CSS3, Python, Java</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col space-y-4">
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">AI &amp; retrieval</div>
-              <div className="px-2 text-gray">AI agents, retrieval-augmented generation (RAG)</div>
-            </div>
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Front-End</div>
-              <div className="px-2 text-gray">
-                <p>React, Next.js, Tailwind CSS, Framer Motion</p>
-              </div>
-            </div>
-
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Back-End</div>
-              <div className="px-2 text-gray">
-                <p>Node.js, FastAPI, Spring Boot, Spring Security, REST APIs</p>
-              </div>
-            </div>
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Cloud &amp; deployment</div>
-              <div className="px-2 text-gray">
-                <p>Vercel, Cloudflare, AWS EC2, Google Cloud, Linux</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col space-y-4">
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Databases</div>
-              <div className="px-2 text-gray">
-                <p>PostgreSQL, Supabase, MySQL</p>
-              </div>
-            </div>
-
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Tools</div>
-              <div className="px-2 text-gray">
-                <p>Git, GitHub, GitLab, VS Code, Figma, MySQL Workbench</p>
-              </div>
-            </div>
-           
-            <div className="border border-gray">
-              <div className="border-b border-gray px-2">Certifications</div>
-              <div className="px-2 text-gray">
-                <p>Google Cybersecurity Professional, AWS Cloud Knowledge Badge, Python and SQL, Full Stack Web Development</p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      <div className="mt-10">
-        <h2 className="text-24 font-medium mb-3">Tools I use</h2>
-        <p className="text-gray mb-6 max-w-3xl">
-          I use CodeMirror for editing code in the browser, E2B to run it in a sandbox
-          and Playwright to check what happens when someone uses the app.
-        </p>
-        <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-5">
-          {toolkit.map(([label, items]) => (
-            <div key={label} className="border-t border-gray/40 pt-3 min-w-0">
-              <dt className="font-medium">{label}</dt>
-              <dd className="mt-1 text-gray leading-7 break-words">{items}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </motion.section>
-  );
+const concepts: Record<string, string> = {
+  "@agent": "M12 3v4M5 7h14v13H5zM9 12v2m6-2v2M2 12v4m20-4v4",
+  "@book": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  "@search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 11l3-4 3 4",
+  "@database":
+    "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
+  "@api": "m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18",
+  "@test": "M9 3h6m-5 0v7l-6 10h16l-6-10V3M8 14h8",
+  "@shield": "M12 2 3 6q0 11 9 16 9-5 9-16zM8 12l3 3 5-6",
+  "@monitor": "M2 12h5l3-8 4 16 3-8h5",
 };
-
-export default Skills;
+function Mark({ icon }: { icon: string }) {
+  if (concepts[icon])
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden
+        width="19"
+        height="19"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="text-accent"
+      >
+        <path d={concepts[icon]} />
+      </svg>
+    );
+  const mono = [
+    "model-context-protocol-icon",
+    "openai-icon",
+    "vercel-icon",
+    "prisma",
+    "nextjs-icon",
+    "oauth",
+    "github-icon",
+    "threejs",
+  ].includes(icon);
+  return (
+    <Image
+      src={"/icons/tech/" + icon + ".svg"}
+      alt=""
+      width={19}
+      height={19}
+      unoptimized
+      className={"size-[19px] object-contain " + (mono ? "dark:invert" : "")}
+    />
+  );
+}
+export default function Skills() {
+  return (
+    <section id="skills" className="scroll-mt-[6rem]">
+      <div className="flex items-center gap-4 mb-5">
+        <h2 className="text-32 font-medium">
+          <a href="#skills">
+            <span className="text-accent">#</span>skills
+          </a>
+        </h2>
+        <div className="h-px flex-1 bg-accent max-w-[255px]" />
+      </div>
+      <p className="max-w-[66ch] text-gray mb-7 leading-7">
+        I build AI agents and retrieval systems at Politikos. Hover over a skill
+        or tap it to see how I used it in a project.
+      </p>
+      <dl className="border-b border-gray">
+        {stack.map(([group, tools]) => (
+          <div
+            key={group}
+            className="grid sm:grid-cols-[9.5rem_1fr] items-baseline gap-x-5 gap-y-2 border-t border-gray py-4"
+          >
+            <dt className="text-[15px] font-semibold">{group}</dt>
+            <dd>
+              <ul className="flex flex-wrap gap-x-2 gap-y-1.5">
+                {tools.map(([tool, icon, guide]) => (
+                  <li key={tool}>
+                    <button
+                      type="button"
+                      className="tech-mark"
+                      data-topic={tool}
+                      data-guide={guide}
+                      data-source={skillSources[tool].href}
+                      data-source-label={skillSources[tool].label}
+                      aria-label={tool + " — show explanation and GitHub link"}
+                    >
+                      <Mark icon={icon} />
+                      {tool}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <a
+        className="inline-block text-sm text-accent mt-4 hover:underline"
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/skills/"
+      >
+        All skills on LinkedIn ↗
+      </a>
+    </section>
+  );
+}

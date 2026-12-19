@@ -33,6 +33,8 @@ const FormInputText = ({
         <input
           type="text"
           id={name}
+          aria-invalid={!isValid}
+          aria-describedby={!isValid && name ? name + "-error" : undefined}
           name={name}
           maxLength={maxLength}
           minLength={minLength}
@@ -72,7 +74,12 @@ const FormInputText = ({
             }}
             className="overflow-hidden"
           >
-            <p className="text-xs mt-2 text-red-500">{error}</p>
+            <p
+              id={name ? name + "-error" : undefined}
+              className="text-xs mt-2 text-red-500"
+            >
+              {error}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

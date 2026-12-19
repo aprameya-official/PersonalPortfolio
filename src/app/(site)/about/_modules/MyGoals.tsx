@@ -170,14 +170,14 @@ const MyGoals = () => {
                         <div>
                           <p className="text-gray">
                             {x.donation.supporter_name ? (
-                              <span className="text-white">
+                              <span className="text-[var(--foreground)]">
                                 {x.donation.supporter_name}
                               </span>
                             ) : (
                               <em>Someone</em>
                             )}{" "}
                             contributed{" "}
-                            <span className="text-white">
+                            <span className="text-[var(--foreground)]">
                               {amountFormatter({ amount: x.amount })}
                             </span>
                           </p>

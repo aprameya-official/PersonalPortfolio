@@ -1,12 +1,14 @@
 interface Props {
+  id?: string;
   title: string;
   className?: string;
   disabled: boolean;
 }
 
-const BtnSubmit = ({ title, className, disabled }: Props) => {
+const BtnSubmit = ({ id, title, className, disabled }: Props) => {
   return (
     <input
+      id={id}
       type="submit"
       value={title}
       disabled={disabled}

@@ -66,7 +66,7 @@ const ModalConfirmContribute = ({
           <p className="text-center text-sm text-gray">
             <span className="text-red-500">Attention</span>: Clicking
             &quot;CONFIRM&quot; will take you to the{" "}
-            <span className="text-white">Eplayment Payment Gateway</span>, where
+            <span className="text-[var(--foreground)]">Eplayment Payment Gateway</span>, where
             you can complete your secure payment.
           </p>
           <BtnLink href={paymentData.link_url} title="Confirm" />

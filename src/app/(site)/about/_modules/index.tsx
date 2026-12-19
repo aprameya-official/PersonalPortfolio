@@ -25,13 +25,18 @@ const MyJourney = () => (
     >
       <div className="space-y-4">
         <p>
-          I started with HTML. I still remember opening a page in a browser and seeing something I’d written appear on screen.
+          I completed Hacktoberfest in 2020 and 2021. In 2021, I also started my
+          B.Tech in Computer Science Engineering at Siksha ‘O’ Anusandhan
+          University. I graduated in 2025.
         </p>
         <p>
-          One of my first college projects was a hospital management system. A patient booking an appointment and a doctor checking a schedule needed different views of the same data. I used Spring Boot and MySQL to handle both.
+          In July and August 2024, I completed Mastercard’s Cybersecurity
+          Virtual Experience Program on Forage. I practised spotting phishing
+          attempts and identifying which teams needed more security training.
         </p>
         <p>
-          These days I work on search and AI agents at Politikos. I still spend a lot of time thinking about who needs to see what.
+          I joined Politikos full-time in August 2026. I work across teams to
+          integrate AI agents into clients’ applications.
         </p>
       </div>
     </motion.div>
@@ -57,11 +62,10 @@ const BeyondCode = () => (
       className="flex flex-col gap-6 text-gray"
     >
       <div className="space-y-4">
+        <p>I play cricket whenever I get the chance.</p>
         <p>
-          I play cricket whenever I get the chance.
-        </p>
-        <p>
-          I like long drives, especially in the mountains. Most days I have music on while I work.
+          I like long drives, especially in the mountains. Most days I have
+          music on while I work.
         </p>
         <p>
           I’m an introvert, and I tend to do my best thinking late at night.
@@ -94,10 +98,13 @@ const WhatDrivesMe = () => (
           I like working on the small decisions that make a tool easier to use.
         </p>
         <p>
-          In SmartBookmark, for example, I made it possible to search by either the page title or its address. Sometimes the only thing I remember about a link is the site it came from.
+          In SmartBookmark, for example, I made it possible to search by either
+          the page title or its address. Sometimes the only thing I remember
+          about a link is the site it came from.
         </p>
         <p>
-          In TextCraft Pro, I kept the original sentence next to the suggested edit so you can decide which version sounds more like you.
+          In TextCraft Pro, I kept the original sentence next to the suggested
+          edit so you can decide which version sounds more like you.
         </p>
       </div>
     </motion.div>

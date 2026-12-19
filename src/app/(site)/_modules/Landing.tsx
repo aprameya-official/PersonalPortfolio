@@ -1,206 +1,57 @@
-import { motion } from "framer-motion";
-import { BtnLink, Img } from "@/components/elements";
-import BoxAccent from "@/components/modules/BoxAccent";
-import { fadeIn, swivelVariants, zoomIn } from "@/utils/motion";
+import type { ContactCue } from "./Contacts";
+import Link from "next/link";
+import Penguin from "./Penguin";
 
-const Landing = ({ show = true }) => {
+export default function Landing({ contact }: { contact: ContactCue }) {
   return (
-    <section id="home" className="scroll-mt-[5rem]">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-        transition={{ type: 'spring', stiffness: 60, damping: 16, delay: 0.2 }}
-        style={{
-          minHeight: "calc(100svh - 5rem)",
-        }}
-        className="flex flex-col justify-center min-h-[calc(100vh-5rem)] py-8 relative"
-      >
-        <motion.div
-          variants={zoomIn(0.4, 0.6)}
-          className="absolute bottom-[10rem] right-[-14rem]"
-        >
-          <BoxAccent className="aspect-square  w-[91px] " />
-        </motion.div>
-        <div className="flex flex-col lg:flex-row items-center gap-8 mb-16">
-          <motion.div
-            variants={fadeIn("left", "spring", 0.2, 0.5)}
-            className="flex-1 flex flex-col items-center lg:items-end w-full"
+    <section id="home" className="hero scroll-mt-20">
+      <div className="hero-copy">
+        <a href="#hacktoberfest" className="contributor">
+          <svg
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            viewBox="0 0 24 24"
+            aria-hidden
           >
-            {/* Centered logo and badge bar as a single column, matching widths */}
-            <div className="flex flex-col items-center w-full">
-              <div className="relative w-[90%] max-w-[457px] flex flex-col items-center">
-                <motion.div
-                  initial={{ opacity: 0, x: -80 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-                  className="relative z-10 flex items-center justify-center w-full"
-                >
-                  <Img
-                    src="/icons/ap.svg"
-                    width="128"
-                    height="128"
-                    alt="Aprameya Pattnaik logo"
-                    className="object-contain w-2/3 aspect-square"
-                  />
-                </motion.div>
-              </div>
-              <motion.div
-                variants={fadeIn("up", "spring", 0.2, 0.7)}
-                className="flex items-center gap-2 px-2 py-1 border border-gray-400 dark:border-gray-200 w-[90%] max-w-[457px] mt-2 lg:mt-4"
-                style={{ alignSelf: 'center' }}
-              >
-                <span className="inline-flex items-center justify-center h-7 w-7">
-                  <Img
-                    src="/icons/ap.svg"
-                    alt="Aprameya Pattnaik Logo"
-                    width="25"
-                    height="25"
-                    className="object-contain"
-                  />
-                </span>
-                <p className="text-gray-900 dark:text-gray-100">Open source contributor</p>
-                <a className="ml-2 p-1 rounded bg-secondary dark:bg-secondary-dark border border-accent hover:bg-accent/10 transition-colors" href="#hacktoberfest" aria-label="View open source contributions">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent transition-colors">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18" />
-                  </svg>
-                </a>
-              </motion.div>
-            </div>
-          </motion.div>
-
-          {/* Right-side text block, sliding in from right */}
-          <motion.div
-            initial={{ opacity: 0, x: 80 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
-            className="flex flex-col space-y-6 items-center lg:items-start flex-1 text-center lg:text-left w-[90%] max-w-[457px] mx-auto lg:min-h-[420px] justify-center"
-          >
-            <motion.h1
-              variants={fadeIn("down", "spring", 0.2, 0.4)}
-              className="font-semibold"
-            >
-              <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik.</span>
-              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
-            </motion.h1>
-            <motion.p variants={swivelVariants} className="text-gray-900 dark:text-gray-100">
-            I build tools that help teams find answers in their own documents. I write the search and permissions logic in Python and build the interface in TypeScript.
-            </motion.p>
-            <motion.div
-              variants={fadeIn("up", "spring", 0.2, 0.4)}
-              className="flex"
-            >
-              <BtnLink title="Contact me!" href="/#contacts" />
-            </motion.div>
-          </motion.div>
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          Open source contributor
+        </a>
+        <h1>
+          I’m Aprameya
+          <br />
+          Pattnaik<span className="text-accent">.</span>
+        </h1>
+        <h2>
+          Software Developer at <span className="text-accent">Politikos</span>
+        </h2>
+        <p>
+          I build AI agents and developer tools in Hyderabad. I work with Python
+          and FastAPI on the backend and TypeScript and Next.js on the web.
+        </p>
+        <div className="hero-actions">
+          <Link href="/#contacts">
+            Contact me <span aria-hidden>↗</span>
+          </Link>
+          <Link href="/#projects">
+            View projects <span aria-hidden>↓</span>
+          </Link>
         </div>
-
-        <motion.div
-          variants={fadeIn("up", "spring", 0.4, 0.3)}
-          className="flex flex-col items-center max-w-[712px] w-full mx-auto text-center"
-        >
-          <div className="border border-gray-400 dark:border-gray-200 p-4 lg:p-6 w-full relative">
-            <Img
-              src="/icons/quote.svg"
-              alt="quote"
-              width="41"
-              height="28"
-              className=" absolute top-[-1.2rem] bg-primary p-2 left-2"
-            />
-            <p className="text-24">
-              echo &quot;Usually coding with music on [
-                <span className='inline-block align-middle ml-1'>
-                  <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 25 24' aria-hidden='true' strokeWidth={2} stroke='currentColor' className='w-5 h-5 inline text-accent transition-colors'>
-                    {/* Animated audio levels */}
-                    <g className="wifi-signal">
-                      {/* Signal bar 1 - weakest */}
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        d='M3 10v4'
-                        className="signal-bar-1"
-                        style={{
-                          animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '0s'
-                        }}
-                      />
-                      {/* Signal bar 2 */}
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        d='M7 6v12'
-                        className="signal-bar-2"
-                        style={{
-                          animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '0.4s'
-                        }}
-                      />
-                      {/* Signal bar 3 */}
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        d='M11 3v18'
-                        className="signal-bar-3"
-                        style={{
-                          animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '0.8s'
-                        }}
-                      />
-                      {/* Signal bar 4 */}
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        d='M15 7v10'
-                        className="signal-bar-4"
-                        style={{
-                          animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '1.2s'
-                        }}
-                      />
-                      {/* Signal bar 5 */}
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        d='M19 9v6'
-                        className="signal-bar-5"
-                        style={{
-                          animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '1.6s'
-                        }}
-                      />
-                      {/* Signal bar 6 - strongest (center dot) */}
-                      <circle
-                        cx='22'
-                        cy='12'
-                        r='0.7'
-                        stroke='currentColor'
-                        strokeWidth='2'
-                        fill='currentColor'
-                        className="signal-bar-6"
-                        style={{
-                          animation: 'signalDotPop 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
-                          animationDelay: '2s'
-                        }}
-                      />
-                    </g>
-                  </svg>
-                </span>
-              ]&quot;
-            </p>
-          </div>
-          <div className="border border-t-0 border-gray-400 dark:border-gray-200 p-3 lg:p-4 self-end relative">
-            <p>-Aprameya Pattnaik</p>
-            <Img
-              src="/icons/quote.svg"
-              alt="quote"
-              width="41"
-              height="28"
-              className=" absolute top-[-1.2rem] bg-primary p-2 right-2"
-            />
-          </div>
-        </motion.div>
-      </motion.div>
+      </div>
+      <div className="hero-art">
+        <Penguin contact={contact} />
+        <div className="music-note">
+          <span aria-hidden>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <i key={i} />
+            ))}
+          </span>
+          My coding playlist is always on
+        </div>
+      </div>
     </section>
   );
-};
-
-export default Landing;
+}
