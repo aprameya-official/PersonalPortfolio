@@ -3,7 +3,7 @@ import type { stack } from "./skills";
 type Skill = (typeof stack)[number][1][number][0];
 type Source = {
   href: string;
-  label: "Code" | "Commit" | "Showcase" | "Repository";
+  label: "Code" | "Commit" | "Showcase";
 };
 
 const github = "https://github.com/aprameya-official";
@@ -67,7 +67,10 @@ export const skillSources: Record<Skill, Source> = {
   "Next.js": bookmarks("src/app/page.tsx", 5, 19),
   "Tailwind CSS": bookmarks("src/components/BookmarkForm.tsx", 61, 80),
   HTML5: hospital(form, 171, 174),
-  "Three.js": { href: github + "/PersonalPortfolio", label: "Repository" },
+  "Three.js": at(
+    "PersonalPortfolio",
+    "67f7ca26b674704fc2b9b1d62b6164ee5d93ae98",
+  )("src/app/(site)/_modules/penguinTouch.ts", 12, 34),
   Thymeleaf: hospital(form, 175, 185),
   FastAPI: ats("backend/server.py", 254, 333),
   "Node.js": ats("frontend/plugins/visual-edits/dev-server-setup.js", 464, 470),
