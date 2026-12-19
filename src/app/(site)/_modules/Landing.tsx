@@ -26,10 +26,10 @@ const Landing = ({ show = true }) => {
             variants={fadeIn("left", "spring", 0.2, 0.5)}
             className="flex-1 flex flex-col items-center lg:items-end w-full"
           >
-            {/* Centered photo and badge bar as a single column, matching widths */}
+            {/* Centered logo and badge bar as a single column, matching widths */}
             <div className="flex flex-col items-center w-full">
               <div className="relative w-[90%] max-w-[457px] flex flex-col items-center">
-                {/* Accent-1.png at top left, behind the photo */}
+                {/* Accent-1.png at top left, behind the logo */}
                 <motion.div
                   variants={fadeIn("down", "tween", 0.4, 0.3)}
                   className="absolute top-1 left-0 z-0 opacity-80"
@@ -41,7 +41,7 @@ const Landing = ({ show = true }) => {
                     alt="accent"
                   />
                 </motion.div>
-                {/* Photo above accent with sliding animation from left */}
+                {/* Logo above accent with sliding animation from left */}
                 <motion.div
                   initial={{ opacity: 0, x: -80 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -49,11 +49,11 @@ const Landing = ({ show = true }) => {
                   className="relative z-10 flex items-center justify-center w-full"
                 >
                   <Img
-                    src="/images/landing-1.png"
+                    src="/icons/myicon.png"
                     width="100%"
                     height="auto"
-                    alt="hacker"
-                    className="object-contain w-full h-auto rounded-2xl shadow-lg"
+                    alt="Aprameya Pattnaik logo"
+                    className="object-contain w-2/3 aspect-square"
                   />
                 </motion.div>
                 {/* Custom SVG grid of small squares as background, fully spread */}
@@ -90,7 +90,7 @@ const Landing = ({ show = true }) => {
                     className="object-contain"
                   />
                 </span>
-                <p className="text-gray-900 dark:text-gray-100">Looking for a Full Time Opportunity</p>
+                <p className="text-gray-900 dark:text-gray-100">Software Developer at Politikos</p>
                 <button className="ml-2 p-1 rounded bg-secondary dark:bg-secondary-dark border border-accent hover:bg-accent transition-colors" aria-label="Hotspot">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-4.5-3.75a6 6 0 0 1 9 0m-12-3a10.5 10.5 0 0 1 15 0" />
@@ -112,10 +112,10 @@ const Landing = ({ show = true }) => {
               className="font-semibold"
             >
               <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik,</span>
-              <span className="text-accent text-xl md:text-2xl block break-words">Full Stack Developer|| WebSecurity Curious|| GEN-AI Enthusiast</span>
+              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer · AI Agents &amp; RAG</span>
             </motion.h1>
             <motion.p variants={swivelVariants} className="text-gray-900 dark:text-gray-100">
-            I build full-stack applications that merge smooth interfaces with resilient systems. Backed by a passion for clean UX, secure cloud development, and AI-enhanced coding, I focus on delivering software that&apos;s as thoughtful as it is technical.
+            At Politikos, I build AI agents that help teams find answers in their documents. I work across retrieval, access controls and interface design with Python, FastAPI, TypeScript and Next.js.
             </motion.p>
             <motion.div
               variants={fadeIn("up", "spring", 0.2, 0.4)}

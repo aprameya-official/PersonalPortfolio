@@ -1,4 +1,4 @@
 User-Agent: *
 Allow: /
 
-Sitemap: https://aprameya-portfolio.vercel.app/sitemap.xml
+Sitemap: https://www..com/sitemap.xml

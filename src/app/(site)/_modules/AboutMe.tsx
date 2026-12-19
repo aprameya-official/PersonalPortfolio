@@ -1,17 +1,90 @@
+import { BtnLink, Img } from "@/components/elements";
+import BoxAccent from "@/components/modules/BoxAccent";
 import Link from "next/link";
-export default function AboutMe({full=false}: {full?:boolean}) {
-  return <section className="band split" id="about">
-    <div><p className="eyebrow">Background</p>{full ? <h1>About me</h1> : <h2>About me</h2>}</div>
-    <div className="story">
-      <p>I’m a software developer at Politikos in Hyderabad. I take AI agents from the first search query to the interface a client uses every day.</p>
-      <p>I use Python and FastAPI to connect agents to the right sources and check which documents each user can access. On the front end, I use TypeScript and Next.js to make the results easy to review.</p>
-      {full && <p>I also deploy these services to the cloud and monitor their performance. When a response feels slow, I want to know where the time went, from the first search to the moment the answer appears on screen.</p>}
-      <dl id="skills">
-        <div><dt>AI systems</dt><dd>AI agents, retrieval-augmented generation (RAG), access controls</dd></div>
-        <div><dt>Development</dt><dd>Python, FastAPI, TypeScript, React, Next.js</dd></div>
-        <div><dt>Education</dt><dd>B.Tech in Computer Science and Engineering, Siksha ‘O’ Anusandhan University · 2025</dd></div>
-      </dl>
-      {!full && <Link href="/about">More about me →</Link>}
-    </div>
-  </section>;
-}
+import { motion } from "framer-motion";
+import { fadeIn, swivelVariants, zoomIn } from "@/utils/motion";
+
+const AboutMe = () => {
+  return (
+    <motion.section
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: false, amount: 0.1 }}
+      id="about"
+      className=" scroll-mt-[6rem] relative"
+    >
+      <motion.div
+        variants={zoomIn(0.2, 0.6)}
+        className="absolute bottom-[12rem] left-[-17rem]"
+      >
+        <BoxAccent className="aspect-square w-[155px]" />
+      </motion.div>
+
+      <div className="flex items-center max-w-[516px] w-full text-32 font-medium">
+        <h1>
+          <Link href="/#about" title="About" scroll>
+            <span className="text-accent">#</span>about
+          </Link>
+        </h1>
+        <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
+      </div>
+
+      <div className="flex flex-col-reverse gap-8 lg:flex-row items-center justify-between">
+        <motion.div
+          variants={swivelVariants}
+          className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
+        >
+          <p>I’m Aprameya Pattnaik, a software developer at Politikos in Hyderabad. I build AI agents for client workflows.</p>
+          <p>I use Python and FastAPI to connect agents to the right sources and check which documents each user can access. I build the interfaces in TypeScript and Next.js.</p>
+          <p>I also contribute to open source. I completed Hacktoberfest in 2020 and 2021 with seven accepted pull requests.</p>
+          <motion.div
+            variants={fadeIn("up", "tween", 0.2, 0.5)}
+            className="flex"
+          >
+            <BtnLink href="/about" title="Read more ->" />
+          </motion.div>
+        </motion.div>
+
+        <div>
+          <div className="relative hidden lg:block">
+            <Img
+              src="/images/about-me.png"
+              alt="hacker"
+              width="339"
+              height="507"
+              className="p-12 pb-0 lg:p-0"
+            />
+
+            <Img
+              src="/images/accent-grid-1.png"
+              alt="hacker"
+              width="84"
+              height="84"
+              className="absolute top-8 left-0"
+            />
+
+            <Img
+              src="/images/accent-grid-2.png"
+              alt="hacker"
+              width="104"
+              height="56"
+              className="absolute top-1/2 -translate-y-1/2 right-0"
+            />
+
+            <Img
+              src="/images/accent-grid-3.png"
+              alt="hacker"
+              width="80"
+              height="103"
+              className="absolute top-1/2 bottom-[5rem] right-[-9rem]"
+            />
+          </div>
+
+          <div className="w-full h-[1px] bg-accent max-w-[271px] mx-auto"></div>
+        </div>
+      </div>
+    </motion.section>
+  );
+};
+
+export default AboutMe;

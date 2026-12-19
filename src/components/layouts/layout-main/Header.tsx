@@ -96,7 +96,7 @@ const Header = () => {
   }, []);
 
   return (
-    <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] bg-white/60 dark:bg-[#102a27]/60 backdrop-blur-xl">
+    <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] bg-[#f5f8ff]/60 dark:bg-[#101827]/60 backdrop-blur-xl">
       <Link href="/" scroll>
         <span className="flex flex-col items-center relative" style={{ marginTop: 0 }}>
           {/* Professional logo, no circle container */}

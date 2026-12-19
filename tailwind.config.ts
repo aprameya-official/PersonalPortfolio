@@ -28,12 +28,12 @@ const config: Config = {
       },
       colors: {
         primary: {
-          DEFAULT: "#f7f8fa",
-          dark: "#102a27",
+          DEFAULT: "#f5f8ff",
+          dark: "#101827",
         },
         secondary: {
-          DEFAULT: "#e3e6f3",
-          dark: "#1a3a36",
+          DEFAULT: "#eaf0fa",
+          dark: "#1c283c",
         },
         gray: {
           DEFAULT: "#5A6273",
