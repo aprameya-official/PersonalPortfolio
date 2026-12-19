@@ -105,7 +105,7 @@ const Header = () => {
             alt="Aprameya Pattnaik Logo"
             height="96"
             width="96"
-            className="object-contain drop-shadow-lg h-16 w-16 md:h-20 md:w-20 my-auto"
+            className="object-contain h-16 w-16 md:h-20 md:w-20 my-auto"
           />
         </span>
       </Link>

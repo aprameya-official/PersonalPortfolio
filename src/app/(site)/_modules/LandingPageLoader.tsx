@@ -58,20 +58,15 @@ const LandingPageLoader = () => {
             },
             opacity: { duration: 0.5 },
           }}
-          className="inline-flex items-center justify-center rounded-full h-28 w-28 bg-transparent border-2 border-white/30 dark:border-white/20 backdrop-blur-xl shadow-2xl z-20 animate-float"
-          style={{ 
-            willChange: 'transform', 
-            marginTop: '5rem',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 24px 4px #fff3cd22, inset 0 1px 0 rgba(255, 255, 255, 0.3)'
-          }}
+          className="inline-flex items-center justify-center h-28 w-28 z-20 animate-float"
+          style={{ willChange: 'transform', marginTop: '5rem' }}
         >
-          <span className="absolute inset-0 rounded-full pointer-events-none animate-pulse border-2 border-white/20 dark:border-white/10" style={{ filter: 'blur(2.5px)' }} />
           <Img
             src="/icons/ap.svg"
             alt="Aprameya Pattnaik"
             height="112"
             width="112"
-            className="object-contain drop-shadow-lg"
+            className="object-contain"
           />
         </motion.span>
       </span>

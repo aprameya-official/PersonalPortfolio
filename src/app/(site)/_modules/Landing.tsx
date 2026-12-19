@@ -29,19 +29,6 @@ const Landing = ({ show = true }) => {
             {/* Centered logo and badge bar as a single column, matching widths */}
             <div className="flex flex-col items-center w-full">
               <div className="relative w-[90%] max-w-[457px] flex flex-col items-center">
-                {/* Accent-1.png at top left, behind the logo */}
-                <motion.div
-                  variants={fadeIn("down", "tween", 0.4, 0.3)}
-                  className="absolute top-1 left-0 z-0 opacity-80"
-                >
-                  <Img
-                    src="/images/accent-1.png"
-                    width="160"
-                    height="160"
-                    alt="accent"
-                  />
-                </motion.div>
-                {/* Logo above accent with sliding animation from left */}
                 <motion.div
                   initial={{ opacity: 0, x: -80 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -50,38 +37,19 @@ const Landing = ({ show = true }) => {
                 >
                   <Img
                     src="/icons/ap.svg"
-                    width="100%"
-                    height="auto"
+                    width="128"
+                    height="128"
                     alt="Aprameya Pattnaik logo"
                     className="object-contain w-2/3 aspect-square"
                   />
                 </motion.div>
-                {/* Custom SVG grid of small squares as background, fully spread */}
-                <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-40 w-full h-full">
-                  <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-                    {Array.from({ length: 12 }).map((_, row) => (
-                      Array.from({ length: 12 }).map((_, col) => (
-                        <rect
-                          key={`sq-${row}-${col}`}
-                          x={col * (100 / 12) + 2}
-                          y={row * (100 / 12) + 2}
-                          width="5"
-                          height="4"
-                          rx="1"
-                          className="dark:fill-white/20 fill-black/20"
-                        />
-                      ))
-                    ))}
-                  </svg>
-                </div>
               </div>
-              {/* Badge bar below the photo, perfectly aligned */}
               <motion.div
                 variants={fadeIn("up", "spring", 0.2, 0.7)}
                 className="flex items-center gap-2 px-2 py-1 border border-gray-400 dark:border-gray-200 w-[90%] max-w-[457px] mt-2 lg:mt-4"
                 style={{ alignSelf: 'center' }}
               >
-                <span className="inline-flex items-center justify-center rounded-full h-7 w-7 bg-yellow-400 dark:bg-yellow-500 shadow-lg border-2 border-yellow-600 dark:border-yellow-400">
+                <span className="inline-flex items-center justify-center h-7 w-7">
                   <Img
                     src="/icons/ap.svg"
                     alt="Aprameya Pattnaik Logo"

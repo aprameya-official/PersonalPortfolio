@@ -127,3 +127,7 @@
     animation: ropeWiggle 2.5s ease-in-out infinite;
   }
 }
+
+.dark img[src="/icons/ap.svg"] {
+  content: url("/icons/ap-light.svg");
+}

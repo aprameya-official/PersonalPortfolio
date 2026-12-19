@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
   <title id="title">Aprameya Pattnaik — AP</title>
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#101C38"/>
-  <path fill="#FAFBFF" d="M14 96 50 32h22v64H56V52L32 96Z"/>
-  <path fill="#FAFBFF" d="M76 32h12a23 23 0 0 1 0 46H76V63h12a8 8 0 0 0 0-16H76Z"/>
+  <path fill="#101C38" d="M14 96 50 32h22v64H56V52L32 96Z"/>
+  <path fill="#101C38" d="M76 32h12a23 23 0 0 1 0 46H76V63h12a8 8 0 0 0 0-16H76Z"/>
   <path fill="#FFD600" d="m38 96 14-25v25Z"/>
 </svg>
