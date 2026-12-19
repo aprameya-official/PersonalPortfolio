@@ -2,6 +2,7 @@
 import AboutMe from "./AboutMe";
 import Contacts from "./Contacts";
 import Landing from "./Landing";
+import Hacktoberfest from "./Hacktoberfest";
 import Projects from "./Projects";
 import Skills from "./Skills";
 import FunFacts from "../about/_modules/FunFacts";
@@ -38,6 +39,7 @@ const Content = () => {
         <Landing />
         <div className="flex flex-col space-y-24">
           <Projects />
+          <Hacktoberfest />
           <Skills />
           <AboutMe />
           <FunFacts />
