@@ -4,16 +4,16 @@ import {
   Form,
   FormInputText,
   FormInputTextArea,
-  Img,
+
 } from "@/components/elements";
 import useModal from "@/hooks/useModal";
 import contactFormValidation from "@/utils/validations/contactFormValidation";
 import axios from "axios";
-import Link from "next/link";
+
 import { SyntheticEvent, useState } from "react";
 import ModalUnexpectedError from "@/components/commons/ModalUnexpectedError";
-import { motion } from "framer-motion";
-import { fadeIn, swivelVariants, zoomIn } from "@/utils/motion";
+
+
 
 const EMAILJS_SERVICE_ID = "service_c7qcuq5";
 const EMAILJS_USER_ID = "_9ZNA19N3t29RcXV3";
@@ -80,47 +80,16 @@ const Contact = () => {
   };
 
   return (
-    <motion.section
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: false, amount: 0.2 }}
-      id="contacts"
-      className=" scroll-mt-[6rem] relative"
-    >
+    <section className="band split" id="contacts">
       {modal}
-      <motion.div
-        variants={zoomIn(0.2, 0.6)}
-        className=" absolute top-24 left-[-14rem]"
-      >
-        <Img
-          src="/images/accent-grid-3.png"
-          alt="grid"
-          width="80"
-          height="103"
-        />
-      </motion.div>
-
-      <div className="flex items-center max-w-[317px] w-full text-32 font-medium pb-8">
-        <h1>
-          <Link href="/#contacts" scroll>
-            <span className="text-accent">#</span>contacts
-          </Link>
-        </h1>
-        <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
+      <div>
+        <p className="eyebrow">Contact</p>
+        <h2>Get in touch</h2>
+        <p>Have a question about a project or an idea for a collaboration? Send me a message.</p>
       </div>
-      <div className="flex flex-col gap-8">
-        <motion.p
-          variants={swivelVariants}
-          className="text-gray max-w-[515px] w-full"
-        >
-          I&apos;m open to freelance opportunities and would love to
-          collaborate! If you have any requests or questions, feel free to reach
-          out—I&apos;m here to help!
-        </motion.p>
-
+      <div>
         <Form onSubmit={handleSubmit}>
-          <motion.div
-            variants={fadeIn("up", "tween", 0.1, 0.4)}
+          <div
             className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full"
           >
             <FormInputText
@@ -156,15 +125,15 @@ const Contact = () => {
 
             <div className="md:col-span-2 flex">
               <BtnSubmit
-                title="Send"
+                title={loading ? "Sending…" : "Send message →"}
                 className="self-start"
                 disabled={loading}
               />
             </div>
-          </motion.div>
+          </div>
         </Form>
       </div>
-    </motion.section>
+    </section>
   );
 };
 

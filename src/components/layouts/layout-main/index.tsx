@@ -1,68 +1,21 @@
-"use client";
-import { ReactNode, useEffect, useState } from "react";
-import Header from "./Header";
-import Footer, { SOCIALS } from "./Footer";
-import Icon from "@/components/elements/Icon";
-import { AnimatePresence, motion } from "framer-motion";
-import { fadeIn } from "@/utils/motion";
-import LandingPageLoader from "@/app/(site)/_modules/LandingPageLoader";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import ThemeButton from "./ThemeButton";
 
-interface Props {
-  children: ReactNode;
+export default function LayoutMain({children}: {children: ReactNode}) {
+  return <div className="folio">
+    <header><div className="wrap bar">
+      <Link className="brand" href="/" aria-label="Aprameya Pattnaik home">
+        <svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true" fill="currentColor">
+          <path d="M0 32 15 4h7L7 32Zm11 0L26 4h7a9 9 0 0 1 0 18h-6l3-6h3a3 3 0 1 0 0-6h-3L18 32Z"/>
+        </svg>
+      </Link>
+      <nav><Link href="/projects">Projects</Link><Link href="/about">About</Link><Link href="/#contacts">Contact</Link></nav>
+      <ThemeButton />
+    </div></header>
+    <main className="wrap">{children}</main>
+    <footer className="wrap"><span>© {new Date().getFullYear()} Aprameya Pattnaik</span>
+      <div className="links"><a href="https://github.com/aprameya-official">GitHub ↗</a><a href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/">LinkedIn ↗</a><a href="https://dev.to/apremeya">DEV ↗</a><a href="https://leetcode.com/u/pattnaikaprameya/">LeetCode ↗</a><a href="https://www.buymeacoffee.com/Aprameya">Support ↗</a></div>
+    </footer>
+  </div>;
 }
-const LayoutMain = ({ children }: Props) => {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setTimeout(() => {
-      if (loading) {
-        setLoading(false);
-      }
-    }, 1800);
-  }, [loading]);
-
-  return (
-    <>
-      <AnimatePresence>{loading && <LandingPageLoader />}</AnimatePresence>
-      {!loading && (
-        <div className="relative bg-primary min-h-screen">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: false, amount: 0.2 }}
-            className="hidden h-[311px] max-h-[90vh] xl:flex flex-col items-center fixed top-0 left-[2rem] z-10 bg-primary px-4"
-          >
-            <motion.div
-              variants={fadeIn("down", "spring", 0.4, 0.5)}
-              className="flex-1 w-[1px] h-full bg-gray mb-4"
-            ></motion.div>
-            <div className="flex flex-col items-center gap-6 px-4">
-              {SOCIALS.map((x, i) => (
-                <motion.a
-                  variants={fadeIn("right", "spring", 0.4 + i * 0.2, 0.5)}
-                  key={i}
-                  href={x.linkTo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon
-                    src={x.icon}
-                    alt={x.name}
-                    width="24"
-                    height="24"
-                    className="hover:scale-110 transition-all ease-out"
-                  />
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
-          <Header />
-          {children}
-          <Footer />
-        </div>
-      )}
-    </>
-  );
-};
-
-export default LayoutMain;

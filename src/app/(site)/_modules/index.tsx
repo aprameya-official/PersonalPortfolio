@@ -1,55 +1,26 @@
-"use client";
-import AboutMe from "./AboutMe";
-import Contacts from "./Contacts";
-import Landing from "./Landing";
-import Hacktoberfest from "./Hacktoberfest";
 import Projects from "./Projects";
-import Skills from "./Skills";
-import FunFacts from "../about/_modules/FunFacts";
+import AboutMe from "./AboutMe";
+import Hacktoberfest from "./Hacktoberfest";
+import Contacts from "./Contacts";
 
-const Education = () => (
-  <section id="education" className="scroll-mt-[6rem]">
-    <div className="flex items-center max-w-[391px] w-full text-32 font-medium pb-8">
-      <h1>
-        <span className="text-accent">#</span>education
-      </h1>
-      <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
-    </div>
-    <div className="flex flex-col gap-4 text-gray">
+export default function Home() {
+  return <>
+    <section className="intro" id="home">
       <div>
-        <strong>Siksha &apos;o&apos; Anusandhan University (ITER), Bhubaneshwar, Odisha</strong> <span className="text-xs">2021 - 2025</span><br/>
-        Bachelor of Technology in Computer Science and Engineering (CGPA-7.41)
+        <p className="eyebrow">Software developer · Hyderabad, India</p>
+        <h1>Aprameya<br/>Pattnaik<span>.</span></h1>
+        <p className="lead">At <strong>Politikos</strong>, I build AI agents that help teams find answers in their documents. I work across retrieval, security and interface design.</p>
+        <div className="links"><a className="action" href="#projects">View projects ↓</a><a href="https://github.com/aprameya-official">GitHub ↗</a><a href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/">LinkedIn ↗</a></div>
       </div>
-      <div>
-        <strong>SBD International School, Bhadrak, Odisha</strong> <span className="text-xs">2019 - 2021</span><br/>
-        Senior Secondary Education (Secured-75.67%)
-      </div>
-      <div>
-        <strong>St Xavier&apos;s High School, Bhadrak, Odisha</strong> <span className="text-xs">2018 - 2019</span><br/>
-        Secondary Education (Secured-84%)
-      </div>
-    </div>
-  </section>
-);
-
-const Content = () => {
-  return (
-    <div className=" overflow-x-clip">
-      <div className="container">
-        <Landing />
-        <div className="flex flex-col space-y-24">
-          <Projects />
-          <Hacktoberfest />
-          <Skills />
-          <AboutMe />
-          <FunFacts />
-          <Education />
-          <Contacts />
-          <div></div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default Content;
+      <svg className="sculpture" viewBox="-240 -240 480 480" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25">
+        {Array.from({length:108},(_,i) => (
+          <ellipse key={i} cx="112" rx="91" ry="48" transform={`rotate(${i*360/108}) rotate(${i*5} 112 0)`}/>
+        ))}
+      </svg>
+    </section>
+    <Projects />
+    <AboutMe />
+    <Hacktoberfest />
+    <Contacts />
+  </>;
+}
