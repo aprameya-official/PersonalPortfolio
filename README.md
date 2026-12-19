@@ -1,6 +1,6 @@
 # Aprameya Pattnaik · Developer portfolio
 
-[![Aprameya Pattnaik — portfolio homepage](portfolio-hero.png)](https://aprameya-portfolio.vercel.app/)
+[![Aprameya Pattnaik — portfolio skills and About sections](portfolio-hero.png)](https://aprameya-portfolio.vercel.app/)
 
 [Visit the live portfolio ↗](https://aprameya-portfolio.vercel.app/)
 
