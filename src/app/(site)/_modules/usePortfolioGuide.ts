@@ -92,6 +92,7 @@ export function usePortfolioGuide(correction?: string) {
     let selected: HTMLElement | null = null;
     const story = sections[0].parentElement;
     if (!story) return;
+    story.setAttribute("data-measuring", "");
     let selectedIndex = -1;
     function cardAt(target: EventTarget | null) {
       return target instanceof Element

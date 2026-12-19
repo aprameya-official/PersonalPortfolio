@@ -703,3 +703,10 @@ body {
 }
 #contacts form .text-red-500 { color: #b6204e; }
 .dark #contacts form .text-red-500 { color: #ff96b2; }
+
+/* Keep below-fold layout out of the hero's first paint. Anchor navigation
+   and the scroll guide both need real section heights before positioning. */
+.portfolio-story:not([data-measuring]):not(:has(:target)) > section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 640px;
+}
