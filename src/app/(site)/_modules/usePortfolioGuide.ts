@@ -92,7 +92,15 @@ export function usePortfolioGuide(correction?: string) {
     let selected: HTMLElement | null = null;
     const story = sections[0].parentElement;
     if (!story) return;
-    story.setAttribute("data-measuring", "");
+    // Next can calculate a hash destination before :target is applied.
+    // Resolve skipped sections before the router reads their positions.
+    const prepareJump = (event: MouseEvent) => {
+      if (event.target instanceof Element &&
+          event.target.closest('a[href*="#"], .mobile-drawer button, header nav button')) {
+        story.setAttribute("data-measuring", "");
+      }
+    };
+    document.addEventListener("click", prepareJump, true);
     let selectedIndex = -1;
     function cardAt(target: EventTarget | null) {
       return target instanceof Element
@@ -385,6 +393,8 @@ export function usePortfolioGuide(correction?: string) {
     return () => {
       window.clearTimeout(pauseTimer);
       window.clearTimeout(hoverTimer);
+      document.removeEventListener("click", prepareJump, true);
+      story.removeAttribute("data-measuring");
       story.removeEventListener("pointermove", hover);
       story.removeEventListener("pointerout", leave);
       story.removeEventListener("focusin", focus);

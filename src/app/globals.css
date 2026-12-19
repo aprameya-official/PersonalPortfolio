@@ -968,8 +968,17 @@ body {
   color: #ff96b2;
 }
 
-/* Keep below-fold layout out of the hero's first paint. Anchor navigation
-   and the scroll guide both need real section heights before positioning. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-drawer {
+    animation: drawer-enter 300ms ease-out;
+  }
+}
+@keyframes drawer-enter {
+  from { transform: translateX(100%); opacity: 0.5; }
+}
+
+/* The guide's ResizeObserver tracks sections as they approach the viewport.
+   Resolve all heights immediately for deep links. */
 .portfolio-story:not([data-measuring]):not(:has(:target)) > section {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 640px;

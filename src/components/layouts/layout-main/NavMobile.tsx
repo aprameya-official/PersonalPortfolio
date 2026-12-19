@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { LINK_LIST } from "./Header";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 
 const NavMobile = ({ activeSection }: { activeSection: string }) => {
   const [isOpenNav, setIsOpenNav] = useState(false);
@@ -56,21 +55,9 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
           ></span>
         </div>
       </button>
-      <motion.div
-        animate={{
-          x: isOpenNav ? "0%" : "100%",
-          opacity: isOpenNav ? 1 : 0.5,
-        }}
-        initial={{
-          opacity: 0.5,
-          x: "100%",
-        }}
-        transition={{
-          duration: 0.3,
-          easings: "easeOut",
-        }}
-        style={{ visibility: isOpenNav ? "visible" : "hidden" }}
-        className="flex flex-col justify-center overflow-y-auto bg-primary fixed inset-0 top-[5rem] z-[50]"
+      <div
+        hidden={!isOpenNav}
+        className={isOpenNav ? "mobile-drawer flex flex-col justify-center overflow-y-auto bg-primary fixed inset-0 top-[5rem] z-[50]" : undefined}
       >
         <ul>
           {LINK_LIST.map((x, i) => (
@@ -92,7 +79,7 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
             </li>
           ))}
         </ul>
-      </motion.div>
+      </div>
     </nav>
   );
 };
