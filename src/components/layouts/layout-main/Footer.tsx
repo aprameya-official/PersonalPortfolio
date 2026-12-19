@@ -8,7 +8,7 @@ export const SOCIALS = [
   },
   {
     name: "Linkedin",
-    linkTo: "https://www.linkedin.com/in/aprameya-p-a27943174/",
+    linkTo: "https://www.linkedin.com/in/aprameya-pattnaik-a27943174/",
     icon: "/icons/linkedin.svg",
   },
   {

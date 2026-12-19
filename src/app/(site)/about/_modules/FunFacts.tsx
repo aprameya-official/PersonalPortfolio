@@ -5,13 +5,12 @@ import { fadeIn } from "@/utils/motion";
 const MY_FUN_FACTS = [
   "debug better after a coffee",
   "love to play cricket",
-  "vibe-code at 2AM when the world is quiet",
+  "like writing code late at night",
   "prefer mountains over beaches",
   "am an introvert",
   "prefer long drives",
-  "daydream about building at FAANG",
-  "find peace in clean UI and dark mode",
-  "trust GPT more than people sometimes"
+  "use dark mode",
+  "usually have music playing while I work"
 ];
 const FunFacts = () => {
   return (

@@ -25,13 +25,13 @@ const MyJourney = () => (
     >
       <div className="space-y-4">
         <p>
-          My tech journey began when I saw my first lines of HTML render into something real. That spark turned into curiosity, and curiosity turned into commitment.
+          I started with HTML. I still remember opening a page in a browser and seeing something I’d written appear on screen.
         </p>
         <p>
-          In college, I went from basic scripting to building full-stack applications that solve actual problems. One of my first major projects — a hospital management system — taught me the importance of clean architecture and user empathy. From there, I&apos;ve built AI-based fitness apps, e-commerce platforms, and developer tools — each one pushing me to think deeper, design smarter, and code cleaner.
+          One of my first college projects was a hospital management system. A patient booking an appointment and a doctor checking a schedule needed different views of the same data. I used Spring Boot and MySQL to handle both.
         </p>
         <p>
-          More recently, I&apos;ve been drawn to the intersection of GenAI and development. I enjoy using AI agents to brainstorm, prototype, and even refactor code — like pairing with a teammate who never runs out of ideas. It&apos;s not just about building faster — it&apos;s about building better.
+          These days I work on search and AI agents at Politikos. I still spend a lot of time thinking about who needs to see what.
         </p>
       </div>
     </motion.div>
@@ -58,13 +58,13 @@ const BeyondCode = () => (
     >
       <div className="space-y-4">
         <p>
-          Outside of coding, I&apos;m someone who finds calm in motion and focus in solitude. Cricket is my game of choice — not just for the action, but for the strategy, rhythm, and team spirit it shares with good software development.
+          I play cricket whenever I get the chance.
         </p>
         <p>
-          I&apos;m also a night thinker. My clearest ideas often come when the world is asleep and the terminal is lit. Long drives help me reset, especially through the mountains — they give me the space to think differently about problems. And music? It&apos;s always on — from debugging sessions to design sprints.
+          I like long drives, especially in the mountains. Most days I have music on while I work.
         </p>
         <p>
-          As an introvert, I enjoy depth over noise. I prefer focused work, meaningful conversations, and time spent refining things that matter. It&apos;s made me a more patient, thoughtful developer — someone who can sit with complexity until it becomes clarity.
+          I’m an introvert, and I tend to do my best thinking late at night.
         </p>
       </div>
     </motion.div>
@@ -91,13 +91,13 @@ const WhatDrivesMe = () => (
     >
       <div className="space-y-4">
         <p>
-          I believe good technology should simplify, not overwhelm. Every project I take on starts with a question: What real-world problem are we solving here — and how can we do it better?
+          I like working on the small decisions that make a tool easier to use.
         </p>
         <p>
-          That mindset has shaped the way I approach learning, too. Whether I&apos;m picking up a new framework, exploring system design, or experimenting with GenAI, I&apos;m always learning with intent. I stay curious, because the best developers are never really done growing.
+          In SmartBookmark, for example, I made it possible to search by either the page title or its address. Sometimes the only thing I remember about a link is the site it came from.
         </p>
         <p>
-          I&apos;m also a big believer in collaboration. The best ideas often come from teams that listen, challenge, and build together. I value environments where every voice adds something — where clean code, open minds, and real impact come together.
+          In TextCraft Pro, I kept the original sentence next to the suggested edit so you can decide which version sounds more like you.
         </p>
       </div>
     </motion.div>

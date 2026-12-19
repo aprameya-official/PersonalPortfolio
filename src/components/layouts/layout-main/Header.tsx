@@ -101,7 +101,7 @@ const Header = () => {
         <span className="flex flex-col items-center relative" style={{ marginTop: 0 }}>
           {/* Professional logo, no circle container */}
           <Img
-            src="/icons/myicon.png"
+            src="/icons/ap.svg"
             alt="Aprameya Pattnaik Logo"
             height="96"
             width="96"

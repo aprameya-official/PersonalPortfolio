@@ -8,11 +8,11 @@ export const TECHSTACKS = [
     img: "/tech-stack/typescript-original.svg",
   },
   {
-    name: "ReactJS",
+    name: "React",
     img: "/tech-stack/react-original.svg",
   },
   {
-    name: "NextJS",
+    name: "Next.js",
     img: "/tech-stack/next.svg",
   },
   {
@@ -48,7 +48,7 @@ export const TECHSTACKS = [
     img: "/tech-stack/amazonwebservices-plain-wordmark.svg",
   },
   {
-    name: "My-SQL",
+    name: "MySQL",
     img: "/tech-stack/sql.svg",
   },
 ];

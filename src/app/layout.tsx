@@ -12,33 +12,24 @@ const firaCode = Fira_Code({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://aprameya-portfolio.com"),
+  metadataBase: new URL("https://aprameya-portfolio.vercel.app"),
 
   title: "Aprameya Pattnaik",
   description: "Software developer at Politikos building AI agents and retrieval systems with Python, FastAPI, TypeScript and Next.js. Open source contributor based in Hyderabad.",
   alternates: {
-    canonical: "https://aprameya-portfolio.com",
+    canonical: "https://aprameya-portfolio.vercel.app",
   },
   openGraph: {
-    url: "https://aprameya-portfolio.com",
+    url: "https://aprameya-portfolio.vercel.app",
     title: "Aprameya Pattnaik",
     description: "Software developer at Politikos building AI agents and retrieval systems with Python, FastAPI, TypeScript and Next.js. Open source contributor based in Hyderabad.",
-    images: [
-      {
-        url: "https://aprameya-portfolio.com/images/og-image.webp",
-        width: 1200,
-        height: 640,
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    site: "https://aprameya-portfolio.com",
     title: "Aprameya Pattnaik",
     description: "Software developer at Politikos building AI agents and retrieval systems with Python, FastAPI, TypeScript and Next.js. Open source contributor based in Hyderabad.",
-    images: "https://aprameya-portfolio.com/images/og-image.webp",
   },
 
   authors: [
@@ -55,9 +46,9 @@ export const metadata: Metadata = {
     "Aprameya Pattnaik",
   ],
   icons: {
-    icon: "/icons/myicon.png",
-    shortcut: "/icons/myicon.png",
-    apple: "/icons/myicon.png",
+    icon: "/icons/ap.svg",
+    shortcut: "/icons/ap.svg",
+    apple: "/icons/favicon/apple-icon-180x180.png",
   },
 };
 
@@ -82,7 +73,7 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon/favicon-96x96.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon/favicon-16x16.png" />
-        <link rel="manifest" href="/icons/favicon/site.webmanifest" />
+        <link rel="manifest" href="/icons/favicon/manifest.json" />
         <meta name="msapplication-TileColor" content="#ffffff" />
         <meta name="msapplication-TileImage" content="/icons/favicon/ms-icon-144x144.png" />
         <meta name="theme-color" content="#ffffff" />

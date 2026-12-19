@@ -67,7 +67,7 @@ const LandingPageLoader = () => {
         >
           <span className="absolute inset-0 rounded-full pointer-events-none animate-pulse border-2 border-white/20 dark:border-white/10" style={{ filter: 'blur(2.5px)' }} />
           <Img
-            src="/icons/myicon.png"
+            src="/icons/ap.svg"
             alt="Aprameya Pattnaik"
             height="112"
             width="112"
@@ -77,7 +77,7 @@ const LandingPageLoader = () => {
       </span>
       <div className="text-center pt-4 pb-24">
         <h1 className="font-semibold text-primary dark:text-primary">Aprameya Pattnaik</h1>
-        <p className="text-xs text-accent">Full-Stack Developer | Cybersecurity & GEN-AI Enthusiast</p>
+        <p className="text-xs text-accent">Software Developer at Politikos</p>
       </div>
     </motion.div>
   );

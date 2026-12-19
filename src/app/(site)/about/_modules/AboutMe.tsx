@@ -33,9 +33,9 @@ const AboutMe = () => {
           variants={swivelVariants}
           className="flex items-start flex-col space-y-4 lg:max-w-[515px] text-gray"
         >
-          <p>I’m Aprameya Pattnaik, a software developer at Politikos in Hyderabad. I build AI agents for client workflows.</p>
-          <p>I use Python and FastAPI to connect agents to the right sources and check which documents each user can access. I build the interfaces in TypeScript and Next.js.</p>
-          <p>I work on cloud deployment and performance monitoring, too. When a response feels slow, I trace the time spent on retrieval, generation and rendering to see where I can improve it.</p>
+          <p>I’m Aprameya, a software developer based in Hyderabad. At Politikos, I build AI agents that search through a team’s documents to answer questions.</p>
+          <p>A big part of my job is making sure people only get answers from files they’re allowed to read. I handle that in Python and FastAPI and build the screens people use in TypeScript and Next.js.</p>
+          <p>I also deploy the services and track how long each step takes. When an answer takes too long, I want to know whether the delay came from the search, the model or the page itself.</p>
           <p>I also contribute to open source. I completed Hacktoberfest in 2020 and 2021 with seven accepted pull requests.</p>
         </motion.div>
 

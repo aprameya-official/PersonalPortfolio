@@ -19,7 +19,7 @@ const Img: React.FC<Props> = ({
   alt = "",
   className,
   draggable = false,
-  altImg = "/icons/apram.png",
+  altImg = "/icons/ap.svg",
   width,
   height,
   style,

@@ -113,9 +113,7 @@ const Contact = () => {
           variants={swivelVariants}
           className="text-gray max-w-[515px] w-full"
         >
-          I&apos;m open to freelance opportunities and would love to
-          collaborate! If you have any requests or questions, feel free to reach
-          out—I&apos;m here to help!
+          Have a question about one of my projects? Send me a note here.
         </motion.p>
 
         <Form onSubmit={handleSubmit}>

@@ -49,7 +49,7 @@ const Landing = ({ show = true }) => {
                   className="relative z-10 flex items-center justify-center w-full"
                 >
                   <Img
-                    src="/icons/myicon.png"
+                    src="/icons/ap.svg"
                     width="100%"
                     height="auto"
                     alt="Aprameya Pattnaik logo"
@@ -83,14 +83,14 @@ const Landing = ({ show = true }) => {
               >
                 <span className="inline-flex items-center justify-center rounded-full h-7 w-7 bg-yellow-400 dark:bg-yellow-500 shadow-lg border-2 border-yellow-600 dark:border-yellow-400">
                   <Img
-                    src="/icons/myicon.png"
+                    src="/icons/ap.svg"
                     alt="Aprameya Pattnaik Logo"
                     width="25"
                     height="25"
                     className="object-contain"
                   />
                 </span>
-                <p className="text-gray-900 dark:text-gray-100">Software Developer at Politikos</p>
+                <p className="text-gray-900 dark:text-gray-100">Open source contributor</p>
                 <button className="ml-2 p-1 rounded bg-secondary dark:bg-secondary-dark border border-accent hover:bg-accent transition-colors" aria-label="Hotspot">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-4.5-3.75a6 6 0 0 1 9 0m-12-3a10.5 10.5 0 0 1 15 0" />
@@ -112,10 +112,10 @@ const Landing = ({ show = true }) => {
               className="font-semibold"
             >
               <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik,</span>
-              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer · AI Agents &amp; RAG</span>
+              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
             </motion.h1>
             <motion.p variants={swivelVariants} className="text-gray-900 dark:text-gray-100">
-            At Politikos, I build AI agents that help teams find answers in their documents. I work across retrieval, access controls and interface design with Python, FastAPI, TypeScript and Next.js.
+            I build tools that help teams find answers in their own documents. I write the search and permissions logic in Python and build the interface in TypeScript.
             </motion.p>
             <motion.div
               variants={fadeIn("up", "spring", 0.2, 0.4)}
@@ -139,7 +139,7 @@ const Landing = ({ show = true }) => {
               className=" absolute top-[-1.2rem] bg-primary p-2 left-2"
             />
             <p className="text-24">
-              echo &quot;Synced with VS Code | AI Copilot active | Status: Connected [
+              echo &quot;Usually coding with music on [
                 <span className='inline-block align-middle ml-1'>
                   <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' strokeWidth={2} stroke='currentColor' className='w-5 h-5 inline text-accent hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors'>
                     {/* Animated WiFi signal bars */}
