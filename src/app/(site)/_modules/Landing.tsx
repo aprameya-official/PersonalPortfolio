@@ -111,8 +111,8 @@ const Landing = ({ show = true }) => {
               variants={fadeIn("down", "spring", 0.2, 0.4)}
               className="font-semibold"
             >
-              <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik,</span>
-              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
+              <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik.</span>
+              <span className="text-[#775900] dark:text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
             </motion.h1>
             <motion.p variants={swivelVariants} className="text-gray-900 dark:text-gray-100">
             I build tools that help teams find answers in their own documents. I write the search and permissions logic in Python and build the interface in TypeScript.

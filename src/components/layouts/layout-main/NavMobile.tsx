@@ -34,21 +34,21 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
           <span
             aria-hidden="true"
             className={[
-              "block absolute h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-white",
+              "block absolute h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
               isOpenNav ? "-rotate-45" : "-translate-y-2",
             ].join(" ")}
           ></span>
           <span
             aria-hidden="true"
             className={[
-              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-white",
+              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
               isOpenNav ? "opacity-0" : "",
             ].join(" ")}
           ></span>
           <span
             aria-hidden="true"
             className={[
-              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu  transition duration-500 ease-in-out bg-white",
+              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu  transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
               isOpenNav ? "rotate-45" : "translate-y-2",
             ].join(" ")}
           ></span>
