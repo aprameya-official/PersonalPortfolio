@@ -133,7 +133,7 @@ const createItem = (
           width={22}
           height={22}
           className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:rotate-6 drop-shadow-md"
-          style={{ filter: 'drop-shadow(0 1px 2px #0002)' }}
+
         />
         <span>{text.name}</span>
       </span>

@@ -59,11 +59,11 @@ const Landing = ({ show = true }) => {
                   />
                 </span>
                 <p className="text-gray-900 dark:text-gray-100">Open source contributor</p>
-                <button className="ml-2 p-1 rounded bg-secondary dark:bg-secondary-dark border border-accent hover:bg-accent transition-colors" aria-label="Hotspot">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-4.5-3.75a6 6 0 0 1 9 0m-12-3a10.5 10.5 0 0 1 15 0" />
+                <a className="ml-2 p-1 rounded bg-secondary dark:bg-secondary-dark border border-accent hover:bg-accent/10 transition-colors" href="#hacktoberfest" aria-label="View open source contributions">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-accent transition-colors">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18" />
                   </svg>
-                </button>
+                </a>
               </motion.div>
             </div>
           </motion.div>
@@ -80,7 +80,7 @@ const Landing = ({ show = true }) => {
               className="font-semibold"
             >
               <span className="text-3xl md:text-5xl font-bold block">I&apos;m Aprameya Pattnaik.</span>
-              <span className="text-[#775900] dark:text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
+              <span className="text-accent text-xl md:text-2xl block break-words">Software Developer at Politikos</span>
             </motion.h1>
             <motion.p variants={swivelVariants} className="text-gray-900 dark:text-gray-100">
             I build tools that help teams find answers in their own documents. I write the search and permissions logic in Python and build the interface in TypeScript.
@@ -109,14 +109,14 @@ const Landing = ({ show = true }) => {
             <p className="text-24">
               echo &quot;Usually coding with music on [
                 <span className='inline-block align-middle ml-1'>
-                  <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' strokeWidth={2} stroke='currentColor' className='w-5 h-5 inline text-accent hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors'>
-                    {/* Animated WiFi signal bars */}
+                  <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 25 24' aria-hidden='true' strokeWidth={2} stroke='currentColor' className='w-5 h-5 inline text-accent transition-colors'>
+                    {/* Animated audio levels */}
                     <g className="wifi-signal">
                       {/* Signal bar 1 - weakest */}
-                      <path 
-                        strokeLinecap='round' 
-                        strokeLinejoin='round' 
-                        d='M2 12a10 10 0 0 1 20 0' 
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        d='M3 10v4'
                         className="signal-bar-1"
                         style={{
                           animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
@@ -124,10 +124,10 @@ const Landing = ({ show = true }) => {
                         }}
                       />
                       {/* Signal bar 2 */}
-                      <path 
-                        strokeLinecap='round' 
-                        strokeLinejoin='round' 
-                        d='M4 12a8 8 0 0 1 16 0' 
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        d='M7 6v12'
                         className="signal-bar-2"
                         style={{
                           animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
@@ -135,10 +135,10 @@ const Landing = ({ show = true }) => {
                         }}
                       />
                       {/* Signal bar 3 */}
-                      <path 
-                        strokeLinecap='round' 
-                        strokeLinejoin='round' 
-                        d='M6 12a6 6 0 0 1 12 0' 
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        d='M11 3v18'
                         className="signal-bar-3"
                         style={{
                           animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
@@ -146,10 +146,10 @@ const Landing = ({ show = true }) => {
                         }}
                       />
                       {/* Signal bar 4 */}
-                      <path 
-                        strokeLinecap='round' 
-                        strokeLinejoin='round' 
-                        d='M8 12a4 4 0 0 1 8 0' 
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        d='M15 7v10'
                         className="signal-bar-4"
                         style={{
                           animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
@@ -157,10 +157,10 @@ const Landing = ({ show = true }) => {
                         }}
                       />
                       {/* Signal bar 5 */}
-                      <path 
-                        strokeLinecap='round' 
-                        strokeLinejoin='round' 
-                        d='M10 12a2 2 0 0 1 4 0' 
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        d='M19 9v6'
                         className="signal-bar-5"
                         style={{
                           animation: 'signalWave 3.5s cubic-bezier(0.77,0,0.18,1) infinite',
@@ -168,12 +168,12 @@ const Landing = ({ show = true }) => {
                         }}
                       />
                       {/* Signal bar 6 - strongest (center dot) */}
-                      <circle 
-                        cx='12' 
-                        cy='12' 
-                        r='1.5' 
-                        stroke='currentColor' 
-                        strokeWidth='2' 
+                      <circle
+                        cx='22'
+                        cy='12'
+                        r='0.7'
+                        stroke='currentColor'
+                        strokeWidth='2'
                         fill='currentColor'
                         className="signal-bar-6"
                         style={{

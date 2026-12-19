@@ -28,6 +28,8 @@ const NavMobile = ({ activeSection }: { activeSection: string }) => {
       <button
         onClick={() => handleMobileNavigate()}
         type="button"
+        aria-label="Toggle navigation"
+        aria-expanded={isOpenNav}
         className=" bg-space-cadet p-2 rounded z-50"
       >
         <div className="rounded  h-6 w-6 flex items-center justify-center">

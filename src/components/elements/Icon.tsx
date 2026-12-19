@@ -17,16 +17,16 @@ const Icon = ({ alt, width, height, src, className }: Props) => {
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#FDBA3A",
+        background: "transparent",
         borderRadius: "50%",
         fontWeight: 700,
-        color: "#222",
+        color: "currentColor",
         fontSize: "1rem",
       }}
       className={className}
       title={alt}
     >
-      AP
+      {alt}
     </span>
   ) : (
     <img

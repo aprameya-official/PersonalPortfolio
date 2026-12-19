@@ -28,7 +28,7 @@ export const LINK_LIST = [
 ];
 
 const SunIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className="w-6 h-6 text-yellow-400">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" className="w-6 h-6 text-accent">
     <circle cx="12" cy="12" r="5" />
     <g stroke="currentColor" strokeWidth="2">
       <line x1="12" y1="1" x2="12" y2="3" />
@@ -44,7 +44,7 @@ const SunIcon = () => (
 );
 
 const MoonIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className="w-6 h-6 text-accent">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" className="w-6 h-6 text-accent">
     <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
   </svg>
 );
@@ -113,7 +113,7 @@ const Header = () => {
       <NavMobile activeSection={activeSection} />
       <button
         onClick={toggleTheme}
-        className="ml-4 p-2 rounded border border-accent bg-transparent hover:bg-accent/80 hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent/60 scale-100 hover:scale-105 shadow-sm"
+        className="ml-4 p-2 rounded border border-accent bg-transparent hover:bg-accent/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent/60 scale-100 hover:scale-105 shadow-sm"
         aria-label="Toggle theme"
       >
         {isDark ? <SunIcon /> : <MoonIcon />}
