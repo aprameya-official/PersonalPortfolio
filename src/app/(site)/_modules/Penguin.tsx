@@ -1,5 +1,6 @@
 import { cueLines, penguinCue, type PenguinCue } from "@/utils/penguinCue";
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 
 import type { ContactCue } from "./Contacts";
 import { usePortfolioGuide } from "./usePortfolioGuide";
@@ -88,6 +89,19 @@ function pickReply(
 }
 
 export default function Penguin({ contact }: { contact: ContactCue }) {
+  // Emit responsive hints in the document head, before the inline stylesheet.
+  // Only the poster matching the visitor's display and motion settings loads.
+  for (const theme of ["dark", "light"] as const) {
+    const options = {
+      as: "image",
+      imageSrcSet: nap[theme],
+      imageSizes: posterSizes,
+      media: `(prefers-color-scheme: ${theme}) and (prefers-reduced-motion: no-preference)`,
+      fetchPriority: "high",
+    } as const;
+    preload(`/images/${theme === "dark" ? "dark-" : ""}nap-640.webp`, options);
+  }
+
   const { slot, dock, open, setOpen, stop, next, topic, crossing } =
     usePortfolioGuide(
       contact.phase === "invalid"
@@ -720,17 +734,6 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
   );
   return (
     <>
-      {(["dark", "light"] as const).map((theme) => (
-        <link
-          key={theme}
-          rel="preload"
-          as="image"
-          media={`(prefers-color-scheme: ${theme}) and (prefers-reduced-motion: no-preference)`}
-          imageSrcSet={nap[theme]}
-          imageSizes={posterSizes}
-          fetchPriority="high"
-        />
-      ))}
       {guide}
       <button
         type="button"
