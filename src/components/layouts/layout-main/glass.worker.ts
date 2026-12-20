@@ -9,7 +9,7 @@ async function lensMap(width: number, height: number) {
   const radius = Math.min(width, height) / 2;
   const bevel = radius * 0.42;
   // A capsule's straight run repeats one pixel per row. Copy its packed
-  // RGBA value without re-tracing every pixel across a wide header.
+  // RGBA value without re-tracing every pixel across a pill.
   const pixels = new Uint32Array(map.data.buffer);
   const middle = Math.ceil(radius);
   const profile = Array.from({ length: 256 }, (_, i) => {
@@ -17,7 +17,13 @@ async function lensMap(width: number, height: number) {
     const incident = Math.asin(slope);
     const refracted = Math.asin(slope / 1.5);
     const thickness = 0.65 + 0.35 * Math.cos(incident);
-    return 127 * thickness * Math.tan(incident - refracted);
+    // At grazing angles the polished rim reflects more of the scene than
+    // it transmits. Reverse the sample direction there to fold a narrow
+    // strip of the surrounding page back into the edge of the lens.
+    const rim = Math.max(0, (slope - 0.66) / 0.34);
+    const reflection = rim * rim * (3 - 2 * rim);
+    const bend = thickness * Math.tan(incident - refracted);
+    return 127 * ((1 - reflection) * bend - reflection);
   });
   for (let y = 0; y < height; y++) {
     const dy = y + 0.5 - Math.max(radius, Math.min(height - radius, y + 0.5));
@@ -47,22 +53,13 @@ async function lensMap(width: number, height: number) {
   });
 }
 
-// Fixed controls reuse the same maps when the header changes width.
-const cache = new Map<number, ReturnType<typeof lensMap>>();
 self.onmessage = async ({
   data,
-}: MessageEvent<{
-  width: number;
-  lenses: { width: number; height: number }[];
-}>) => {
+}: MessageEvent<{ width: number; height: number }[]>) => {
   const maps = await Promise.all(
-    data.lenses.map((lens, i) => {
-      if (!lens.width) return lensMap(data.width, lens.height);
-      if (!cache.has(i)) cache.set(i, lensMap(lens.width, lens.height));
-      return cache.get(i);
-    }),
+    data.map(({ width, height }) => lensMap(width, height)),
   );
-  self.postMessage({ width: data.width, maps });
+  self.postMessage(maps);
 };
 
 export {};

@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react";
 
 const lenses = [
-  { id: "bar", width: 0, height: 64, depth: 28 },
-  { id: "pill", width: 148, height: 48, depth: 17 },
-  { id: "key", width: 86, height: 42, depth: 13 },
-  { id: "round", width: 42, height: 42, depth: 11 },
+  { id: "pill", width: 148, height: 48, depth: 26 },
+  { id: "key", width: 86, height: 42, depth: 20 },
+  { id: "round", width: 42, height: 42, depth: 17 },
   { id: "rail", width: 48, height: 152, depth: 14 },
 ];
 
@@ -13,16 +12,14 @@ export default function GlassOptics() {
   useEffect(() => {
     const svg = defs.current;
     const surface = svg?.parentElement;
-    const bar = surface?.querySelector<HTMLElement>(".glass-border");
     // Engines without SVG backdrop displacement use the CSS frost and rims.
     if (
       !svg ||
       !surface ||
-      !bar ||
       !("chrome" in window) ||
       !("OffscreenCanvas" in window) ||
       !("Worker" in window) ||
-      !CSS.supports("backdrop-filter", "url(#glass-bar)")
+      !CSS.supports("backdrop-filter", "url(#glass-pill)")
     )
       return;
 
@@ -34,26 +31,15 @@ export default function GlassOptics() {
     } catch {
       return;
     }
-    let requested = 0;
-    worker.onmessage = ({
-      data,
-    }: MessageEvent<{ width: number; maps: string[] }>) => {
-      if (data.width !== requested || !data.maps.every(Boolean)) return;
-      data.maps.forEach((src, i) => {
-        if (images[i].getAttribute("href") !== src)
-          images[i].setAttribute("href", src);
-      });
+    // Each pill uses a fixed map. Resizing the page needs no new textures.
+    worker.onmessage = ({ data }: MessageEvent<string[]>) => {
+      worker.terminate();
+      if (data.length !== images.length || !data.every(Boolean)) return;
+      data.forEach((src, i) => images[i].setAttribute("href", src));
       surface.classList.add("glass-optics");
     };
-    const observer = new ResizeObserver(([entry]) => {
-      const width = Math.round(entry.borderBoxSize[0].inlineSize);
-      if (!width || width === requested) return;
-      requested = width;
-      worker.postMessage({ width, lenses });
-    });
-    observer.observe(bar);
+    worker.postMessage(lenses);
     return () => {
-      observer.disconnect();
       worker.terminate();
       surface.classList.remove("glass-optics");
     };

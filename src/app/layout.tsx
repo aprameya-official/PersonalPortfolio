@@ -149,7 +149,7 @@ export default function RootLayout({
           name="msapplication-TileImage"
           content="/icons/favicon/ms-icon-144x144.png"
         />
-        <meta name="theme-color" content="#f8faff" />
+        <meta name="theme-color" content="#f6f8fc" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -158,7 +158,7 @@ export default function RootLayout({
                   var theme = localStorage.getItem('theme');
                   if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');
-                    document.querySelector('meta[name=theme-color]').content = '#0f1317';
+                    document.querySelector('meta[name=theme-color]').content = '#10141b';
                   } else {
                     document.documentElement.classList.remove('dark');
                   }

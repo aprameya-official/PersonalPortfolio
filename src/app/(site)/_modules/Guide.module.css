@@ -16,9 +16,6 @@
 .guide[data-chapter]:not([data-chapter="home"]) {
   position: fixed;
 }
-.guide[data-chapter]:not([data-chapter="home"]) :global(.penguin) {
-  background: none;
-}
 .guide[data-crossing] .caption {
   visibility: hidden;
 }
@@ -165,7 +162,7 @@
         background: rgb(var(--surface) / 0.76);
         -webkit-backdrop-filter: blur(18px) saturate(135%);
         backdrop-filter: blur(18px) saturate(135%);
-        border-bottom: 1px solid var(--glass-rim);
+        border-bottom: 1px solid var(--line);
       }
     }
   }

@@ -50,7 +50,7 @@ const Header = () => {
     setIsDark(dark);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#0f1317" : "#f8faff");
+      ?.setAttribute("content", dark ? "#10141b" : "#f6f8fc");
     penguinCue(dark ? "night" : "day");
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
@@ -119,7 +119,6 @@ const Header = () => {
 
   return (
     <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] site-header">
-      <span className="glass-border" aria-hidden="true" />
       <span className="reading-progress" aria-hidden="true" />
       <Link
         href="/#home"

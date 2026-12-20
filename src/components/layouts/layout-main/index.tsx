@@ -29,9 +29,9 @@ const LayoutMain = ({ children }: Props) => {
       if (!motion.matches || !(event.target instanceof Element)) return;
       if (event.pointerType === "touch" && event.type !== "pointerdown") return;
       const control = event.target.closest<HTMLElement>(
-        ".action, .day-switch, .jump-key, .nav-link, .life-controls button:not([aria-current]), .site-header nav button[aria-expanded], .tech-mark, .social-rail, .liquid, dialog button, #contacts input, #contacts textarea, .portrait-frame",
+        ".action, .day-switch, .jump-key, .brand, .nav-link, .life-controls button:not([aria-current]), .site-header nav button[aria-expanded], .tech-mark, .social-rail, .liquid, dialog button, #contacts input, #contacts textarea, .portrait-frame",
       );
-      const bar = event.target.closest<HTMLElement>("dialog, .site-header");
+      const bar = event.target.closest<HTMLElement>("dialog");
       if (!control && !bar && !targets.length) return;
       const next = [bar, control].filter((el): el is HTMLElement => !!el);
       for (const el of targets) if (!next.includes(el)) reset(el);

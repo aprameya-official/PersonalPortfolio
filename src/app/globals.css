@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  --surface: 248 250 255;
+  --surface: 246 248 252;
   --muted-rgb: 65 78 102;
   --accent-rgb: 39 68 205;
   --foreground: #101727;
@@ -14,12 +14,15 @@
   --glass-edge: #ffffffdb;
   --glass-line: #34458220;
   --glass-shadow: #24357525;
-  --glow: 0.20;
+  --edge-tint: rgb(106 148 223 / 0.075);
+  --dot: rgb(57 85 145 / 0.14);
+  --backlight: 133 179 255;
+  --backlight-strength: 0.34;
   --sky: 93 178 255;
 }
 .dark {
   color-scheme: dark;
-  --surface: 15 19 23;
+  --surface: 16 20 27;
   --muted-rgb: 190 200 211;
   --accent-rgb: 195 239 124;
   --foreground: #f3f5f3;
@@ -29,7 +32,10 @@
   --glass-edge: #ffffff68;
   --glass-line: #ffffff22;
   --glass-shadow: #0003;
-  --glow: 0.145;
+  --edge-tint: rgb(73 108 151 / 0.085);
+  --dot: rgb(166 187 215 / 0.15);
+  --backlight: 135 176 219;
+  --backlight-strength: 0.25;
   --sky: 64 190 173;
 }
 
@@ -191,23 +197,23 @@ body {
 ::selection {
   background: rgb(var(--accent-rgb) / 0.26);
 }
-/* A static wash gives translucent controls colour without a moving layer. */
+/* Keep the same colour across section boundaries, regardless of page height. */
 .portfolio-surface {
+  position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 31% 200px at 34% 0, rgb(var(--accent-rgb) / var(--glow)), transparent),
-    radial-gradient(ellipse 55% 540px at 88% 0, rgb(var(--sky) / var(--glow)), transparent),
-    radial-gradient(ellipse 38% 310px at 15% 620px, rgb(var(--accent-rgb) / var(--glow)), transparent),
-    radial-gradient(ellipse 47% 430px at 92% 460px, rgb(var(--sky) / calc(var(--glow) * 0.84)), transparent) center 560px / 100% 1580px repeat-y,
-    radial-gradient(ellipse 43% 440px at 9% 460px, rgb(var(--accent-rgb) / calc(var(--glow) * 0.64)), transparent) center 1260px / 100% 1580px repeat-y,
-    radial-gradient(ellipse 55% 540px at 84% 100%, rgb(var(--sky) / var(--glow)), transparent),
-    rgb(var(--surface));
+  background-color: rgb(var(--surface));
+  background-image: linear-gradient(
+    90deg,
+    var(--edge-tint),
+    transparent 36% 64%,
+    var(--edge-tint)
+  );
 }
 @media (max-width: 1060px) {
-  .site-header { --glass-inset: 6px; padding-inline: 24px; }
+  .site-header { padding-inline: 16px; }
 }
 @media (max-width: 639px) {
-  .site-header { padding-inline: 21px; }
+  .site-header { padding-inline: 14px; }
 }
 .brand, .header-tools {
   display: flex;
@@ -215,6 +221,11 @@ body {
   gap: 10px;
 }
 .brand {
+  position: relative;
+  height: 42px;
+  padding-inline: 13px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
   font: 710 20px/1 var(--font-geist-sans);
   letter-spacing: -0.055em;
 }
@@ -222,11 +233,13 @@ body {
   color: rgb(var(--accent-rgb));
 }
 .desktop-nav ul {
-  gap: clamp(2px, 0.4vw, 8px);
+  gap: 8px;
 }
 .nav-link {
-  display: block;
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  height: 42px;
   border-radius: 999px;
   position: relative;
   color: var(--foreground);
@@ -243,9 +256,6 @@ body {
 }
 .nav-link:is(:hover, [aria-current]) span {
   opacity: 1;
-}
-.nav-link:not([aria-current]):hover {
-  background: rgb(var(--muted-rgb) / 0.09);
 }
 .dark .nav-link:not([aria-current]) {
   color: #f6f8fb;
@@ -380,13 +390,16 @@ body {
     transform: rotate(-6deg);
   }
 }
-@media (max-width: 380px) {
-  .brand { gap: 6px; font-size: 17px; }
+@media (max-width: 430px) {
+  .brand { gap: 6px; font-size: 17px; padding-inline: 10px 12px; }
   .brand svg { width: 30px; }
-  .day-switch { width: 78px; }
+}
+@media (max-width: 380px) {
+  .day-switch { width: 81px; grid-template-columns: 100%; }
   .mode-rail { scale: .88; }
 }
-@media (max-width: 340px) {
+@media (max-width: 355px) {
+  .brand { padding-inline: 6px; }
   .brand span { display: none; }
 }
 .hero {
@@ -453,10 +466,6 @@ body {
 .dark .hero h1 em {
   color: rgb(var(--accent-rgb));
 }
-.dark .portfolio-surface { --dot: rgb(var(--muted-rgb) / 0.145); }
-.dark .hero-art {
-  background: radial-gradient(ellipse closest-side, #ffffff0b, transparent);
-}
 .shell-line {
   display: flex;
   align-items: center;
@@ -498,7 +507,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle, var(--dot, rgb(var(--accent-rgb) / 0.18)) 1px, transparent 1.25px) center top / 22px 22px;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) center top / 22px 22px;
   mask-image: linear-gradient(90deg, #0002, #0009 17%, #0003 43%, #0004 58%, #000a 82%, #0002);
 }
 @media (max-width: 767px) {
@@ -840,10 +849,13 @@ body {
   width: 100%;
   aspect-ratio: 5/4;
   border-radius: 40%;
+  /* Centre the light on the model and fade it out before the contact shadow. */
   background: radial-gradient(
-    ellipse 49% 49% at 54% 49%,
-    rgb(var(--accent-rgb) / 0.21),
-    transparent
+    ellipse 50% 46% at 50% 47%,
+    rgb(var(--backlight) / var(--backlight-strength)) 10%,
+    rgb(var(--backlight) / calc(var(--backlight-strength) * 0.58)) 49%,
+    rgb(var(--backlight) / calc(var(--backlight-strength) * 0.12)) 78%,
+    transparent 100%
   );
 
   color: rgb(var(--accent-rgb));
@@ -1396,8 +1408,7 @@ body {
     display: none;
   }
   .header-tools {
-    gap: 4px;
-    margin-right: -6px;
+    gap: 6px;
   }
 }
 .shell-dialog {
@@ -1534,11 +1545,10 @@ body:has(dialog[open]) {
     .site-header .reading-progress {
       display: block;
       pointer-events: none;
-      position: absolute;
-      border-radius: 99px;
-      bottom: 8px;
-      left: 32px;
-      width: calc(100% - 64px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
       height: 2px;
       background: linear-gradient(90deg, rgb(var(--accent-rgb)), var(--progress-end));
       transform-origin: left;
@@ -1763,7 +1773,8 @@ body:has(dialog[open]) {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .portfolio-surface { --glow: 0; }
+  .portfolio-surface { background-image: none; }
+  .penguin { background: none; }
 }
 
 /* Profile and shared reading styles */
