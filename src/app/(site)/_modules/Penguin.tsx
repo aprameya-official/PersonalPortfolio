@@ -1,9 +1,91 @@
+import { cueLines, penguinCue, type PenguinCue } from "@/utils/penguinCue";
 import { useEffect, useRef, useState } from "react";
 
 import type { ContactCue } from "./Contacts";
 import { usePortfolioGuide } from "./usePortfolioGuide";
 import { PenguinSpeech } from "./PenguinSpeech";
 import styles from "./Guide.module.css";
+
+const posterSizes =
+  "(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px";
+const nap = {
+  dark: "/images/dark-nap-400.webp 400w, /images/dark-nap-640.webp 640w, /images/dark-nap-800.webp 800w, /images/dark-nap-1054.webp 1054w",
+  light:
+    "/images/nap-400.webp 400w, /images/nap-640.webp 640w, /images/nap-800.webp 800w, /images/nap-1054.webp 1054w",
+};
+
+const greetings = [
+  "¡Hola! Come a little closer.",
+  "Hi! Want to see a flip?",
+  "¡Hola! Want a high five?",
+  "You can hold my flipper, too.",
+];
+const touches = {
+  headphones: [
+    "I know this bit by heart.",
+    "Wait for the beat… there!",
+    "My feet always join in.",
+  ],
+  feet: [
+    "Those are my dancing paws!",
+    "Careful, my toes are ticklish.",
+    "Left, right… did you catch that?",
+  ],
+  beak: ["Boop! You got me.", "Was that a penguin kiss?", "Ooh, cold fingers!"],
+  both: [
+    "Both flippers up!",
+    "One, two… double high five!",
+    "Look, no flippers left!",
+  ],
+  shake: [
+    "Let’s shake on it.",
+    "A proper handshake. Nice to meet you.",
+    "Warm hands! Mine are always cold.",
+  ],
+  cuddle: [
+    "Five more seconds like this?",
+    "I’m quite cosy here.",
+    "That’s the spot. Don’t move.",
+  ],
+  head: [
+    "Right between the headphones. Perfect.",
+    "A little to the left… there.",
+    "You’ve found my favourite spot.",
+    "One more pat?",
+  ],
+  belly: [
+    "Hey! That tickles.",
+    "I was trying so hard to keep a straight face.",
+    "Careful, I’m ticklish there!",
+    "Hang on, let me catch my breath.",
+  ],
+  left: [
+    "High five!",
+    "Right on the flipper. Nice!",
+    "Now try the other flipper.",
+  ],
+  right: [
+    "I’m waving back!",
+    "Hold on a moment and I’ll shake your hand.",
+    "Over here! Can you see me?",
+  ],
+};
+
+// Draw without replacement and keep the last line out of the next draw.
+function pickReply(
+  history: Map<string, string[]>,
+  key: string,
+  lines: string[],
+) {
+  const recent = history.get(key) ?? [];
+  const unseen = lines.filter((line) => !recent.includes(line));
+  const pool = unseen.length
+    ? unseen
+    : lines.filter((line) => line !== recent.at(-1));
+  const line = pool[Math.floor(Math.random() * pool.length)] ?? lines[0];
+  history.set(key, unseen.length ? [...recent, line] : [line]);
+  return line;
+}
 
 export default function Penguin({ contact }: { contact: ContactCue }) {
   const { slot, dock, open, setOpen, stop, next, topic, crossing } =
@@ -18,14 +100,138 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
   const button = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hello, setHello] = useState(0);
+  const [feeling, setFeeling] = useState("");
+  const [cue, setCue] = useState<{ name: PenguinCue; line: string } | null>(
+    null,
+  );
+  const spoken = useRef(new Set<string>());
+  const replies = useRef(new Map<string, string[]>());
+  const lastTap = useRef({ at: -Infinity, key: "", run: 0 });
+  const [gestureLine, setGestureLine] = useState("");
+  const [asleep, setAsleep] = useState(true);
+  const [fallback, setFallback] = useState(false);
   const [ready, setReady] = useState(false);
+  const [danceLine, setDanceLine] = useState("");
+  const [replay, setReplay] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
+  const lastDanceFrame = useRef(0);
+  function finishDance() {
+    setPlaying(false);
+    setReplay("");
+    setDanceLine("");
+  }
+  function dance() {
+    if (danceLine || stop) return;
+    setAsleep(false);
+    setCue(null);
+    setHello(0);
+    setFeeling("");
+    setDanceLine(
+      pickReply(replies.current, "dance", [
+        "Watch my feet!",
+        "One, two… watch the flip!",
+        "Save me a spot on the dance floor.",
+      ]),
+    );
+  }
+  // Only show "Dancing" after a frame has been rendered. If the canvas
+  // stalls, load the same choreography captured from the 3D model.
+  useEffect(() => {
+    const pet = button.current;
+    if (!danceLine || !pet) return;
+    if (stop) return finishDance();
+    if (replay) return;
+    function playBackup() {
+      const dark = document.documentElement.classList.contains("dark");
+      setPlaying(false);
+      setReplay(dark ? "/images/dance-dark.webp" : "/images/dance-light.webp");
+    }
+    if (!ready) {
+      if (fallback) return playBackup();
+      const timer = window.setTimeout(playBackup, 2000);
+      return () => window.clearTimeout(timer);
+    }
+    lastDanceFrame.current = 0;
+    const started = performance.now();
+    pet.dispatchEvent(new Event("dance"));
+    const timer = window.setInterval(() => {
+      if (performance.now() - (lastDanceFrame.current || started) > 850)
+        playBackup();
+    }, 300);
+    // Native animation frames can stop advancing in a backgrounded tab.
+    // Never leave the action locked if the scene misses its last frame.
+    const deadline = window.setTimeout(finishDance, 6800);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(deadline);
+      pet.dispatchEvent(new Event("cancel-dance"));
+    };
+  }, [danceLine, ready, stop, fallback, replay]);
+  useEffect(() => {
+    if (!replay) return;
+    const timer = window.setTimeout(finishDance, playing ? 6000 : 15000);
+    return () => window.clearTimeout(timer);
+  }, [replay, playing]);
+  // Start with the system preference, then honor a saved override while
+  // the poster is visible. The live scene manages its own palette.
+  const [posterTheme, setPosterTheme] = useState(
+    "(prefers-color-scheme: dark)",
+  );
+  useEffect(() => {
+    if (ready) return;
+    const sync = () =>
+      setPosterTheme(
+        document.documentElement.classList.contains("dark") ? "all" : "print",
+      );
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, [ready]);
+  useEffect(() => {
+    const started = performance.now();
+    // A failed or stalled GPU should never leave the sleeping poster up forever.
+    const timeout = window.setTimeout(noGraphics, 10000);
+    const skip = () => setAsleep(false);
+    function noGraphics() {
+      if (controller.signal.aborted) return;
+      window.clearTimeout(timeout);
+      setFallback(true);
+      skip();
+    }
     let dispose: (() => void) | undefined;
     const controller = new AbortController();
+    if (
+      scrollY > 8 ||
+      (location.hash && location.hash !== "#home") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      skip();
+    // A restored top position or a #home jump can fire a zero-distance scroll.
+    const onScroll = () => {
+      if (scrollY <= 8) return;
+      skip();
+      window.removeEventListener("scroll", onScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     import("./penguinScene")
       .then(async ({ mountPenguin }) => {
-        // Separate module evaluation from WebGL context creation.
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        // Keep the first paint free of synchronous GPU startup. A frame
+        // callback runs before paint, so resume in the following task.
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => setTimeout(resolve, 0));
+        });
         if (
           !controller.signal.aborted &&
           canvas.current &&
@@ -37,29 +243,114 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             button.current,
             speech,
             controller.signal,
+            started,
             () => {
+              window.clearTimeout(timeout);
               if (!controller.signal.aborted) setReady(true);
+            },
+            skip,
+            finishDance,
+            () => {
+              if (!lastDanceFrame.current) setPlaying(true);
+              lastDanceFrame.current = performance.now();
             },
           );
           if (controller.signal.aborted) return dispose();
-        }
+        } else noGraphics();
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setReady(false);
-      });
+      .catch(noGraphics);
     return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timeout);
       controller.abort();
       dispose?.();
     };
   }, []);
   useEffect(() => {
     if (!hello) return;
-    const timer = setTimeout(() => setHello(0), 2450);
+    const timer = setTimeout(() => setHello(0), 3300);
     return () => clearTimeout(timer);
   }, [hello]);
   useEffect(() => {
     setHello(0);
-  }, [stop, topic]);
+  }, [stop, topic, contact]);
+  useEffect(() => {
+    if (!feeling) return;
+    const timer = window.setTimeout(() => setFeeling(""), 3900);
+    return () => clearTimeout(timer);
+  }, [feeling]);
+  useEffect(() => setFeeling(""), [stop, topic, contact]);
+  useEffect(() => {
+    function respond(event: Event) {
+      const name = (event as CustomEvent<PenguinCue>).detail;
+      const lines = cueLines[name];
+      if (!lines || !button.current) return;
+      setAsleep(false);
+
+      setHello(0);
+      setFeeling("");
+      setCue({ name, line: pickReply(replies.current, "cue:" + name, lines) });
+    }
+    window.addEventListener("penguin-cue", respond);
+    return () => window.removeEventListener("penguin-cue", respond);
+  }, []);
+  useEffect(() => {
+    if (!cue) return;
+    button.current?.dispatchEvent(new Event("guide-cue"));
+    const timer = window.setTimeout(() => setCue(null), 3300);
+    return () => window.clearTimeout(timer);
+  }, [cue, ready]);
+  useEffect(() => setCue(null), [stop, contact]);
+  useEffect(() => {
+    if (topic) setCue(null);
+  }, [topic]);
+  useEffect(() => {
+    // New tabs can take focus before a line is typed. Wait for a real
+    // hide/return cycle and discard clicks that stayed on this page.
+    let pending: PenguinCue | undefined;
+    let away = false;
+    let expiry = 0;
+    function remember(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a[target="_blank"]');
+      if (!link) return;
+      pending =
+        link.matches("[data-skill-source]") || link.closest("#hacktoberfest")
+          ? "source"
+          : link.closest("#projects")
+            ? "project"
+            : link.closest("#education")
+              ? "credential"
+              : undefined;
+      window.clearTimeout(expiry);
+      expiry = window.setTimeout(() => {
+        pending = undefined;
+      }, 1500);
+    }
+    function visibility() {
+      if (!pending) return;
+      if (document.hidden) {
+        window.clearTimeout(expiry);
+        away = true;
+      } else if (away) {
+        penguinCue(pending);
+        pending = undefined;
+        away = false;
+      }
+    }
+    document.addEventListener("click", remember);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.clearTimeout(expiry);
+      document.removeEventListener("click", remember);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
+  const previous = useRef(stop);
+  useEffect(() => {
+    if (previous.current && !stop) penguinCue("home");
+    previous.current = stop;
+  }, [stop]);
   const mail = stop?.id === "contacts" ? contact : null;
   const [celebrating, setCelebrating] = useState(false);
   useEffect(() => {
@@ -85,33 +376,41 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     }
   }, [mail, setOpen]);
   const mailLine =
-    mail?.phase === "ready"
-      ? "Ready to send?"
-      : mail?.phase === "invalid"
-        ? mail.hint
-        : mail?.phase === "greeting"
-          ? `¡Hola, ${mail.name}!`
-          : mail?.phase === "sending"
-            ? "Sealing the envelope…"
-            : mail?.phase === "sent"
-              ? celebrating
-                ? `Sent! Thanks${mail.name ? ", " + mail.name : ""}!`
-                : "Your note is on its way!"
-              : null;
+    mail?.phase === "failed"
+      ? "Your draft is still here. Want to try again?"
+      : mail?.phase === "ready"
+        ? "Ready to send?"
+        : mail?.phase === "invalid"
+          ? mail.hint
+          : mail?.phase === "greeting"
+            ? `Nice to meet you, ${mail.name}.`
+            : mail?.phase === "sending"
+              ? "Sending your message…"
+              : mail?.phase === "sent"
+                ? celebrating
+                  ? `Thank you${mail.name ? ", " + mail.name : ""}.`
+                  : "Thanks for writing to me."
+                : null;
+
   const line =
-    topic?.line ??
+    cue?.line ??
+    (danceLine || feeling || topic?.line) ??
     (!hello ? mailLine : null) ??
-    (stop ? (hello ? stop.reply : stop.note) : hello ? "Hi again!" : "¡Hola!");
+    (hello
+      ? gestureLine
+      : (stop?.note ??
+        "I’d rather live at 127.0.0.1 than on someone else’s server."));
   const dialogue = (
     <PenguinSpeech
       key={line + hello}
       text={line}
       clock={speech}
-      animate={ready && !crossing && (!stop || open)}
-      delay={!stop && !hello ? 750 : 85}
+      history={mailLine ? undefined : spoken}
+      animate={ready && !replay && !crossing && (!stop || open)}
+      delay={85}
     />
   );
-  return (
+  const guide = (
     <div ref={slot} className={styles.slot}>
       <div
         ref={dock}
@@ -127,20 +426,82 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
           type="button"
           ref={button}
           data-rendered={ready || undefined}
+          data-replay={(replay && playing) || undefined}
+          data-cue={cue?.name}
+          data-asleep={asleep || undefined}
           className="penguin"
           aria-label={
             stop
               ? open
                 ? stop.action
-                : "Show penguin guide"
-              : "Say hola to the penguin"
+                : "Show my introduction"
+              : "Say hello to me"
           }
           onClick={(event) => {
+            setAsleep(false);
+            setCue(null);
             if (stop && !open) setOpen(true);
-            setHello((value) => (event.defaultPrevented ? 0 : value + 1));
+            const zone = event.currentTarget.dataset.touch as
+              keyof typeof touches | undefined;
+            // With reduced motion, only the explicit playback control opts in.
+            if (!stop && !reduced && zone === "headphones") {
+              dance();
+              return;
+            }
+            if (!stop && !reduced && !ready && event.detail) {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const x = Math.abs(
+                (event.clientX - rect.left) / rect.width - 0.5,
+              );
+              const y = (event.clientY - rect.top) / rect.height;
+              if (x > 0.21 && x < 0.39 && y > 0.21 && y < 0.59) {
+                dance();
+                return;
+              }
+            }
+            const now = performance.now();
+            const key = zone ?? stop?.id ?? "home";
+            const last = lastTap.current;
+            const gap = now - last.at;
+            const run = last.key === key && gap < 2400 ? last.run + 1 : 1;
+            lastTap.current = { key, at: now, run };
+            // Keep listening while a visitor pets the same spot. The model
+            // still responds to every touch, even while a sentence finishes.
+            if (run > 1 && gap < 850) return;
+            if (zone) {
+              if (zone === "belly" && run === 2 && !reduced)
+                setFeeling("You tickled me right off my feet!");
+              else setFeeling(pickReply(replies.current, key, touches[zone]));
+              setHello(0);
+            } else {
+              setFeeling("");
+              setGestureLine(
+                pickReply(replies.current, key, stop?.replies ?? greetings),
+              );
+              setHello((value) => value + 1);
+            }
           }}
         >
-          <span className="ice-shadow" />
+          {(cue?.name === "night" || cue?.name === "day") && (
+            <svg
+              key={cue.name}
+              className="sky-sign"
+              viewBox="0 0 64 64"
+              aria-hidden="true"
+            >
+              {cue.name === "night" ? (
+                <path
+                  fill="currentColor"
+                  d="M38 10a22 22 0 1 0 15 33A24 24 0 0 1 38 10Z"
+                />
+              ) : (
+                <g stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+                  <circle cx="32" cy="32" r="12" fill="currentColor" />
+                  <path d="M32 5v6m0 42v6M5 32h6m42 0h6M13 13l4 4m30 30 4 4M13 51l4-4m30-30 4-4" />
+                </g>
+              )}
+            </svg>
+          )}
           {mail && celebrating && (
             <span className={styles.burst} aria-hidden>
               <i>✦</i>
@@ -151,23 +512,98 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
               <i>✧</i>
             </span>
           )}
-          <img
-            sizes="(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px"
-            srcSet="/images/penguin-400.webp 400w, /images/penguin-640.webp 640w, /images/penguin-800.webp 800w, /images/penguin.webp 1054w"
-            width={1054}
-            height={844}
-            className="penguin-fallback"
-            fetchPriority="high"
-            src="/images/penguin.webp"
-            alt=""
-          />
+          <picture>
+            {!fallback && (
+              <source
+                media={
+                  posterTheme + " and (prefers-reduced-motion: no-preference)"
+                }
+                sizes={posterSizes}
+                srcSet={nap.dark}
+              />
+            )}
+            {!fallback && (
+              <source
+                media="(prefers-reduced-motion: no-preference)"
+                sizes={posterSizes}
+                srcSet={nap.light}
+              />
+            )}
+            <source
+              media={posterTheme}
+              sizes={posterSizes}
+              srcSet="/images/dark-penguin-400.webp 400w, /images/dark-penguin-640.webp 640w, /images/dark-penguin-800.webp 800w, /images/dark-penguin.webp 1054w"
+            />
+            <img
+              sizes={posterSizes}
+              srcSet="/images/penguin-400.webp 400w, /images/penguin-640.webp 640w, /images/penguin-800.webp 800w, /images/penguin.webp 1054w"
+              width={1054}
+              height={844}
+              className="penguin-fallback"
+              fetchPriority="high"
+              src="/images/penguin.webp"
+              alt=""
+            />
+          </picture>
           <canvas ref={canvas} className="relative w-full h-full" aria-hidden />
+          {replay && !stop && (
+            <img
+              className="dance-replay"
+              src={replay}
+              alt=""
+              onLoad={() => setPlaying(true)}
+              onError={finishDance}
+            />
+          )}
           {!stop && (
             <>
               {" "}
-              <span className="greeting" key={hello}>
-                {dialogue}
-              </span>
+              {asleep ? (
+                <span className="sleep-notes" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <span className="breath-puff" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </span>
+              ) : (
+                <span
+                  className="greeting"
+                  aria-hidden="true"
+                  data-dance={!!danceLine || undefined}
+                  key={line + hello}
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="speech-ink"
+                    viewBox="0 0 320 80"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M151 3C262 1 316 10 317 37C319 61 284 73 205 76Q208 87 222 96Q197 91 184 77C44 81 6 66 3 43C-1 16 50 5 151 3Z"
+                      fill="#fffefa"
+                      stroke="#121621"
+                      strokeWidth="2.4"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+                  <svg
+                    aria-hidden="true"
+                    className="speech-rays"
+                    viewBox="0 0 40 34"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M31 25 9 11 14 6ZM36 21 28 1 35 0ZM26 30 1 26 0 33Z"
+                    />
+                  </svg>
+                  {dialogue}
+                </span>
+              )}
               <svg
                 className="absolute inset-0 w-full h-full pointer-events-none"
                 viewBox="0 0 480 384"
@@ -187,9 +623,10 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                     d="M83 87l26-5v26a7 5.5 0 1 1-4-5V90l-18 4v19a7 5.5 0 1 1-4-5Z"
                   />
                 </g>
-                {hello > 0 && (
+                {(hello > 0 ||
+                  (feeling && lastTap.current.key === "cuddle")) && (
                   <path
-                    key={hello}
+                    key={hello + feeling}
                     className="cheer"
                     fill="#fc7799"
                     d="M407 125c-32-20-9-35 0-22 10-13 32 2 0 22"
@@ -220,10 +657,15 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             </span>
           )}
         </button>
+        {!stop && (
+          <span className="sr-only" role="status">
+            {asleep ? "Sleeping" : line}
+          </span>
+        )}
         {stop && (
-          <aside className={styles.caption} aria-label="Portfolio guide">
+          <aside className={styles.caption} aria-label="My portfolio notes">
             <div key={stop.id} className={styles.words} hidden={!open}>
-              {topic ? (
+              {topic && !feeling && !cue ? (
                 <div className={styles.explanation} key={topic.title}>
                   <strong>{topic.title}</strong>
                   <p>{dialogue}</p>
@@ -232,14 +674,15 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                 <button
                   className={styles.prompt}
                   type="button"
-                  aria-label={stop.action}
+                  aria-label={line + " — " + stop.action}
                   onClick={() => button.current?.click()}
                 >
                   {dialogue}
                 </button>
               )}
-              {topic?.source ? (
+              {topic?.source && !feeling && !cue ? (
                 <a
+                  className="liquid"
                   data-skill-source
                   href={topic.source}
                   target="_blank"
@@ -255,7 +698,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                   {topic.sourceLabel} ↗
                 </a>
               ) : (
-                <a href={"#" + (next?.id ?? "home")}>
+                <a className="liquid" href={"#" + (next?.id ?? "home")}>
                   {next ? next.title : "Back to top"}{" "}
                   <span aria-hidden>{next ? "↓" : "↑"}</span>
                 </a>
@@ -263,16 +706,57 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             </div>
             <button
               type="button"
-              className={styles.toggle}
+              className={`${styles.toggle} liquid`}
               aria-expanded={open}
-              aria-label={open ? "Hide guide text" : "Show guide text"}
+              aria-label={open ? "Hide notes" : "Show notes"}
               onClick={() => setOpen(!open)}
             >
-              {open ? "×" : "Show guide"}
+              {open ? "×" : "Show notes"}
             </button>
           </aside>
         )}
       </div>
     </div>
+  );
+  return (
+    <>
+      {(["dark", "light"] as const).map((theme) => (
+        <link
+          key={theme}
+          rel="preload"
+          as="image"
+          media={`(prefers-color-scheme: ${theme}) and (prefers-reduced-motion: no-preference)`}
+          imageSrcSet={nap[theme]}
+          imageSizes={posterSizes}
+          fetchPriority="high"
+        />
+      ))}
+      {guide}
+      <button
+        type="button"
+        className="music-note action compact"
+        onClick={reduced && danceLine ? finishDance : dance}
+        aria-disabled={!!danceLine && !reduced}
+        data-playing={!!danceLine || undefined}
+        style={{
+          visibility: stop ? "hidden" : undefined,
+        }}
+      >
+        <span aria-hidden>
+          {[1, 2, 3, 4, 5].map((i) => (
+            <i key={i} />
+          ))}
+        </span>
+        {reduced
+          ? danceLine
+            ? "Stop dance"
+            : "Play 6s dance"
+          : danceLine
+            ? playing
+              ? "Dancing…"
+              : "Warming up…"
+            : "Dance with me"}
+      </button>
+    </>
   );
 }

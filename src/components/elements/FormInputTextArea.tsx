@@ -1,9 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-
 interface Props {
   name?: string;
+  required?: boolean;
   value: string;
   onChange(e: React.ChangeEvent<HTMLTextAreaElement>): void;
   error?: string;
@@ -18,6 +17,7 @@ interface Props {
 
 const FormInputTextArea = ({
   name,
+  required,
   value = "",
   onChange,
   error = "",
@@ -34,6 +34,7 @@ const FormInputTextArea = ({
     <div className={["w-full", className].join(" ")}>
       <label htmlFor={name} className="relative">
         <textarea
+          required={required}
           id={name}
           aria-invalid={!isValid}
           aria-describedby={!isValid && name ? name + "-error" : undefined}
@@ -67,26 +68,14 @@ const FormInputTextArea = ({
         )}
       </label>
 
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ height: "0px" }}
-            animate={{ height: "auto" }}
-            exit={{ height: "0px" }}
-            transition={{
-              ease: "easeIn",
-            }}
-            className="overflow-hidden"
-          >
-            <p
-              id={name ? name + "-error" : undefined}
-              className="text-xs  text-red-500"
-            >
-              {error}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {error && (
+        <p
+          id={name ? name + "-error" : undefined}
+          className="field-error text-sm mt-2 text-red-500"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };

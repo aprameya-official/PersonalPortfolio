@@ -57,9 +57,13 @@ export default function Education() {
             rel="noopener noreferrer"
             href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/certifications/"
           >
-            LinkedIn ↗
+            View on LinkedIn ↗
           </a>
         </div>
+        <p className="text-gray mb-6 max-w-[62ch] leading-7">
+          Alongside my degree, I explored cloud infrastructure and cybersecurity
+          through courses and job simulations.
+        </p>
         <ul className="border-b border-gray">
           {credentials.map(
             ({ title, issuer, url, date, expires, id, topic, guide }) => (
@@ -91,7 +95,11 @@ export default function Education() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={
-                    id ? "Visit " + issuer : "View " + title + " credential"
+                    id
+                      ? "Issuer of " + title + " — " + issuer
+                      : (url.endsWith(".pdf") ? "PDF of " : "View ") +
+                        title +
+                        " credential"
                   }
                   className="action compact"
                 >

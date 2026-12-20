@@ -1,53 +1,26 @@
-"use client";
-import { BtnLink, Img } from "@/components/elements";
-import { fadeIn, swivelVariants } from "@/utils/motion";
-import { motion } from "framer-motion";
+import Link from "next/link";
 
-const NotFound = () => {
+export default function NotFound() {
   return (
-    <div
-      style={{
-        minHeight: "100svh",
-      }}
-      className="flex flex-col items-center justify-center  min-h-screen py-8 px-4"
-    >
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        className="flex flex-col space-y-8 max-w-md text-center"
-      >
-        <motion.div
-          variants={swivelVariants}
-          className="w-full rounded-3xl  overflow-hidden aspect-square"
-        >
-          <Img
-            alt="Aprameya Pattnaik"
-            src="/images/zambales.jpg"
-            height="1410"
-            width="1360"
-            className=" object-contain"
+    <main className="portfolio-surface grid min-h-svh place-items-center p-5">
+      <div className="max-w-sm text-center">
+        <picture>
+          <source
+            media="(prefers-color-scheme: dark)"
+            srcSet="/images/dark-penguin-640.webp"
           />
-        </motion.div>
-        <div>
-          <motion.h1
-            variants={fadeIn("up", "tween", 0.2, 0.6)}
-            className="text-36 font-semibold"
-          >
-            Error 404
-          </motion.h1>
-          <motion.p variants={fadeIn("up", "tween", 0.4, 0.6)}>
-            The journey&apos;s real, but this page isn&apos;t.
-          </motion.p>
-        </div>
-        <motion.div
-          variants={fadeIn("up", "tween", 0.6, 0.6)}
-          className="w-full flex"
-        >
-          <BtnLink href="/" title="Home" className="w-full" />
-        </motion.div>
-      </motion.div>
-    </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" src="/images/penguin-640.webp" width="640" height="512" />
+        </picture>
+        <h1 className="text-36 font-semibold">404 · Page not found</h1>
+        <p className="text-gray leading-7 my-5">
+          This link may be out of date. You can find my projects and contact
+          details on the home page.
+        </p>
+        <Link href="/" className="action primary">
+          Back to my portfolio →
+        </Link>
+      </div>
+    </main>
   );
-};
-
-export default NotFound;
+}

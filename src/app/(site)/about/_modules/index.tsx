@@ -1,130 +1,84 @@
-"use client";
+import Link from "next/link";
+import FunFacts from "./FunFacts";
 import AboutMe from "./AboutMe";
-// import MyGoals from "./MyGoals";
-import React from "react";
-import { motion } from "framer-motion";
-import { swivelVariants } from "@/utils/motion";
+import SectionReveal from "../../_modules/SectionReveal";
 
-const MyJourney = () => (
-  <motion.section
-    initial="hidden"
-    whileInView="show"
-    viewport={{ once: false, amount: 0.3 }}
-    id="my-journey"
-    className="scroll-mt-[6rem]"
-  >
-    <div className="flex items-center max-w-[391px] w-full text-32 font-medium pb-8">
-      <h1>
-        <span className="text-accent">#</span>my-journey
-      </h1>
-      <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
-    </div>
-    <motion.div
-      variants={swivelVariants}
-      className="flex flex-col gap-6 text-gray"
-    >
-      <div className="space-y-4">
-        <p>
-          I completed Hacktoberfest in 2020 and 2021. In 2021, I also started my
-          B.Tech in Computer Science Engineering at Siksha ‘O’ Anusandhan
-          University. I graduated in 2025.
-        </p>
-        <p>
-          In July and August 2024, I completed Mastercard’s Cybersecurity
-          Virtual Experience Program on Forage. I practised spotting phishing
-          attempts and identifying which teams needed more security training.
-        </p>
-        <p>
-          I joined Politikos full-time in August 2026. I work across teams to
-          integrate AI agents into clients’ applications.
-        </p>
-      </div>
-    </motion.div>
-  </motion.section>
-);
+const milestones = [
+  [
+    "Aug 2026 – Present",
+    "Software Developer · Politikos",
+    "I work with engineering and business teams to integrate AI agents and document search into client applications.",
+  ],
+  [
+    "2021 – 2025",
+    "B.Tech · Computer Science Engineering",
+    "I graduated from Siksha ‘O’ Anusandhan University in Bhubaneswar, where I explored cloud infrastructure and cybersecurity alongside my degree.",
+  ],
+  [
+    "Jul – Aug 2024",
+    "Mastercard cybersecurity simulation · Forage",
+    "I assessed phishing risks and identified which teams would benefit most from additional security training.",
+  ],
+  [
+    "2020 & 2021",
+    "Hacktoberfest",
+    "I completed Hacktoberfest twice, first while I was still at school in Bhadrak. It was my introduction to open-source development.",
+  ],
+];
 
-const BeyondCode = () => (
-  <motion.section
-    initial="hidden"
-    whileInView="show"
-    viewport={{ once: false, amount: 0.3 }}
-    id="beyond-code"
-    className="scroll-mt-[6rem]"
-  >
-    <div className="flex items-center max-w-[391px] w-full text-32 font-medium pb-8">
-      <h1>
-        <span className="text-accent">#</span>beyond-code
-      </h1>
-      <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
-    </div>
-    <motion.div
-      variants={swivelVariants}
-      className="flex flex-col gap-6 text-gray"
-    >
-      <div className="space-y-4">
-        <p>I play cricket whenever I get the chance.</p>
-        <p>
-          I like long drives, especially in the mountains. Most days I have
-          music on while I work.
-        </p>
-        <p>
-          I’m an introvert, and I tend to do my best thinking late at night.
-        </p>
-      </div>
-    </motion.div>
-  </motion.section>
-);
-
-const WhatDrivesMe = () => (
-  <motion.section
-    initial="hidden"
-    whileInView="show"
-    viewport={{ once: false, amount: 0.3 }}
-    id="what-drives-me"
-    className="scroll-mt-[6rem]"
-  >
-    <div className="flex items-center max-w-[391px] w-full text-32 font-medium pb-8">
-      <h1>
-        <span className="text-accent">#</span>what-drives-me
-      </h1>
-      <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
-    </div>
-    <motion.div
-      variants={swivelVariants}
-      className="flex flex-col gap-6 text-gray"
-    >
-      <div className="space-y-4">
-        <p>
-          I like working on the small decisions that make a tool easier to use.
-        </p>
-        <p>
-          In SmartBookmark, for example, I made it possible to search by either
-          the page title or its address. Sometimes the only thing I remember
-          about a link is the site it came from.
-        </p>
-        <p>
-          In TextCraft Pro, I kept the original sentence next to the suggested
-          edit so you can decide which version sounds more like you.
-        </p>
-      </div>
-    </motion.div>
-  </motion.section>
-);
-
-const Content = () => {
+export default function Content() {
   return (
-    <div className="overflow-x-hidden">
-      <div className="container pt-4 pb-12 flex flex-col space-y-24">
-        <AboutMe />
-        <MyJourney />
-        <BeyondCode />
-        <WhatDrivesMe />
-        {/* <Suspense>
-          <MyGoals />
-        </Suspense> */}
+    <div
+      id="profile"
+      className="shell-page container pt-4 pb-16 flex flex-col gap-24"
+    >
+      <AboutMe />
+      <section id="my-journey" className="scroll-mt-28">
+        <h2 className="text-32 font-medium">
+          <span className="text-accent">#</span>experience
+        </h2>
+        <ol className="timeline">
+          {milestones.map(([date, title, detail]) => (
+            <li key={date}>
+              <span className="code-label text-accent">{date}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="what-drives-me" className="scroll-mt-28">
+        <h2 className="text-32 font-medium">
+          <span className="text-accent">#</span>design-decisions
+        </h2>
+        <div className="design-notes">
+          <article>
+            <h3>Finding a page by memory</h3>
+            <p>
+              I often remember the site where I read an article long after I’ve
+              forgotten its title. In SmartBookmark, a search for the domain
+              works just as well as a search for the title.
+            </p>
+          </article>
+          <article>
+            <h3>Keeping the writer in control</h3>
+            <p>
+              A small edit can change the meaning of a sentence. In TextCraft
+              Pro, I kept the original beside all three suggestions so writers
+              can compare them before accepting a change.
+            </p>
+          </article>
+        </div>
+        <Link href="/projects" className="action compact mt-6">
+          Explore my projects →
+        </Link>
+      </section>
+      <div id="beyond-code">
+        <FunFacts />
       </div>
+      <SectionReveal id="profile" />
     </div>
   );
-};
-
-export default Content;
+}

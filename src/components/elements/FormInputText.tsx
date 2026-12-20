@@ -1,8 +1,10 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
 
 interface Props {
   name?: string;
+  type?: "text" | "email";
+  autoComplete?: string;
+  required?: boolean;
   value: string;
   onChange(e: React.ChangeEvent<HTMLInputElement>): void;
   error?: string;
@@ -16,6 +18,9 @@ interface Props {
 
 const FormInputText = ({
   name,
+  type = "text",
+  autoComplete,
+  required,
   value = "",
   onChange,
   error = "",
@@ -31,7 +36,8 @@ const FormInputText = ({
     <div className={["w-full", className].join(" ")}>
       <label htmlFor={name} className="relative">
         <input
-          type="text"
+          type={type}
+          required={required}
           id={name}
           aria-invalid={!isValid}
           aria-describedby={!isValid && name ? name + "-error" : undefined}
@@ -41,7 +47,7 @@ const FormInputText = ({
           onChange={onChange}
           value={value}
           disabled={disabled}
-          autoComplete="off"
+          autoComplete={autoComplete}
           className={[
             "h-11 border border-gray focus:border-accent bg-secondary dark:bg-secondary-dark outline-none flex-1 px-4 text-16 w-full peer",
             !isValid ? "!border-red-500" : "",
@@ -63,26 +69,14 @@ const FormInputText = ({
           </span>
         )}
       </label>
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ height: "0px" }}
-            animate={{ height: "auto" }}
-            exit={{ height: "0px" }}
-            transition={{
-              ease: "easeIn",
-            }}
-            className="overflow-hidden"
-          >
-            <p
-              id={name ? name + "-error" : undefined}
-              className="text-xs mt-2 text-red-500"
-            >
-              {error}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {error && (
+        <p
+          id={name ? name + "-error" : undefined}
+          className="field-error text-sm mt-2 text-red-500"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };

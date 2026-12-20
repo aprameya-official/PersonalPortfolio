@@ -1,8 +1,8 @@
 export const PROJECTS = [
   {
     title: "ZapCODE",
-    guide: "Describe an app, then try it in your browser. I’d make a fish finder!",
-    desc: "I built ZapCODE so you can describe an app, try the first version in your browser and edit it before deploying.",
+    guide: "Try asking for a recipe app, then add a shopping list.",
+    desc: "Turn a written brief into a working web app. Edit the generated code alongside a live preview, then deploy it from the same workspace.",
     link: "https://getzapcode.org/",
     github: "https://github.com/aprameya-official/ZapCODE-Showcase",
     featured: true,
@@ -10,8 +10,9 @@ export const PROJECTS = [
   },
   {
     title: "ATS Precision",
-    guide: "Eyeing a job? Check your résumé for missing keywords.",
-    desc: "Compare a PDF or Word résumé with a job description. Review missing keywords by section and export a Word copy.",
+    guide:
+      "I’d start with a role you’re considering and check one section at a time.",
+    desc: "Compare a PDF or Word résumé with a job description. Review missing keywords by section and export your revised résumé as a Word document.",
     link: "https://ats-precision.vercel.app/",
     github: "https://github.com/aprameya-official/ATS-Precision",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
@@ -19,8 +20,9 @@ export const PROJECTS = [
   },
   {
     title: "TextCraft Pro",
-    guide: "Read your draft beside a rewrite. Which sounds more like you?",
-    desc: "Upload a draft, compare each sentence with a suggested rewrite and spot patterns in your writing.",
+    guide:
+      "Pick a sentence that sounds too formal. Which edit sounds like you?",
+    desc: "Select a sentence to see three ways to rewrite it. The original stays visible so you can compare tone and meaning before applying an edit.",
     link: "https://textcraftpro-pi.vercel.app/",
     github: "https://github.com/aprameya-official/TextCraftPro",
     stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
@@ -28,8 +30,8 @@ export const PROJECTS = [
   },
   {
     title: "SmartBookmark",
-    guide: "Where’d that link go? Find it by title or URL.",
-    desc: "Save links across tabs and search by title or URL. The demo stores bookmarks in your browser without an account.",
+    guide: "Forgot the title? Try a domain like github.com.",
+    desc: "Save links across tabs and search by title or web address. The demo stores bookmarks in your browser, so you can try it without creating an account.",
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "localStorage"],
@@ -37,23 +39,23 @@ export const PROJECTS = [
   },
   {
     title: "VitaSync",
-    desc: "I built VitaSync with my team to help people log meals, track protein, carbs and fat, and see how their eating habits change over time.",
+    desc: "My team built a meal log that tracks protein, carbohydrates and fat. Daily totals help people see how their nutrition changes over time.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Gemini"],
     img_src: "/images/projects/vitasync.webp",
   },
   {
     title: "Hospital Management",
-    desc: "Patients can book appointments, doctors can check their schedules and administrators can manage records. Each person signs in to a different view.",
+    desc: "Patients can book appointments, doctors can review their schedules and administrators can update patient records. Each role has its own dashboard.",
     github: "https://github.com/aprameya-official/HospitalManagement",
     stack: ["Java", "Spring Boot", "Spring Security", "Thymeleaf", "MySQL"],
     img_src: "/images/projects/HMS.webp",
   },
   {
     title: "Personal Portfolio",
-    desc: "You’re looking at it. I built this site to keep my work in one place, with a short explanation, a screenshot and links to each project I can share.",
+    desc: "My Three.js penguin follows you through the site. Select a skill on the home page to see how I used it and open the relevant code on GitHub.",
     link: "https://aprameya-portfolio.vercel.app/",
     github: "https://github.com/aprameya-official/PersonalPortfolio",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js"],
     img_src: "/images/projects/portfolio.webp",
   },
 ];

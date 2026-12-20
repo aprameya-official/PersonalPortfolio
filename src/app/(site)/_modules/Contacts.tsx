@@ -1,20 +1,13 @@
 "use client";
-import {
-  BtnSubmit,
-  Form,
-  FormInputText,
-  FormInputTextArea,
-} from "@/components/elements";
-import useModal from "@/hooks/useModal";
+import BtnSubmit from "@/components/elements/BtnSubmit";
+import FormInputText from "@/components/elements/FormInputText";
+import FormInputTextArea from "@/components/elements/FormInputTextArea";
 import contactFormValidation, {
   fields,
   type ContactField,
 } from "@/utils/validations/contactFormValidation";
 import Link from "next/link";
 import { SyntheticEvent, useEffect, useState } from "react";
-import ModalUnexpectedError from "@/components/commons/ModalUnexpectedError";
-import { motion } from "framer-motion";
-import { fadeIn, swivelVariants } from "@/utils/motion";
 
 const EMAILJS_SERVICE_ID = "service_c7qcuq5";
 const EMAILJS_USER_ID = "_9ZNA19N3t29RcXV3";
@@ -22,12 +15,12 @@ const EMAILJS_TEMPLATE_ID = "template_chztu2c";
 
 export type ContactCue =
   | { phase: "invalid"; field: ContactField; hint: string }
-  | { phase: "idle" | "sending" | "ready" }
+  | { phase: "idle" | "sending" | "ready" | "failed" }
   | { phase: "greeting" | "sent"; name: string };
 
 const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
   const [sent, setSent] = useState(false);
-  const [modal, createModal] = useModal();
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const initForm = {
@@ -72,7 +65,7 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
   const first = form.from_name.trim().split(/\s+/)[0];
   const name = Array.from(first).length <= 24 ? first : "";
   useEffect(() => {
-    if (loading || sent) return;
+    if (loading || sent || failed) return;
     if (ready) {
       onCue({ phase: "ready" });
       return;
@@ -90,10 +83,11 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
       400,
     );
     return () => window.clearTimeout(timer);
-  }, [name, loading, sent, onCue, invalid, hint, ready]);
+  }, [name, loading, sent, failed, onCue, invalid, hint, ready]);
 
   const hndChange = ({ n, v }: { n: ContactField; v: string }) => {
     setSent(false);
+    setFailed(false);
     setPriority(n);
     const next = { ...form, [n]: v };
     if (checked[n] && errors[n] && !contactFormValidation(next)[n]) {
@@ -115,6 +109,7 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
       }
       return;
     }
+    setFailed(false);
     setLoading(true);
     onCue({ phase: "sending" });
     try {
@@ -138,54 +133,41 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
       setForm(initForm);
       onCue({ phase: "sent", name });
     } catch {
-      onCue({ phase: "idle" });
-      createModal(ModalUnexpectedError, {
-        errorMessage: "Your message couldn’t be sent. Please try again.",
-      });
+      setFailed(true);
+      onCue({ phase: "failed" });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <motion.section
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: false, amount: 0.2 }}
-      id="contacts"
-      className=" scroll-mt-[6rem] relative"
-    >
-      {modal}
-
+    <section id="contacts" className=" scroll-mt-[6rem] relative">
       <div className="flex items-center max-w-[317px] w-full text-32 font-medium pb-8">
-        <h1>
+        <h2>
           <Link href="/#contacts" scroll>
-            <span className="text-accent">#</span>contacts
+            <span className="text-accent">#</span>contact
           </Link>
-        </h1>
+        </h2>
         <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
       </div>
       <div className="flex flex-col gap-8">
-        <motion.p
-          variants={swivelVariants}
-          className="text-gray max-w-[515px] w-full"
-        >
-          Tried one of my projects? I’d love to hear what you built, where you
-          got stuck, or what you’d change.
-        </motion.p>
+        <p className="text-gray max-w-[515px] w-full">
+          Have a project in mind or a question about my work? Tell me what
+          you’re building and where you’d like my help.
+        </p>
 
-        <Form
+        <form
+          noValidate
           onSubmit={handleSubmit}
           onBlur={checkField}
           data-correction={invalid}
         >
-          <motion.div
-            variants={fadeIn("up", "tween", 0.1, 0.4)}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
             <FormInputText
               onChange={(e) => hndChange({ n: "from_name", v: e.target.value })}
               name="from_name"
+              autoComplete="name"
+              required
               value={form.from_name}
               label="Name"
               error={checked.from_name ? errors.from_name?.error : undefined}
@@ -197,6 +179,9 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
                 hndChange({ n: "from_email", v: e.target.value })
               }
               name="from_email"
+              type="email"
+              autoComplete="email"
+              required
               value={form.from_email}
               label="Email"
               error={checked.from_email ? errors.from_email?.error : undefined}
@@ -206,6 +191,7 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
             <FormInputTextArea
               onChange={(e) => hndChange({ n: "message", v: e.target.value })}
               name="message"
+              required
               value={form.message}
               label="Message"
               rows={4}
@@ -214,21 +200,28 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
               className="md:col-span-2"
             />
 
-            <div className="md:col-span-2 flex items-center gap-4">
+            <div className="md:col-span-2 flex flex-wrap items-center gap-4">
               <BtnSubmit
                 id="contact-send"
-                title={loading ? "Sending…" : "Send"}
+                title={
+                  loading ? "Sending…" : failed ? "Try again" : "Send message"
+                }
                 className="self-start"
                 disabled={loading}
               />
+              {failed && (
+                <p role="alert" className="text-sm text-red-500">
+                  I couldn’t receive your message. Please try again.
+                </p>
+              )}
               <p role="status" className="text-sm font-medium text-accent">
-                {sent && "Message sent. Thanks for reaching out!"}
+                {sent && "Thank you. Your message has been sent."}
               </p>
             </div>
-          </motion.div>
-        </Form>
+          </div>
+        </form>
       </div>
-    </motion.section>
+    </section>
   );
 };
 

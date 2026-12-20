@@ -1,4 +1,7 @@
-import { Img } from "@/components/elements";
+import { usePathname } from "next/navigation";
+import { penguinCue } from "@/utils/penguinCue";
+import JumpMenu from "./JumpMenu";
+import PolarSwitch from "./PolarSwitch";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import NavMobile from "./NavMobile";
@@ -26,12 +29,13 @@ export const LINK_LIST = [
     linkTo: "/#education",
   },
   {
-    title: "contacts",
+    title: "contact",
     linkTo: "/#contacts",
   },
 ];
 
 const Header = () => {
+  const pathname = usePathname();
   const [activeSection, setActiveSection] = useState("");
   const [isDark, setIsDark] = useState(false);
 
@@ -44,6 +48,10 @@ const Header = () => {
   const toggleTheme = () => {
     const dark = document.documentElement.classList.toggle("dark");
     setIsDark(dark);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#0f1317" : "#f8faff");
+    penguinCue(dark ? "night" : "day");
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
     } catch {
@@ -52,47 +60,89 @@ const Header = () => {
   };
 
   useEffect(() => {
-    const sections = document.querySelectorAll("section");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const sectionId = entry.target.id;
-            setActiveSection(sectionId);
-          }
-        });
-      },
-      {
-        rootMargin: "-15% 0px -65% 0px",
-      },
+    if (pathname !== "/") {
+      setActiveSection(pathname.split("/")[1]);
+      return;
+    }
+    // The guide occupies a separate lane below the header on phones.
+    // Observe a horizontal reading line in pixels, including after rotation.
+    const sections = document.querySelectorAll<HTMLElement>(
+      "#home, .portfolio-story > section",
     );
-
-    sections.forEach((section) => observer.observe(section));
-
+    let observer: IntersectionObserver;
+    function watch() {
+      observer?.disconnect();
+      const line = Math.min(
+        innerHeight - 1,
+        Math.round(
+          Math.max(
+            innerHeight * 0.35,
+            innerWidth < 1024
+              ? 112 +
+                  Math.min(
+                    164,
+                    innerWidth * 0.35,
+                    Math.max(100, innerHeight * 0.256),
+                  )
+              : 96,
+          ),
+        ),
+      );
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const id = entry.target.id;
+            setActiveSection(
+              id === "hacktoberfest"
+                ? "projects"
+                : id === "my-fun-facts"
+                  ? "about"
+                  : id,
+            );
+          }
+        },
+        {
+          rootMargin:
+            "-" + line + "px 0px -" + (innerHeight - line - 1) + "px 0px",
+        },
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+    watch();
+    window.addEventListener("resize", watch);
     return () => {
-      sections.forEach((section) => observer.unobserve(section));
+      observer.disconnect();
+      window.removeEventListener("resize", watch);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] site-header">
-      <Link href="/" scroll>
-        <span
-          className="flex flex-col items-center relative"
-          style={{ marginTop: 0 }}
+      <span className="glass-border" aria-hidden="true" />
+      <span className="reading-progress" aria-hidden="true" />
+      <Link
+        href="/#home"
+        className="brand"
+        aria-label="Aprameya Pattnaik, home"
+      >
+        <svg
+          aria-hidden="true"
+          width="38"
+          height="28"
+          viewBox="12 30 104 68"
+          fill="currentColor"
         >
-          {/* Professional logo, no circle container */}
-          <Img
-            src="/icons/ap.svg"
-            alt="Aprameya Pattnaik Logo"
-            height="96"
-            width="96"
-            className="object-contain h-14 w-14 md:h-16 md:w-16 my-auto"
-          />
+          <path d="M14 96 50 32h22v64H56V52L32 96ZM76 32h12a23 23 0 0 1 0 46H76V63h12a8 8 0 0 0 0-16H76Z" />
+          <path fill="rgb(var(--accent-rgb))" d="m38 96 14-25v25Z" />
+        </svg>
+        <span>
+          aprameya<b>_</b>
         </span>
       </Link>
       <NavDesktop activeSection={activeSection} />
-      <div className="flex items-center gap-4">
+      <div className="header-tools">
+        <JumpMenu />
         <button
           type="button"
           onClick={toggleTheme}
@@ -102,16 +152,7 @@ const Header = () => {
           aria-checked={isDark}
           title={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
-          <span className="mode-rail" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-            </svg>
-            <svg viewBox="0 0 24 24">
-              <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
-              <path d="M17 3v6m-3-3h6" />
-            </svg>
-          </span>
+          <PolarSwitch />
         </button>
         <NavMobile activeSection={activeSection} />
       </div>

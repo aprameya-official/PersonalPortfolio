@@ -1,9 +1,11 @@
-import { Img } from "@/components/elements";
+import Img from "@/components/elements/Img";
 import type { PROJECTS } from "@/constants/projects";
 
 export default function ProjectCard({
   project,
+  heading: Heading = "h3",
 }: {
+  heading?: "h2" | "h3";
   project: (typeof PROJECTS)[number];
 }) {
   const { title, desc, link, github, stack, img_src } = project;
@@ -13,27 +15,30 @@ export default function ProjectCard({
         data-project={title}
         data-topic={title}
         data-guide={project.guide}
-        className="col-span-full grid items-center border border-gray rounded-2xl overflow-hidden bg-secondary/40 dark:bg-secondary-dark/50 lg:grid-cols-5"
+        className="col-span-full grid items-center project-entry gap-6 lg:grid-cols-5"
       >
         <a
           href={link}
           target="_blank"
           rel="noopener noreferrer"
-          className="lg:col-span-3"
+          className="lg:col-span-3 project-preview"
         >
           <Img
             src={img_src}
-            width="1915"
-            height="907"
-            className="w-full h-auto"
-            alt="ZapCODE homepage — Build custom apps, go live in minutes"
+            width="1440"
+            height="682"
+            previewSizes="(min-width: 1024px) 580px, (min-width: 768px) 738px, calc(100vw - 30px)"
+            className="w-full h-auto rounded-2xl"
+            alt="Open ZapCODE to build a web app"
           />
         </a>
-        <div className="flex flex-col gap-3 p-5 lg:col-span-2 lg:p-7">
-          <p className="text-sm uppercase tracking-widest">
+        <div className="flex flex-col gap-3 lg:col-span-2">
+          <p className="code-label text-xs uppercase tracking-widest">
             <span className="text-accent">#</span>Featured project
           </p>
-          <h3 className="text-32 font-medium">{title}</h3>
+          <Heading className="project-title text-32 font-medium">
+            {title}
+          </Heading>
           <p className="text-gray">{desc}</p>
           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm font-medium">
             <a
@@ -42,7 +47,7 @@ export default function ProjectCard({
               rel="noopener noreferrer"
               className="action compact primary"
             >
-              Open app ↗
+              Try ZapCODE ↗
             </a>
             <a
               href={github}
@@ -50,7 +55,7 @@ export default function ProjectCard({
               rel="noopener noreferrer"
               className="action compact"
             >
-              Showcase ↗
+              View showcase ↗
             </a>
           </div>
         </div>
@@ -63,22 +68,21 @@ export default function ProjectCard({
       data-project={title}
       data-topic={title}
       data-guide={project.guide}
-      className="flex min-w-0 flex-col border border-gray rounded-2xl overflow-hidden bg-secondary/40 dark:bg-secondary-dark/50"
+      className="flex min-w-0 flex-col project-entry"
     >
       <Img
         src={img_src}
         width="1440"
         height="810"
+        previewSizes="(min-width: 530px) 310px, calc(100vw - 30px)"
         alt={title + " preview"}
-        className="w-full h-auto aspect-video object-cover object-top"
+        className="project-preview w-full h-auto rounded-2xl aspect-video object-cover object-top"
       />
-      {stack && (
-        <p className="border-y border-gray px-4 py-1 text-sm text-gray">
-          {stack.join(" · ")}
-        </p>
-      )}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="text-24 font-medium">{title}</h3>
+      <div className="flex flex-1 flex-col gap-3 pt-3">
+        <Heading className="project-title text-24 font-medium">{title}</Heading>
+        {stack && (
+          <p className="project-stack text-gray">{stack.join(" · ")}</p>
+        )}
         <p className="text-gray mb-2">{desc}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 text-sm font-medium">
           {link && (
@@ -86,10 +90,10 @@ export default function ProjectCard({
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={title + " live demo"}
+              aria-label={"Demo of " + title}
               className="action compact primary"
             >
-              Live demo ↗
+              Demo ↗
             </a>
           )}
           {github && (
@@ -97,10 +101,10 @@ export default function ProjectCard({
               href={github}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={title + " on GitHub"}
+              aria-label={"Code for " + title + " on GitHub"}
               className="action compact"
             >
-              GitHub ↗
+              Code ↗
             </a>
           )}
         </div>

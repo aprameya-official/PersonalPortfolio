@@ -4,51 +4,66 @@ const stops = [
   {
     id: "projects",
     title: "Projects",
-    note: "Pick a project. I’ll show you around!",
-    action: "Launch the penguin’s rocket",
-    reply: "Liftoff!",
+    note: "Pick a project and I’ll give you a tour.",
+    action: "Launch my rocket",
+    replies: ["Three, two, one… liftoff!", "Look up! There it goes."],
   },
   {
     id: "hacktoberfest",
     title: "Open source",
-    note: "High five for Hacktoberfest!",
-    action: "High five the penguin",
-    reply: "Nice one!",
+    note: "Two Hacktoberfests, one high five?",
+    action: "Give me a high five",
+    replies: ["That’s how we celebrate a merge!", "Right on the flipper!"],
   },
   {
     id: "skills",
     title: "Skills",
-    note: "Pick a skill or help me catch this bug!",
-    action: "Help the penguin debug",
-    reply: "It landed on my beak!",
+    note: "Pick a tool. I’ll show you where I used it.",
+    action: "Help me find the bug",
+    replies: [
+      "Found it! Right under my beak.",
+      "Aha! A bug I can actually catch.",
+    ],
   },
   {
     id: "about",
     title: "About",
-    note: "Need a hug?",
-    action: "Hug the heart",
-    reply: "One flipper hug, just for you!",
+    note: "My first question was always “How does that work?”",
+    action: "Give me a hug",
+    replies: [
+      "Come closer. I’ve got room for a hug.",
+      "Thanks for spending time with me.",
+    ],
   },
   {
     id: "my-fun-facts",
-    title: "Off the clock",
-    note: "This is my song! Dance with me?",
-    action: "Dance with the penguin",
-    reply: "Okay, one more song.",
+    title: "Outside work",
+    note: "Off the clock? I’ll put some music on.",
+    action: "Dance with me",
+    replies: [
+      "Care to join me for a few steps?",
+      "I think we’ve found our rhythm.",
+    ],
   },
   {
     id: "education",
     title: "Education",
-    note: "Caps up! Pick a certificate to explore.",
-    action: "Toss the graduation cap",
-    reply: "Perfect landing!",
+    note: "Choose a course to see what I learned.",
+    action: "Toss my graduation cap",
+    replies: [
+      "Up it goes… and caught!",
+      "One more cap toss for old times’ sake.",
+    ],
   },
   {
     id: "contacts",
     title: "Contact",
-    note: "Who’s writing? Tell me your name!",
-    action: "Toss the penguin’s letter",
-    reply: "Catch!",
+    note: "What would you like to build together?",
+    action: "Watch me toss the envelope",
+    replies: [
+      "A practice toss! Your draft’s still here.",
+      "I’ll keep your note safe until you send it.",
+    ],
   },
 ];
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -86,7 +101,10 @@ export function usePortfolioGuide(correction?: string) {
     let active = -2,
       frame = 0,
       previousScroll = scrollY,
-      pauseTimer = 0;
+      position = NaN,
+      previousFrame = 0,
+      previousY = NaN,
+      previousWidth = 0;
     // One selected item drives both the speech and the physical target.
     // Use delegated events so moving among links inside a card is seamless.
     let selected: HTMLElement | null = null;
@@ -95,8 +113,10 @@ export function usePortfolioGuide(correction?: string) {
     // Next can calculate a hash destination before :target is applied.
     // Resolve skipped sections before the router reads their positions.
     const prepareJump = (event: MouseEvent) => {
-      if (event.target instanceof Element &&
-          event.target.closest('a[href*="#"], .mobile-drawer button, header nav button')) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a[href*="#"]')
+      ) {
         story.setAttribute("data-measuring", "");
       }
     };
@@ -191,9 +211,8 @@ export function usePortfolioGuide(correction?: string) {
     story.addEventListener("focusout", focus);
     document.addEventListener("click", tap);
     document.addEventListener("keydown", dismiss);
-    // All coordinates are relative to the original hero slot, including the walk
-    // between two section margins. Never reparent or recreate the WebGL canvas.
-    function draw() {
+    // Keep one canvas mounted from the hero through the final section.
+    function draw(now: number) {
       if (!anchor || !pet) return;
       const scroll = scrollY;
       const delta = scroll - previousScroll;
@@ -247,7 +266,7 @@ export function usePortfolioGuide(correction?: string) {
           ? input
           : null;
       const explaining = (selected && card) || correctionBox;
-      const route =
+      const target =
         selected && card
           ? selectedIndex
           : correctionBox
@@ -257,6 +276,29 @@ export function usePortfolioGuide(correction?: string) {
               : next -
                 1 +
                 (reduce.matches ? Math.round(crossing[next]) : crossing[next]);
+      // Filter wheel impulses in section space. Snap on deep links, large
+      // jumps and focus changes so the guide never walks through skipped text.
+      const previous = position;
+      const snap =
+        reduce.matches ||
+        !!explaining ||
+        previousWidth !== viewport ||
+        Math.abs(delta) > innerHeight * 0.85 ||
+        Math.abs(target - previous) > 1;
+      const dt = Math.min(32, Math.max(1, now - previousFrame));
+      // A wheel tick can cover a quarter of the crossing in one event.
+      // Limit catch-up speed to keep the walk readable at low frame rates.
+      const blend = 1 - Math.exp(-dt / (narrow ? 78 : 100));
+      previousFrame = now;
+      previousWidth = viewport;
+      position =
+        snap || Math.abs(target - previous) < 0.001
+          ? target
+          : previous +
+            Math.sign(target - previous) *
+              Math.min(Math.abs(target - previous) * blend, dt / 580);
+      if (position !== target) queue();
+      const route = position;
       const chapter = Math.floor(route);
       const i = chapter + 1;
       const inTransit = route !== chapter;
@@ -287,8 +329,8 @@ export function usePortfolioGuide(correction?: string) {
       const from = place(chapter),
         to = place(inTransit ? i : chapter);
       const f = route - chapter;
-      const ramp = ease(clamp(f / (narrow && i === 0 ? 0.32 : 0.16)));
-      const land = ease(clamp((f - 0.84) / 0.16));
+      const ramp = ease(clamp(f / (narrow && i === 0 ? 0.52 : 0.25)));
+      const land = ease(clamp((f - 0.75) / 0.25));
       const width = mix(from.width, to.width, ramp);
       // Keep the ground level between the margins. Round the corners
       // without accelerating through the middle of the crossing.
@@ -324,22 +366,31 @@ export function usePortfolioGuide(correction?: string) {
         delete pet.dataset.aimX;
         delete pet.dataset.aimY;
       }
-      if (delta || !inTransit || reduce.matches) {
-        window.clearTimeout(pauseTimer);
-        const walking = !!delta && inTransit && !reduce.matches;
-        pet.toggleAttribute("data-walking", walking);
-        pet.dataset.heading = String(
-          walking
-            ? Math.sign((to.x + to.width / 2 - from.x - from.width / 2) * delta)
-            : 0,
-        );
-        if (walking) {
-          pauseTimer = window.setTimeout(() => {
-            pet.removeAttribute("data-walking");
-            pet.dataset.heading = "0";
-          }, 100);
-        }
+      // Smooth the vertical move onto and off the bridge in viewport
+      // coordinates. The mobile lane stays pinned under the header.
+      const screenY = y - scroll;
+      if (
+        !snap &&
+        !narrow &&
+        route >= 0 &&
+        Math.abs(screenY - previousY) > 0.5
+      ) {
+        y = scroll + mix(previousY, screenY, blend);
+        queue();
       }
+      previousY = y - scroll;
+      const walking = !snap && inTransit && route !== previous;
+      pet.toggleAttribute("data-walking", walking);
+      pet.dataset.heading = String(
+        walking
+          ? Math.sign(
+              (to.x + to.width / 2 - from.x - from.width / 2) *
+                (route - previous),
+            )
+          : 0,
+      );
+      // Clear the walking state on the frame after settling mid-crossing.
+      if (walking && position === target) queue();
       pet.dataset.unit = String(width);
 
       const current = inTransit ? i : chapter;
@@ -363,11 +414,9 @@ export function usePortfolioGuide(correction?: string) {
       } else {
         pet.style.width = w + "px";
         const scale = width / w;
-        // Let the compositor hold the phone guide below the header during
-        // momentum scrolling. Only horizontal travel depends on each frame.
-        const left = narrow ? x : x - origin.left;
-        const topOffset = narrow ? 80 : y - scrollY - origin.top;
-        pet.style.transform = `translate3d(${left}px,${topOffset}px,0) scale(${scale})`;
+        // Use viewport coordinates throughout the walk. Otherwise a wheel
+        // tick moves the parent first and the guide snaps back a frame later.
+        pet.style.transform = `translate3d(${x}px,${y - scroll}px,0) scale(${scale})`;
       }
       if (reduce.matches)
         pet.querySelector("button")?.dispatchEvent(new Event("guide-aim"));
@@ -391,7 +440,6 @@ export function usePortfolioGuide(correction?: string) {
     window.addEventListener("resize", queue);
     reduce.addEventListener("change", queue);
     return () => {
-      window.clearTimeout(pauseTimer);
       window.clearTimeout(hoverTimer);
       document.removeEventListener("click", prepareJump, true);
       story.removeAttribute("data-measuring");

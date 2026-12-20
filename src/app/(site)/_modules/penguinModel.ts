@@ -1,11 +1,24 @@
+import { headphones } from "./penguinHeadphones";
 import { accessories, happyLid } from "./penguinAccessories";
 import * as T from "three";
 
 type Point = [number, number, number];
-type Coat = "head" | "body" | "wing";
-const ink = new T.Color("#32354c");
-const cream = new T.Color("#fff6e9");
-const pink = new T.Color("#ff8695");
+type Coat = "head" | "body" | "wing" | "paw" | "leg";
+const ink = new T.Color("#29363c");
+const slate = new T.Color("#526174");
+const cream = new T.Color("#fff8ed");
+const pink = new T.Color("#ff8699");
+
+// Three shallow valleys separate four toes. Use the same profile for the
+// undercoat, the nap and the soft shadow at the base of each toe.
+function toeValley(x: number, y: number, hand = false) {
+  const groove = Math.sin(x * Math.PI * 2) * 2.5;
+  return (
+    Math.exp(-groove * groove) *
+    T.MathUtils.smoothstep(-y, hand ? -0.05 : 0.35, hand ? 0.79 : 0.89) *
+    (1 - T.MathUtils.smoothstep(Math.abs(x), 0.72, 0.93))
+  );
+}
 
 function coatColor(
   color: T.Color,
@@ -25,8 +38,7 @@ function coatColor(
     color.lerp(cream, 1 - T.MathUtils.smoothstep(mask, 0.95, 1.03));
     color.lerp(
       pink,
-      0.91 *
-        Math.exp(-(((x - 0.565) / 0.196) ** 2 + ((y + 0.34) / 0.126) ** 2)),
+      0.91 * Math.exp(-(((x - 0.55) / 0.207) ** 2 + ((y + 0.37) / 0.132) ** 2)),
     );
     color.multiplyScalar(
       1 - 0.36 * Math.exp(-((x / 0.24) ** 2 + ((y + 0.24) / 0.1) ** 2)),
@@ -34,47 +46,83 @@ function coatColor(
   }
   if (part === "head" && z > 0) {
     // Soft occlusion around the eyes, headphones and bill.
-    const socket = ((x - 0.36) / 0.182) ** 2 + ((y + 0.096) / 0.23) ** 2;
+    const socket = ((x - 0.354) / 0.197) ** 2 + ((y + 0.118) / 0.244) ** 2;
     color.multiplyScalar(
       1 -
         0.67 * Math.exp(-socket) -
         0.27 * T.MathUtils.smoothstep(x, 0.69, 0.96),
     );
   }
+  if (part === "wing" || part === "paw") {
+    const hand = part === "wing";
+    const tip = T.MathUtils.smoothstep(-y, hand ? -0.3 : 0.04, 1);
+    const lining = T.MathUtils.smoothstep(z - 0.08 * y, 0.54, 0.85);
+    const wrist = hand ? 1 - T.MathUtils.smoothstep(y, 0.06, 0.32) : 1;
+    color
+      .lerp(slate, (hand ? 0.86 : 0.66) * tip)
+      .lerp(cream, 0.83 * lining * wrist);
+    color.multiplyScalar(1 - 0.52 * toeValley(x, y, hand));
+    if (hand)
+      color.multiplyScalar(1 - 0.32 * T.MathUtils.smoothstep(y, 0.52, 1));
+  }
   if (part === "body" && z > 0) {
     color.lerp(
       cream,
       1 -
         T.MathUtils.smoothstep(
-          (x / 0.87) ** 2 + ((y + 0.28) / 1.09) ** 2,
+          (x / 0.795) ** 2 + ((y + 0.2) / 1.11) ** 2,
           0.97,
           1.04,
         ),
     );
-    color.multiplyScalar(1 - 0.81 * T.MathUtils.smoothstep(y, -0.1, 0.46));
+    const bow = ((x - 0.19) / 0.23) ** 2 + ((y - 0.115) / 0.166) ** 2;
+    const chin = T.MathUtils.smoothstep(y, -0.1, 0.44);
+    color.multiplyScalar((1 - 0.7 * chin) * (1 - 0.47 * Math.exp(-bow)));
   }
   return color;
 }
 
 // Shared velvet lighting for the undercoat and tapered guard hairs.
 // Use outward normals on both sides of a fiber, even when its triangle turns away.
-function velvet() {
+function velvet(isPaw: boolean) {
   return new T.ShaderMaterial({
+    defines: isPaw ? { PAW: 1 } : {},
+    uniforms: { night: { value: 0 }, curl: { value: 0 } },
     vertexColors: true,
     side: T.DoubleSide,
     vertexShader: `
+      uniform float night;
+      uniform float curl;
       varying vec3 lightColor;
       void main() {
-        vec3 n = normalize(normalMatrix * normal);
+        vec3 objectNormal = normal;
+        vec4 point = vec4(position,1.);
+        #ifdef PAW
+          // Flex the tips and their fur around the knuckles, in model units.
+          float bend = curl * smoothstep(.12,.61,-position.y);
+          float c = cos(bend), s = sin(bend);
+          mat2 turn = mat2(c,-s,s,c);
+          vec2 hinge = vec2(-.24,0.);
+          point.yz = (turn * ((point.yz-hinge)*vec2(1.,.68))) / vec2(1.,.68)+hinge;
+          objectNormal.yz = turn * objectNormal.yz;
+        #endif
+        vec3 n = normalize(normalMatrix * objectNormal);
         float key = max(0., dot(n,normalize(vec3(-.68,.82,.9))));
         float back = max(0., dot(n,normalize(vec3(.8,.95,-.45))));
         float fuzz = pow(1.-max(0.,n.z), 3.);
         float sky = n.y*.5+.5;
-        vec3 ambient = mix(vec3(.44,.36,.42),vec3(.66,.68,.88),sky);
-        lightColor = color*(ambient + key*vec3(.72,.65,.54))
-          + vec3(.45,.47,.85)*back*back*(.19+.65*fuzz)
-          + fuzz*mix(vec3(.035,.02,.02),vec3(.48,.37,.30),sky);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        // Match the accessory lights in linear space before sRGB output.
+        vec3 fill = mix(vec3(.41,.42,.4),vec3(.65,.71,.71),sky);
+        vec3 ambient = mix(fill,fill*vec3(.74,.76,.84),night);
+        vec3 sun = mix(vec3(.68,.61,.53),vec3(.62,.53,.46),night);
+        vec3 rim = mix(vec3(.26,.39,.82),vec3(.62,.77,.36),night);
+        // Tint only the dark down, preserving the cream bib and blush.
+        float down = 1. - smoothstep(.075,.22,color.g);
+        vec3 tint = mix(vec3(.86,.85,1.38),vec3(1.14,.90,.98),night);
+        lightColor = color*mix(vec3(1.),tint,down)*(ambient + key*sun)
+          + rim*back*back*(.15+.66*fuzz)
+          + fuzz*mix(vec3(.024,.02,.03),vec3(.28,.24,.23),sky);
+        gl_Position = projectionMatrix * modelViewMatrix * point;
       }
     `,
     fragmentShader: `
@@ -109,15 +157,48 @@ async function plush(
   parent.add(group);
   group.position.set(...center);
   group.scale.set(...size);
-  // A wide bottom and slightly flattened underside make a bean-shaped plush.
+  // Deform the undercoat and the strand roots with the same profile.
   function sculpt(p: T.Vector3) {
-    const spread = part === "body" ? 0.25 : 0.095;
-    p.x *= 1 - spread * p.y;
-    p.z *= 1 - spread * p.y * 0.56;
-    if (p.y < 0) p.y *= 1 - (part === "body" ? 0.17 : 0.095) * p.y * p.y;
+    const { x, y, z } = p;
+    if (part === "wing" && y > 0) {
+      // Continue the back of the paw up to the shoulder. A shallow waist
+      // and a fuller upper arm share one silhouette through every wrist turn.
+      const wrist = T.MathUtils.smoothstep(y, 0, 0.32);
+      const shoulder = T.MathUtils.smoothstep(y, 0.3, 0.85);
+      p.x *= 1 - 0.125 * wrist + 0.51 * shoulder;
+      p.z *= 1 + 0.055 * wrist + 0.6 * shoulder;
+      p.y *= 1 + 1.3 * T.MathUtils.smoothstep(y, 0, 0.89);
+    } else if (part === "paw" || part === "wing") {
+      // The grooves run farther up the back of the hand than the sole.
+      const hand = part === "wing";
+      const valley = toeValley(x, y, hand);
+      p.x *= 1 - (hand ? 0.055 : 0.13) * y;
+      p.y *= 1 - (hand ? 0.19 : 0.16) * valley;
+      p.z *=
+        (1 - (hand && z < 0 ? 0.34 : 0.24) * valley) *
+        (z > 0 ? 1 - 0.09 * z : 1 + 0.12 * y);
+      p.z += (hand ? 0.16 : 0.31) * Math.max(0, -y) ** 3;
+    } else if (part === "body") {
+      const hip = Math.max(0, -y);
+      p.x *= 1 - 0.19 * y + 0.098 * hip * hip;
+      p.z *= 1 - 0.135 * y;
+      p.y *= 1 - 0.18 * hip * hip;
+    } else if (part === "head") {
+      // Give the cheeks volume without moving the eye sockets.
+      const cheek = Math.max(0, 1 - 7 * (y + 0.43) ** 2);
+      p.x *= 1 - 0.084 * y + 0.114 * cheek;
+      p.z = z * (1 - 0.04 * y) + 0.24 * x * x * cheek * Math.max(0, z);
+      if (y < 0) p.y *= 1 - 0.106 * y * y;
+    }
     return p;
   }
-  const skin = new T.SphereGeometry(1, 128, 80);
+  const small = part === "paw" || part === "leg";
+  const skin =
+    part === "leg"
+      ? new T.SphereGeometry(1, 32, 20)
+      : small
+        ? new T.SphereGeometry(1, 88, 56)
+        : new T.SphereGeometry(1, 128, 80);
   await yieldToPage();
   const vertices = skin.attributes.position;
   const colors = new Float32Array(vertices.count * 3);
@@ -134,7 +215,7 @@ async function plush(
   await yieldToPage();
   skin.computeVertexNormals();
   skin.setAttribute("color", new T.BufferAttribute(colors, 3));
-  const material = velvet();
+  const material = velvet(part === "paw" || part === "wing");
   group.add(new T.Mesh(skin, material));
 
   await yieldToPage();
@@ -163,11 +244,20 @@ async function plush(
       z = r * Math.sin(angle);
     n.set(x, y, z);
     sculpt(pos.copy(n));
+    if (part === "wing" && y > 0) {
+      // Keep the pile brushing down the elongated forearm.
+      n.y *= 0.22 + 0.78 * T.MathUtils.smoothstep(y, 0.67, 1);
+      n.normalize();
+    }
     const face = part === "head" && z > 0.56 && y < 0.5;
+    // Trim the inside of the hand so guard hairs never cover the pads.
+    const palm = part === "wing" && z > 0.42 && y < 0.46;
     const length =
-      (face ? 0.038 : part === "wing" ? 0.114 : 0.077) * (0.4 + random() ** 2);
-    const wave = Math.sin(x * 26 + Math.sin(y * 17) + z * 13);
-    flow.set(0.24 * wave + x * 0.48, -0.66 + 0.21 * Math.sin(z * 22), 0.12);
+      (palm ? 0.025 : face ? 0.046 : small ? 0.078 : 0.091) *
+      (0.41 + random() ** 2);
+    // Neighbouring hairs sweep into tufts. Keep a short pile on the face.
+    const wave = Math.sin(x * 32 + 1.7 * Math.sin(y * 21) + z * 14);
+    flow.set(0.35 * wave + x * 0.52, -0.74 + 0.22 * Math.sin(z * 24), 0.09);
     flow.addScaledVector(n, -flow.dot(n));
     across
       .set(random() - 0.5, random() - 0.5, random() - 0.5)
@@ -179,19 +269,19 @@ async function plush(
       .addScaledVector(flow, length)
       .addScaledVector(across, (random() - 0.5) * length * 0.72);
     across.multiplyScalar(
-      (part === "wing" ? 0.011 : 0.006) * (0.62 + random()),
+      (small ? 0.016 : part === "wing" ? 0.011 : 0.006) * (0.62 + random()),
     );
     const offset = i * 9;
     pos.add(across).toArray(points, offset);
     pos.addScaledVector(across, -2).toArray(points, offset + 3);
     tip.toArray(points, offset + 6);
     const color = coatColor(tint, part, x, y, z).multiplyScalar(
-      0.805 + random() * 0.295 + 0.055 * wave,
+      0.73 + random() * 0.35 + 0.075 * wave,
     );
     n.y += part === "body" ? 0.19 : 0.08;
     for (let j = 0; j < 9; j += 3) {
       n.toArray(normals, offset + j);
-      if (j === 6) color.multiplyScalar(1.22);
+      if (j === 6) color.multiplyScalar(1.38);
       color.toArray(shades, offset + j);
     }
   }
@@ -199,8 +289,11 @@ async function plush(
   fur.setAttribute("normal", new T.BufferAttribute(normals, 3));
   fur.setAttribute("color", new T.BufferAttribute(shades, 3));
   // All strands fit inside this local sphere, including the sculpt and tips.
-  // Avoid a second pass over 609,600 vertices on the first render.
-  fur.boundingSphere = new T.Sphere(new T.Vector3(), 1.6);
+  // Avoid a second pass over the entire coat on the first render.
+  fur.boundingSphere = new T.Sphere(
+    new T.Vector3(),
+    part === "wing" ? 2.6 : 1.6,
+  );
   fur.name = "coat";
   group.add(new T.Mesh(fur, material));
   return group;
@@ -209,11 +302,18 @@ async function plush(
 export async function createPenguin() {
   // Share the unit sphere within this model. Only the bow changes its vertices.
   const sphere = new T.SphereGeometry(1, 36, 24);
-  function oval(parent: T.Group, color: string, position: Point, scale: Point) {
-    const mesh = new T.Mesh(
-      sphere,
-      new T.MeshStandardMaterial({ color, roughness: 0.68 }),
-    );
+  const trims: [T.Color, number, number][] = [];
+  type Finish = string | [number, number];
+  function finish(color: Finish, roughness = 0.68) {
+    const material = new T.MeshStandardMaterial({
+      color: typeof color === "string" ? color : color[0],
+      roughness,
+    });
+    if (typeof color !== "string") trims.push([material.color, ...color]);
+    return material;
+  }
+  function oval(parent: T.Group, color: Finish, position: Point, scale: Point) {
+    const mesh = new T.Mesh(sphere, finish(color));
     mesh.position.set(...position);
     mesh.scale.set(...scale);
     parent.add(mesh);
@@ -226,124 +326,193 @@ export async function createPenguin() {
   root.add(torso);
   torso.add(head);
   head.position.set(0, 2.095, 0.076);
-  await plush(torso, "body", [1.016, 1.06, 0.861], [0, 1.0, 0], 69000);
+  await plush(torso, "body", [1.105, 1.035, 0.926], [0, 1.0, 0], 69000);
   await yieldToPage();
-  await plush(head, "head", [1.197, 1.034, 1.01], [0, 0, 0], 105000);
+  await plush(head, "head", [1.22, 1.069, 1.01], [0, 0, 0], 105000);
   await yieldToPage();
-  // Padded headphones echo the music caption. The arc follows the head tilt.
-  const arc = new T.CatmullRomCurve3(
-    Array.from({ length: 25 }, (_, i) => {
-      const a = (Math.PI * i) / 24;
-      return new T.Vector3(1.235 * Math.cos(a), 1.106 * Math.sin(a), -0.055);
-    }),
-  );
-  const band = new T.Mesh(
-    new T.TubeGeometry(arc, 64, 0.091, 16, false),
-    new T.MeshStandardMaterial({ color: "#a797ff", roughness: 0.4 }),
-  );
-  band.scale.z = 2;
-  head.add(band);
-  const bill = oval(head, "#ffb43c", [0, -0.201, 1.066], [0.175, 0.098, 0.145]);
+  const mountCup = headphones(head, trims);
+  const bill = oval(head, "#ffb43c", [0, -0.201, 1.066], [0.172, 0.09, 0.153]);
   const mouth = oval(
     head,
     "#632842",
     [0, -0.267, 1.066],
     [0.132, 0.079, 0.104],
   );
-  const chin = oval(head, "#e87531", [0, -0.252, 1.05], [0.149, 0.079, 0.13]);
+  const chin = oval(head, "#e87531", [0, -0.252, 1.05], [0.15, 0.076, 0.14]);
+  // A gently arched upper bill with a narrower, downturned tip.
+  bill.geometry = sphere.clone();
+  const beak = bill.geometry.attributes.position;
+  for (let i = 0; i < beak.count; i++) {
+    const z = beak.getZ(i);
+    beak.setX(i, beak.getX(i) * (1 - 0.28 * z));
+    beak.setY(i, beak.getY(i) + 0.23 * beak.getX(i) ** 2 - 0.16 * z * z);
+  }
+  bill.geometry.computeVertexNormals();
+  bill.material.roughness = 0.4;
+  // A curved crease stays attached to the top bill when the jaw opens.
+  const smile = new T.Mesh(
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3([
+        new T.Vector3(-0.78, -0.17, 0.44),
+        new T.Vector3(-0.44, -0.49, 0.79),
+        new T.Vector3(0, -0.63, 0.9),
+        new T.Vector3(0.44, -0.49, 0.79),
+        new T.Vector3(0.78, -0.17, 0.44),
+      ]),
+      24,
+      0.066,
+      8,
+      false,
+    ),
+    finish("#9a461f"),
+  );
+  bill.add(smile);
+  // The hands and feet share the same pads, facing +Z in local space.
+  const paw = new T.Group();
+  const cushion = oval(paw, "#ed858d", [0, 0.032, 0.207], [0.14, 0.109, 0.047]);
+  cushion.material.roughness = 0.57;
+  // Three soft lobes on the heel side, narrowing towards the digits.
+  cushion.geometry = sphere.clone();
+  const heel = cushion.geometry.attributes.position;
+  for (let i = 0; i < heel.count; i++) {
+    const x = heel.getX(i),
+      y = heel.getY(i);
+    heel.setX(i, x * (1 + 0.23 * y));
+    heel.setY(i, y + 0.16 * x * x - 0.13 * Math.cos(6 * x) * y);
+  }
+  cushion.geometry.computeVertexNormals();
+  // Seat the four pads along the arc of the sole. Only the pads need
+  // instances, the entire back of the paw is a single continuous coat.
+  const pads = new T.InstancedMesh(sphere, finish("#ffa3a0", 0.57), 4);
+  pads.name = "pads";
+  pads.position.y = -0.085;
+  const bean = new T.Object3D();
+  [-1.5, -0.5, 0.5, 1.5].forEach((d, i) => {
+    const outer = Math.abs(d) > 1;
+    bean.position.set(
+      d * 0.15,
+      0.085 - (outer ? 0.119 : 0.208),
+      outer ? 0.151 : 0.185,
+    );
+    bean.rotation.set(0.44, d * 0.45, d * 0.19, "YXZ");
+    bean.scale.set(0.059, outer ? 0.064 : 0.071, 0.039);
+    bean.updateMatrix();
+    pads.setMatrixAt(i, bean.matrix);
+  });
+  paw.add(pads);
+
   const sides = [];
-  let sleeve: T.Group | undefined;
+  const soleForm = paw.clone();
+  await plush(soleForm, "paw", [0.32, 0.355, 0.242], [0, 0, 0], 9400);
+  const handForm = paw.clone();
+  await plush(handForm, "wing", [0.32, 0.355, 0.242], [0, 0, 0], 20400);
+  handForm.position.y = -0.622;
+  const shank = new T.Group();
+  await plush(shank, "leg", [0.226, 1, 0.214], [0, 0, 0], 2700);
   for (const sign of [-1, 1]) {
     await yieldToPage();
     const eye = new T.Group(),
       foot = new T.Group(),
       wing = new T.Group();
     head.add(eye);
-    eye.position.set(sign * 0.428, -0.097, 0.962);
+    eye.position.set(sign * 0.426, -0.14, 0.986);
     eye.rotation.y = sign * 0.29;
-    oval(eye, "#29203d", [0, 0, 0], [0.174, 0.201, 0.085]);
-    oval(eye, "#755470", [0, -0.014, 0.021], [0.163, 0.18, 0.091]);
-    const pupil = oval(eye, "#100d1c", [0, 0.016, 0.039], [0.154, 0.17, 0.091]);
-    pupil.material.roughness = 0.24;
-    oval(eye, "#ffffff", [-0.051, 0.081, 0.123], [0.05, 0.05, 0.015]);
-    oval(eye, "#e6dcff", [0.059, -0.044, 0.119], [0.022, 0.022, 0.009]);
-    const cup = new T.Group();
-    head.add(cup);
-    cup.position.set(sign * 1.18, 0.01, 0.033);
-    cup.rotation.y = -sign * 0.31;
-    cup.rotation.z = -sign * 0.12;
-    oval(cup, "#463a79", [0, 0, 0], [0.197, 0.43, 0.422]);
-    oval(cup, "#aa96ff", [sign * 0.106, 0, 0], [0.184, 0.413, 0.407]);
-    oval(cup, "#7153d6", [sign * 0.182, 0, 0], [0.127, 0.346, 0.34]);
-    oval(cup, "#c5bcff", [sign * 0.234, 0, 0], [0.102, 0.297, 0.298]);
-    const star = new T.Shape();
-    for (let k = 0; k < 10; k++) {
-      const a = (k * Math.PI) / 5,
-        radius = k % 2 ? 0.083 : 0.15;
-      star[k ? "lineTo" : "moveTo"](radius * Math.sin(a), radius * Math.cos(a));
-    }
-    star.closePath();
-    const badge = new T.Mesh(
-      new T.ExtrudeGeometry(star, {
-        depth: 0.012,
-        bevelSize: 0.012,
-        bevelThickness: 0.008,
-        bevelSegments: 4,
-      }),
-      new T.MeshStandardMaterial({ color: "#fff2cd" }),
-    );
-    badge.material.metalness = 0.22;
-    badge.material.roughness = 0.32;
-    badge.rotation.y = (sign * Math.PI) / 2;
-    badge.position.x = sign * 0.332;
-    cup.add(badge);
-    root.add(foot);
-    foot.position.set(sign * 0.45, 0.12, 0.39);
-    foot.rotation.y = sign * 0.22;
-    oval(foot, "#f49a42", [0, 0, 0], [0.315, 0.124, 0.373]);
-    for (const toe of [-1, 0, 1]) {
-      oval(
-        foot,
-        "#ffa845",
-        [toe * 0.15, 0, 0.239 - Math.abs(toe) * 0.054],
-        [0.145, 0.106, 0.19],
-      );
-    }
+    oval(eye, "#222027", [0, 0, 0], [0.198, 0.224, 0.094]);
+    oval(eye, [0x556fba, 0x99723f], [0, -0.014, 0.021], [0.184, 0.206, 0.1]);
+    const pupil = oval(eye, "#100d1c", [0, 0.016, 0.039], [0.17, 0.188, 0.1]);
+    pupil.material.roughness = 0.19;
+    oval(eye, "#ffffff", [-0.058, 0.084, 0.134], [0.061, 0.063, 0.017]);
+    oval(eye, "#fff6e9", [0.062, -0.046, 0.13], [0.026, 0.026, 0.009]);
+    oval(eye, "#daeaff", [-0.005, -0.14, 0.094], [0.014, 0.014, 0.008]);
+    const badge = mountCup(sign);
+    const leg = shank.clone();
+    root.add(foot, leg);
+
+    const sole = soleForm.clone();
+    sole.rotation.set(Math.PI / 2, 0, Math.PI);
+    sole.scale.set(1.14, 1.26, 0.9);
+    const toePads = sole.getObjectByName("pads")!;
+    foot.add(sole);
     torso.add(wing);
-    wing.position.set(sign * 0.895, 1.395, 0.16);
-    if (sleeve) wing.add(sleeve.clone());
-    else
-      sleeve = await plush(
-        wing,
-        "wing",
-        [0.272, 0.531, 0.332],
-        [0, -0.363, 0],
-        14600,
-      );
+    wing.position.set(sign * 0.922, 1.395, 0.16);
+    const palm = new T.Group();
+    palm.rotation.order = "XZY";
+    palm.add(handForm.clone());
+    wing.add(palm);
+    const fingers = palm.getObjectByName("pads")!;
+    // Each wrist has its own bend. Reuse geometry and shader programs.
+    const pile = velvet(true);
+    palm.traverse((mesh) => {
+      if (mesh instanceof T.Mesh && mesh.material instanceof T.ShaderMaterial)
+        mesh.material = pile;
+    });
+    // The wrist turns first, then the toes uncurl as the palm faces out.
+    function posePaw(open: number, curl: number) {
+      palm.rotation.y = -sign * (2.87 - 2.84 * open);
+      pile.uniforms.curl.value = 0.58 * curl;
+      fingers.rotation.x = -pile.uniforms.curl.value;
+    }
     const bow = oval(
       torso,
-      "#8871eb",
-      [sign * 0.189, 1.247, 0.878],
-      [0.196, 0.157, 0.101],
+      [0x3459ec, 0xa4cf49],
+      [sign * 0.207, 1.213, 0.937],
+      [0.218, 0.165, 0.106],
     );
-    bow.rotation.z = sign * 0.19;
+    bow.rotation.z = sign * 0.12;
+    bow.material.roughness = 0.53;
     bow.geometry = sphere.clone();
     const v = bow.geometry.attributes.position;
     for (let i = 0; i < v.count; i++) {
       const u = sign * v.getX(i),
         h = v.getY(i);
-      v.setY(i, h * (1 + u * 0.68));
-      v.setZ(i, v.getZ(i) - 0.43 * Math.exp(-h * h * 22) * (1 - u));
+      v.setY(i, h * (1 + u * 0.61));
+      v.setZ(
+        i,
+        v.getZ(i) - 0.6 * Math.exp(-h * h * 27) * (1 - u) + 0.13 * u * u,
+      );
     }
     bow.geometry.computeVertexNormals();
+    // Bake a rolled satin edge and a soft crease into the existing vertices.
+    const weave = new Float32Array(v.count * 3);
+    for (let i = 0; i < v.count; i++) {
+      const h = Math.abs(v.getY(i));
+      const fold = 0.32 * Math.exp(-h * h * 30);
+      const piping = 0.48 * T.MathUtils.smoothstep(h, 0.72, 1.05);
+      const shade = 1 - fold + piping;
+      weave.set([shade, shade, 1 - fold * 0.5], i * 3);
+    }
+    bow.geometry.setAttribute("color", new T.BufferAttribute(weave, 3));
+    bow.material.vertexColors = true;
     const lid = happyLid(eye);
     head.add(lid);
-    sides.push({ eye, wing, foot, sign, lid, pupil, badge });
+    sides.push({
+      eye,
+      wing,
+      palm,
+      posePaw,
+      foot,
+      toePads,
+      leg,
+      sign,
+      lid,
+      pupil,
+      badge,
+    });
   }
-  oval(torso, "#b3a4ff", [0, 1.247, 0.954], [0.112, 0.115, 0.089]);
-  const pin = oval(torso, "#ffcc78", [0, 1.254, 1.036], [0.051, 0.051, 0.02]);
+  oval(torso, [0x849dff, 0xc9ef79], [0, 1.213, 1.022], [0.112, 0.115, 0.089]);
+  const pin = oval(torso, "#ffcc78", [0, 1.217, 1.104], [0.063, 0.063, 0.026]);
   pin.material.metalness = 0.4;
   pin.material.roughness = 0.2;
   await yieldToPage();
-  return { root, torso, head, sides, bill, chin, mouth, ...accessories(head) };
+  return {
+    trims,
+    root,
+    torso,
+    head,
+    sides,
+    bill,
+    chin,
+    mouth,
+    ...accessories(head),
+  };
 }

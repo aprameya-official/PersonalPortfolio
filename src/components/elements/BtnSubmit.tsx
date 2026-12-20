@@ -7,13 +7,14 @@ interface Props {
 
 const BtnSubmit = ({ id, title, className, disabled }: Props) => {
   return (
-    <input
+    <button
       id={id}
       type="submit"
-      value={title}
       disabled={disabled}
       className={["action primary", className].join(" ")}
-    />
+    >
+      {title}
+    </button>
   );
 };
 

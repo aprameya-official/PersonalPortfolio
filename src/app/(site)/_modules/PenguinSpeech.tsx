@@ -8,11 +8,13 @@ export type SpeechClock = { current: null | ((now: number) => number) };
 export function PenguinSpeech({
   text,
   clock,
+  history,
   animate,
   delay = 0,
 }: {
   text: string;
   clock: SpeechClock;
+  history?: { current: Set<string> };
   animate: boolean;
   delay?: number;
 }) {
@@ -22,7 +24,7 @@ export function PenguinSpeech({
     const ink = shown.current,
       rest = remaining.current;
     if (!ink || !rest) return;
-    if (!animate) {
+    if (!animate || history?.current.has(text)) {
       ink.textContent = text;
       rest.textContent = "";
       return;
@@ -35,15 +37,17 @@ export function PenguinSpeech({
     let duration = 0;
     for (const letter of text) {
       timing.push(duration);
-      duration += /[.!?…]/.test(letter)
-        ? 216
-        : /[,;:]/.test(letter)
-          ? 136
-          : letter === " "
-            ? 53
-            : text.length <= 10
-              ? 77
-              : 32;
+      const decimal = letter === "." && /\d/.test(text[timing.length] ?? "");
+      duration +=
+        !decimal && /[.!?…]/.test(letter)
+          ? 216
+          : /[,;:]/.test(letter)
+            ? 136
+            : letter === " "
+              ? 53
+              : text.length <= 10
+                ? 77
+                : 32;
     }
     const beats = Array.from(text.matchAll(/[\p{L}\p{N}’]+/gu), (word) => {
       const first = word.index!;
@@ -74,6 +78,9 @@ export function PenguinSpeech({
         finish();
         return 0;
       }
+      // Remember the first audible beat, even if a hover interrupts it.
+      // A later visit shows the full line without starting the jaw again.
+      if (!cursor) history?.current.add(text);
       const before = cursor;
       while (cursor < text.length && timing[cursor] <= elapsed) cursor++;
       if (before !== cursor) {
@@ -90,7 +97,7 @@ export function PenguinSpeech({
       reduced.removeEventListener("change", finish);
       clock.current = null;
     };
-  }, [text, clock, animate, delay]);
+  }, [text, clock, animate, delay, history]);
   return (
     <>
       <span className="sr-only" role="status" aria-atomic="true">

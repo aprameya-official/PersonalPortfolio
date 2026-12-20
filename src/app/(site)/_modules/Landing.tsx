@@ -17,11 +17,11 @@ export default function Landing({ contact }: { contact: ContactCue }) {
           <em>.</em>
         </h1>
         <h2>
-          Software Developer <span className="text-accent">@Politikos</span>
+          Software Developer at <span className="text-accent">Politikos</span>
         </h2>
         <p>
-          I build AI agents and developer tools with Python, FastAPI, TypeScript
-          and Next.js.
+          I build AI agents that search a team’s documents and show the sources
+          behind each answer. I work in Python and TypeScript.
         </p>
         <div className="hero-actions">
           <Link href="/#projects" className="action primary">
@@ -52,19 +52,11 @@ export default function Landing({ contact }: { contact: ContactCue }) {
             <circle cx="18" cy="5" r="2.5" />
             <path d="M6 8v8m12-8c0 5-12 3-12 8" />
           </svg>
-          Open source contributor
+          Open-source contributions
         </a>
       </div>
       <div className="hero-art">
         <Penguin contact={contact} />
-        <div className="music-note">
-          <span aria-hidden>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <i key={i} />
-            ))}
-          </span>
-          Coding playlist
-        </div>
       </div>
     </section>
   );

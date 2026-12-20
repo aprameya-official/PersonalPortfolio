@@ -3,13 +3,19 @@ import { createPicker, type TouchZone } from "./penguinTouch";
 import { createRocket, highFiveFlash, keepsakes } from "./penguinAccessories";
 import * as T from "three";
 import { createPenguin, yieldToPage } from "./penguinModel";
+import { createShadow } from "./penguinShadow";
+import { createDance, danceDuration } from "./penguinDance";
 
 export async function mountPenguin(
   canvas: HTMLCanvasElement,
   button: HTMLButtonElement,
   speech: SpeechClock,
   signal: AbortSignal,
+  started: number,
   onFirstFrame: () => void,
+  onAwake: () => void,
+  onDanceEnd: () => void,
+  onDanceFrame: () => void,
 ) {
   await yieldToPage();
   signal.throwIfAborted();
@@ -34,37 +40,121 @@ export async function mountPenguin(
   camera.rotation.x = -0.122;
   const { root, torso, head, sides, bill, chin, mouth, glasses, cap, bug } =
     model;
+  const tongue = new T.Mesh(
+    new T.SphereGeometry(1, 18, 10),
+    new T.MeshStandardMaterial({ color: 0xf78892 }),
+  );
+  tongue.scale.set(0.075, 0.034, 0.026);
+  tongue.position.z = 1.18;
+  tongue.visible = false;
+  head.add(tongue);
   const { rocket, flame } = createRocket();
   root.add(rocket);
   head.userData.zone = "head";
+  for (const part of [bill, mouth, tongue, chin]) part.userData.zone = "beak";
   torso.userData.zone = "belly";
-  for (const { wing, sign } of sides)
+  for (const { wing, foot, leg, sign } of sides) {
     wing.userData.zone = sign < 0 ? "left" : "right";
+    foot.userData.zone = leg.userData.zone = "feet";
+  }
   for (const prop of [bug, cap, glasses]) prop.userData.action = true;
   const { heart, letter } = keepsakes(torso);
-  const pick = createPicker(root, camera, canvas);
+  const pick = createPicker(root, camera, canvas, bill);
   const flash = highFiveFlash(scene);
-  const coats: T.BufferGeometry[] = [];
+  const shadow = createShadow(
+    scene,
+    torso,
+    sides.map(({ foot }) => foot),
+  );
+  const furLights = new Set<T.ShaderMaterial>();
+  const coats = new Set<T.BufferGeometry>();
   root.traverse((part) => {
-    if (part instanceof T.Mesh && part.geometry.name === "coat")
-      coats.push(part.geometry);
+    if (part instanceof T.Mesh && part.geometry.name === "coat") {
+      coats.add(part.geometry);
+      furLights.add(part.material);
+    }
   });
-  const key = new T.DirectionalLight(0xffeee4, 2.18);
+  const key = new T.DirectionalLight();
   key.position.set(-4, 6, 5);
-  const rim = new T.DirectionalLight(0xb8baff, 3.75);
+  const rim = new T.DirectionalLight();
   rim.position.set(3, 4, -4);
-  scene.add(root, key, rim, new T.HemisphereLight(0xfffaff, 0xffdfed, 1.86));
+  const fill = new T.HemisphereLight();
+  scene.add(root, key, rim, fill);
+  const lights = [
+    ...model.trims,
+    [key.color, 0xfff9f4, 0xfff6ea],
+    [rim.color, 0xa9c5ff, 0xe1ff9e],
+    [fill.color, 0xf5f7ff, 0xedf3ff],
+    [fill.groundColor, 0xd6dcef, 0xb5b4c4],
+  ] as const;
+  const palette = lights.map(([color, day, night]) => ({
+    color,
+    day: new T.Color(day),
+    night: new T.Color(night),
+  }));
+  const theme = () =>
+    Number(document.documentElement.classList.contains("dark"));
+  let night = theme();
+  let targetNight = night;
+  function lightScene(value: number) {
+    for (const light of palette)
+      light.color.lerpColors(light.day, light.night, value);
+    key.intensity = 2.08 - 0.22 * value;
+    rim.intensity = 2.85 + 1.45 * value;
+    fill.intensity = 1.76 - 0.24 * value;
+    for (const material of furLights) material.uniforms.night.value = value;
+  }
+  lightScene(night);
 
   // Compile programs before the first animated frame while the poster is visible.
   try {
     await yieldToPage();
     await renderer.compileAsync(scene, camera);
+    // Let input run between program compilation and the first geometry upload.
+    await yieldToPage();
     signal.throwIfAborted();
   } catch (error) {
     renderer.dispose();
     throw error;
   }
+  const hip = new T.Vector3();
+  const ankle = new T.Vector3();
+  const upAxis = new T.Vector3(0, 1, 0);
+  // Resolve after all pose overrides, including kicks and the dance tuck.
+  function fitLegs() {
+    torso.updateMatrix();
+    for (const { leg, sign, foot, toePads } of sides) {
+      hip.set(sign * 0.425, 0.46, 0.31).applyMatrix4(torso.matrix);
+      ankle
+        .set(0, 0.052, -0.14)
+        .applyQuaternion(foot.quaternion)
+        .add(foot.position);
+      leg.position.lerpVectors(hip, ankle, 0.5);
+      const axis = ankle.sub(hip);
+      leg.scale.y = 0.5 * axis.length() + 0.112;
+      leg.quaternion.setFromUnitVectors(upAxis, axis.normalize());
+      // The toe pads flatten under load and release at toe-off.
+      toePads.position.z =
+        -0.043 * (1 - T.MathUtils.smoothstep(-foot.rotation.x, 0.02, 0.52));
+    }
+  }
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const dancePose = createDance(model);
+  let danceStart: number | null = null;
+  function cancelDance() {
+    if (danceStart === null) return;
+    danceStart = null;
+  }
+  function startDance() {
+    if (danceStart !== null) return;
+    wake(false);
+    preview = false;
+    touch = undefined;
+    greeting = cueAt = -10000;
+    danceStart = performance.now();
+    // A foreground tap must also restart a loop suspended by Safari.
+    refresh();
+  }
   const smooth = T.MathUtils.smoothstep;
   let frame = 0,
     last = 0,
@@ -74,15 +164,32 @@ export async function mountPenguin(
     targetY = 0,
     lookX = 0,
     lookY = 0;
-  let visible = false;
+  let visible = true;
+  let covered = !!document.querySelector("dialog[open]");
   let rendered = false;
   // Integrate travel and gaze in seconds so slow frames do not change the choreography.
-  let preview = true;
+  const pose = button.parentElement;
+  const visited = new Set(["home", "contacts"]);
+  let preview =
+    !pose?.hasAttribute("data-crossing") &&
+    pose?.dataset.chapter !== "contacts";
+  if (preview && pose?.dataset.chapter) visited.add(pose.dataset.chapter);
+  let intro = button.hasAttribute("data-asleep");
+  // Credit the poster for the nap, but always show the full stretch and yawn.
+  const introStart = Math.max(started, performance.now() - 2350);
+  function wake(wave: boolean) {
+    if (!intro) return;
+    intro = false;
+    delete button.dataset.exhale;
+    arrival = time;
+    lastMove = time;
+    preview = wave;
+    onAwake();
+  }
   let arrival = 0,
     travel = 0,
     stride = 0,
     pathX = NaN,
-    entryX = -0.38,
     heading = 0,
     lastMove = 0,
     lastScroll = scrollY,
@@ -90,7 +197,8 @@ export async function mountPenguin(
     lastChapter = "",
     alongLane = 0,
     idleTilt = 0,
-    idleStretch = 0,
+    idleWeight = 0,
+    nuzzle = 0,
     point = 0,
     aim = 0,
     headLead = 0;
@@ -100,15 +208,52 @@ export async function mountPenguin(
   let pending: TouchZone | undefined;
   let touch: TouchZone | undefined;
   let touchedAt = -10000;
+  let excited = false;
+  let lastZone: TouchZone | undefined;
+  let heldSince = 0;
+  let pressX = 0,
+    stroke = 0,
+    lean = 0;
+  let cuddled = false;
+  let shake = false;
+  let both = false;
+  let pawHold = 0;
+  let pressY = 0,
+    pull = 0;
+  let squash = 0,
+    velocity = 0;
+  // Choose one whole gesture at a time. Longer pauses allow a short nap.
+  const habits = [
+    "listen",
+    "toes",
+    "stretch",
+    "preen",
+    "bounce",
+    "peek",
+    "sniff",
+  ] as const;
+  let habit: (typeof habits)[number] | "nap" = "listen";
+  let habitStart = 0,
+    nextHabit = 0,
+    quietSince = 0,
+    side = 1;
+  let nextBlink = 2,
+    blinkAt = -1;
   let pointerAt = -10,
     pressed = false,
     crouch = 0,
     hatScale = 1;
   const damp = T.MathUtils.damp;
-  const pose = button.parentElement;
   function press(event: PointerEvent) {
     pending = pick(event);
+    heldSince = performance.now();
+    pressX = event.clientX;
+    pressY = event.clientY;
+    pull = 0;
+    stroke = 0;
     if (event.pointerType === "touch") pointer = undefined;
+    if (pending === "left" || pending === "right")
+      button.setPointerCapture(event.pointerId);
     pressed = true;
   }
   function release() {
@@ -133,48 +278,114 @@ export async function mountPenguin(
     sentAt = -10000;
     touch = undefined;
     delete button.dataset.touch;
-    preview = pose?.dataset.chapter !== "contacts";
+    const chapter = pose?.dataset.chapter ?? "home";
+    preview = !visited.has(chapter);
+    visited.add(chapter);
     arrival = time;
     greeting = -10000;
     if (motion.matches) refresh();
   }
+  // Only run the extra choreography while a cue is active.
+  let cueAt = -10000;
+  function react() {
+    wake(false);
+    cueAt = performance.now();
+    if (motion.matches) refresh();
+  }
+  function relight() {
+    targetNight = theme();
+    if (motion.matches) refresh();
+  }
+  const themeObserver = new MutationObserver(relight);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  // The theme may have changed during compilation. The first refresh below
+  // must wait until the renderer has its initial size, even in still mode.
+  targetNight = theme();
   let canvasWidth = button.clientWidth;
   function draw(now: number) {
     const still = motion.matches;
-    if (!still) frame = requestAnimationFrame(draw);
+    if ((!still || danceStart !== null) && !covered)
+      frame = requestAnimationFrame(draw);
     const crossing = !!pose?.hasAttribute("data-crossing");
     const walking = !!pose?.hasAttribute("data-walking");
     if (
       !still &&
       now - last <
         (speech.current ||
+        danceStart !== null ||
         walking ||
+        travel > 0.05 ||
         Math.abs(heading) > 0.01 ||
-        time < 3 ||
+        (intro && time >= 2.45) ||
+        now - cueAt < 1800 ||
+        night !== targetNight ||
         now - noddedAt < 650 ||
         now - greeting < 2400 ||
+        pressed ||
+        Math.abs(velocity) > 0.03 ||
         now - touchedAt < 1700 ||
-        time - pointerAt < 0.45 ||
-        time - arrival < 2.4
+        (!intro && (time - pointerAt < 0.45 || time - arrival < 2.4))
           ? 14
           : 30)
     )
       return;
-    const dt = Math.min((now - last) / 1000, 0.1);
-    time += dt;
+    // Physics uses a bounded step. The wake-up follows elapsed time, even
+    // when the browser throttles frames before the first interaction.
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+    if (night !== targetNight) {
+      night = still ? targetNight : damp(night, targetNight, 12, dt);
+      if (Math.abs(night - targetNight) < 0.002) night = targetNight;
+      lightScene(night);
+    }
+    time = intro ? Math.max(0, (now - introStart) / 1000) : time + dt;
     last = now;
     const t = still ? 0 : time;
     const chapter = pose?.dataset.chapter ?? "home";
     const facing = pose?.dataset.side === "left" ? 1 : -1;
     const home = chapter === "home";
+    if (
+      danceStart !== null &&
+      (!home || crossing || now - danceStart >= danceDuration)
+    ) {
+      cancelDance();
+      onDanceEnd();
+    }
     const x = Number(pose?.dataset.pathX);
     const unit = Number(pose?.dataset.unit) || button.clientWidth;
-    const previousX = entryX;
-    entryX =
-      still || !home || greeting > 0 ? 0 : -0.38 * (1 - smooth(t, 0, 0.56));
-    const dx = home
-      ? entryX - previousX
-      : crossing && Number.isFinite(pathX)
+    if (intro) {
+      if (
+        still ||
+        !home ||
+        crossing ||
+        scrollY > 8 ||
+        !button.hasAttribute("data-asleep")
+      )
+        wake(false);
+      else if (time >= 8.1) wake(true);
+    }
+    // Seconds from the first painted frame. The inhale leads the stretch,
+    // the jaw relaxes first, then the shoulders and finally the eyelids.
+    const sleep = intro ? 1 - smooth(t, 3.45, 5.29) : 0;
+    const breath = sleep ? Math.sin(2.85 * t - 1.3) * sleep : 0;
+    const stir = intro
+      ? smooth(t, 2.45, 3.03) * (1 - smooth(t, 3.34, 3.88))
+      : 0;
+    const rise = intro
+      ? smooth(t, 3.62, 5.23) * (1 - smooth(t, 5.99, 7.12))
+      : 0;
+    const yawn = intro
+      ? smooth(t, 3.82, 5.04) * (1 - smooth(t, 5.96, 6.94))
+      : 0;
+    const settle = intro
+      ? smooth(t, 6.43, 7.1) * (1 - smooth(t, 7.1, 7.94))
+      : 0;
+    if (intro && t > 6.05 && !button.hasAttribute("data-exhale"))
+      button.setAttribute("data-exhale", "");
+    const dx =
+      !home && crossing && Number.isFinite(pathX)
         ? ((x - pathX) * 4.8) / unit
         : 0;
     // In longer sections the guide follows a vertical margin. March
@@ -194,10 +405,10 @@ export async function mountPenguin(
     pathY = y;
     lastChapter = chapter;
     pathX = x;
-    const direction = entryX < 0 ? 1 : Number(pose?.dataset.heading) || 0;
+    const direction = Number(pose?.dataset.heading) || 0;
     // The gaze leads the shoulders into a turn. Feet settle before
     // the head turns back to the visitor on a pause.
-    if (scrollY !== lastScroll || walking || entryX !== 0) lastMove = t;
+    if (scrollY !== lastScroll || walking) lastMove = t;
     if (scrollY !== lastScroll || walking) touch = undefined;
     lastScroll = scrollY;
     const idleTime = t - lastMove;
@@ -210,7 +421,10 @@ export async function mountPenguin(
     // so even a slow wheel or a reversal keeps the stance foot stationary.
     const distance = Math.abs(dx || dy);
     const lastStep = Math.floor(stride);
-    if (distance < 4.8) stride += (dx || dy) / 0.56;
+    // Keep the planted foot tied to distance at walking speed. Limit
+    // phase jumps on a fast flick so a single frame cannot skip a step.
+    if (distance < 4.8)
+      stride += T.MathUtils.clamp((dx || dy) / 0.56, -dt * 6, dt * 6);
     if (
       !still &&
       pose?.hasAttribute("data-trail") &&
@@ -218,7 +432,7 @@ export async function mountPenguin(
     ) {
       const print = document.createElement("i");
       print.setAttribute("aria-hidden", "true");
-      print.className = "webbed-print";
+      print.className = "paw-print";
       print.style.left =
         (pose.dataset.pathX
           ? x - (pose.parentElement?.getBoundingClientRect().left ?? 0)
@@ -241,14 +455,18 @@ export async function mountPenguin(
       ? 0
       : damp(
           travel,
-          distance > 0.0001 ? 1 : walking ? travel : 0,
-          distance > 0.0001 ? 35 : 14,
+          distance > 0.0001
+            ? Math.min(1, distance / Math.max(dt * 0.6, 0.001))
+            : walking
+              ? travel
+              : 0,
+          distance > 0.0001 ? 24 : 12,
           dt,
         );
     const step = stride * Math.PI;
     const sway = travel * Math.sin(step);
     const tapAge = still || crossing ? 10 : (now - greeting) / 1000;
-    const since = home && arrival === 0 ? t - 0.91 : t - arrival;
+    const since = intro ? -1 : t - arrival;
     const envelope = (v: number, start: number, end: number) =>
       smooth(v, start, start + 0.26) * (1 - smooth(v, end - 0.38, end));
     const elapsed = (now - touchedAt) / 1000;
@@ -257,14 +475,39 @@ export async function mountPenguin(
         ? 0.85
         : smooth(elapsed, 0, 0.14) * (1 - smooth(elapsed, 1.04, 1.52))
       : 0;
+    const boop = touch === "beak" ? affection : 0;
+    const recoil = still
+      ? 0
+      : boop * Math.exp(-3 * elapsed) * Math.sin(15 * elapsed);
     const pat = touch === "head" ? affection : 0;
+    const cuddle = cuddled ? pat : 0;
     const tickle = touch === "belly" ? affection : 0;
+    const wiggleFeet = touch === "feet" ? affection : 0;
     const flap =
       touch === "left" ? -affection : touch === "right" ? affection : 0;
-    const giggle = still ? 0 : tickle * Math.sin(elapsed * 22);
-    // Preview once per arrival. A pat can interrupt the action, and
+    const playful = !still && touch && excited;
+    const giggle = still ? 0 : tickle * Math.sin(elapsed * (playful ? 14 : 22));
+    const offered = pending === "left" ? -1 : pending === "right" ? 1 : 0;
+    pawHold = still
+      ? 0
+      : damp(pawHold, pressed && !intro ? offered : 0, 14, dt);
+    // A press loads a damped spring. Substeps keep the release stable even
+    // on slow frames. A second pat adds momentum to the current movement.
+    const load = pressed && !offered && !intro ? 0.085 : 0;
+    if (still || danceStart !== null) squash = velocity = 0;
+    else {
+      for (let left = dt; left > 0; left -= 1 / 120) {
+        const stepTime = Math.min(1 / 120, left);
+        velocity += (295 * (load - squash) - 19 * velocity) * stepTime;
+        squash += velocity * stepTime;
+      }
+    }
+    const jumpTime = T.MathUtils.clamp((elapsed - 0.18) / 0.47, 0, 1);
+    const hop = playful ? tickle * 4 * jumpTime * (1 - jumpTime) : 0;
+    // Preview each section only on its first visit. A pat can interrupt the action, and
     // selecting the prop or the caption replays it from the beginning.
-    const explaining = !crossing && pose?.dataset.aimX !== undefined;
+    const explaining =
+      !crossing && !affection && !pressed && pose?.dataset.aimX !== undefined;
     const dxCard = Number(pose?.dataset.aimX) || 0;
     const dyCard = Number(pose?.dataset.aimY) || 0;
     const pointingSide = Math.sign(dxCard) || facing;
@@ -289,18 +532,117 @@ export async function mountPenguin(
     const reaction = explaining ? 0 : Math.max(cue, tap);
     // Let explicit gestures finish. Between them, glance at the
     // visitor, tilt inquisitively and occasionally do a sleepy stretch.
-    const resting = still ? 0 : smooth(idleTime, 0.06, 0.32);
+    const resting = still || intro ? 0 : smooth(idleTime, 0.06, 0.32);
     const idle = resting * (1 - reaction) * (1 - affection);
-    const cycle = idleTime % 9.6;
-    const tiltTarget =
-      idle * (envelope(cycle, 0.48, 1.92) - 0.76 * envelope(cycle, 5.62, 7.04));
-    idleTilt = damp(idleTilt, tiltTarget, 16, dt);
-    idleStretch = damp(idleStretch, idle * envelope(cycle, 3.03, 4.38), 16, dt);
+    const busy =
+      still ||
+      danceStart !== null ||
+      intro ||
+      crossing ||
+      travel > 0.05 ||
+      pressed ||
+      explaining ||
+      now - cueAt < 1800 ||
+      now - sentAt < 3200 ||
+      reaction > 0 ||
+      !!touch ||
+      !!speech.current ||
+      t - pointerAt < 0.65 ||
+      idleTime < 0.45;
+    if (busy) {
+      quietSince = t;
+      nextHabit = t + 1.25;
+    } else if (t >= nextHabit) {
+      if (home && t - quietSince > 24) {
+        habit = "nap";
+        quietSince = t;
+      } else {
+        const choices = habits.filter(
+          (h) =>
+            h !== habit &&
+            (home || h === "listen" || h === "toes" || h === "bounce"),
+        );
+        habit = choices[Math.floor(Math.random() * choices.length)];
+      }
+      side = Math.random() < 0.5 ? -1 : 1;
+      habitStart = t;
+      nextHabit = t + (habit === "nap" ? 6 : 2.4) + 1.2 + Math.random() * 3;
+    }
+    const ageIdle = t - habitStart;
+    idleWeight = still ? 0 : damp(idleWeight, busy ? 0 : 1, busy ? 14 : 7, dt);
+    const gesture = idleWeight * idle * envelope(ageIdle, 0, 2.25);
+    const snooze =
+      habit === "nap"
+        ? idleWeight *
+          idle *
+          smooth(ageIdle, 0, 1.25) *
+          (1 - smooth(ageIdle, 4.7, 5.9))
+        : 0;
+    const listen = habit === "listen" ? gesture * side : 0;
+    const toes = habit === "toes" ? gesture : 0;
+    const shy =
+      habit === "peek" ? gesture * (1 - smooth(ageIdle, 1.15, 1.85)) : 0;
+    const preen = habit === "preen" ? gesture : 0;
+    const bob =
+      habit === "bounce" ? gesture * Math.max(0, Math.sin(ageIdle * 6.5)) : 0;
+    const sniff =
+      habit === "sniff" ? gesture * (0.5 + 0.5 * Math.sin(13 * ageIdle)) : 0;
+    const stretch = habit === "stretch" ? gesture : 0;
+    nuzzle = still
+      ? 0
+      : damp(
+          nuzzle,
+          pressed && pending === "head" && !intro
+            ? smooth(now - heldSince, 120, 550)
+            : 0,
+          10,
+          dt,
+        );
+    // Follow a slow stroke into the visitor’s hand, then settle back.
+    lean = still ? 0 : damp(lean, stroke * nuzzle, 9, dt);
+    idleTilt = damp(
+      idleTilt,
+      listen * 1.45 + side * (preen + toes * 0.5),
+      10,
+      dt,
+    );
     const tilt = still ? 0 : idleTilt;
-    const stretch = still || !home || pointer ? 0 : idleStretch;
-    const smileIdle = pointer || !home ? 0 : idle * envelope(cycle, 3.31, 4.2);
+    const smileIdle = Math.max(
+      nuzzle,
+      stretch,
+      preen * (0.85 + 0.15 * Math.sin(ageIdle * 9)),
+      bob,
+    );
     const show = (id: string) => (chapter === id && !crossing ? 1 : 0);
-    const wave = show("home") * reaction;
+    const eventAge = (now - cueAt) / 1000;
+    const action = eventAge < 1.65 ? button.dataset.cue : undefined;
+    const weight =
+      still || crossing || walking || !action
+        ? 0
+        : envelope(eventAge, 0, 1.65) * (1 - affection);
+    const moon = action === "night" ? weight : 0;
+    const sunshine = action === "day" ? weight : 0;
+    const peek =
+      action === "credential" ||
+      action === "photo" ||
+      action === "source" ||
+      action === "shortcut"
+        ? weight
+        : 0;
+    const bounce =
+      action === "project" ||
+      action === "cricket" ||
+      action === "coffee" ||
+      action === "home"
+        ? weight
+        : 0;
+    const wiggle = bounce ? bounce * Math.sin(12 * eventAge) : 0;
+    const stretchUp = action === "mountains" ? weight : sunshine;
+    const wave =
+      show("home") *
+      reaction *
+      (1 - weight) *
+      Number(!still || now - greeting < 1900);
     const waveTime = tapAge < 2.1 ? tapAge : since;
     const about = show("about"),
       mail = show("contacts");
@@ -313,7 +655,9 @@ export async function mountPenguin(
     const sentAge = (now - sentAt) / 1000;
     const joy = still ? 0 : mail * envelope(sentAge, 0.36, 1.55);
     // Two little hops while the envelope is airborne.
-    root.position.y = 0.13 * joy * Math.sin((sentAge - 0.36) * 6.2) ** 2;
+    root.position.set(0, 0.13 * joy * Math.sin((sentAge - 0.36) * 6.2) ** 2, 0);
+    root.rotation.x = 0;
+    if (bounce) root.position.y += 0.15 * bounce * Math.sin(6 * eventAge) ** 2;
     const tossMail = mail * envelope(age, 0.1, 1.77);
     const air = smooth(age, 0.26, 1.54);
     const arc = 4 * air * (1 - air);
@@ -329,9 +673,13 @@ export async function mountPenguin(
     const five = show("hacktoberfest");
     const contact =
       five * smooth(age, 0.06, 0.29) * (1 - smooth(age, 0.36, 0.72));
-    const reach = five * (0.9 + 0.1 * reaction);
-    const dance =
-      show("my-fun-facts") * (still ? 0.54 : 0.18 + 0.82 * reaction);
+    const reach =
+      five * (still ? 0.9 : 0.28 + 0.72 * Math.max(reaction, contact));
+    const groove = touch === "headphones" ? affection : 0;
+    const dance = Math.max(
+      groove,
+      show("my-fun-facts") * (still ? 0.54 : 0.18 + 0.82 * reaction),
+    );
     const beat = dance * Math.sin(t * 9);
     const focus = show("skills");
     glasses.visible = bug.visible = !!focus;
@@ -382,7 +730,10 @@ export async function mountPenguin(
     const attention = explaining
       ? 1
       : pointer
-        ? resting * (1 - affection) * (1 - reaction)
+        ? resting *
+          (1 - affection) *
+          (1 - reaction) *
+          (1 - smooth(t - pointerAt, 1.2, 2.4))
         : 0;
     if (explaining) {
       targetX =
@@ -407,12 +758,16 @@ export async function mountPenguin(
           Math.max(86, rect.height * 0.42),
       );
     }
+    const glanceX = 0.86 * listen + side * (preen + toes * 0.48);
+    const glanceY =
+      toes + preen * 0.78 - 0.48 * stretch + 0.4 * sniff + wiggleFeet;
     // Pupils find the target before the heavier head catches up.
-    eyeX = damp(eyeX, attention * targetX, 24, dt);
-    eyeY = damp(eyeY, attention * targetY, 24, dt);
+    eyeX = damp(eyeX, attention * targetX + glanceX, 24, dt);
+    eyeY = damp(eyeY, attention * targetY + glanceY, 24, dt);
     const curiosity = Math.sin(t * 1.43) * Math.sin(t * 0.74);
     const gazeX =
       attention * targetX +
+      glanceX +
       (1 - idle) *
         (1 - attention) *
         (curiosity * 0.54 + (home ? -0.12 : facing * 0.45));
@@ -436,7 +791,9 @@ export async function mountPenguin(
         : 0
       : damp(
           lookY,
-          (attention * targetY + (1 - idle) * 0.25 * Math.sin(t * 1.84)) *
+          (attention * targetY +
+            glanceY +
+            (1 - idle) * 0.25 * Math.sin(t * 1.84)) *
             (1 - reaction) -
             mail * arc * 0.65 -
             watch * flight -
@@ -445,7 +802,6 @@ export async function mountPenguin(
           8,
           dt,
         );
-    root.position.x = entryX;
     root.rotation.y =
       heading * 1.24 +
       facing * alongLane * 0.38 +
@@ -455,6 +811,7 @@ export async function mountPenguin(
     torso.position.x = 0.072 * sway + 0.084 * beat - 0.062 * contact;
     torso.position.y =
       0.058 * travel * Math.sin(step) ** 2 + 0.054 * Math.abs(beat);
+    root.position.y += 0.18 * hop;
     torso.rotation.z =
       -0.071 * sway +
       0.019 * Math.sin(t * 2) +
@@ -467,7 +824,7 @@ export async function mountPenguin(
       1 +
       0.011 * Math.sin(t * 3) +
       0.029 * stretch -
-      0.12 * crouch -
+      squash -
       0.035 * travel -
       0.07 * catchCap -
       0.076 * hug -
@@ -475,7 +832,23 @@ export async function mountPenguin(
       0.071 * pat -
       0.046 * tickle +
       0.031 * giggle;
-    torso.scale.x = 1 + 0.05 * crouch + 0.051 * tickle;
+    torso.scale.y +=
+      0.041 * rise - 0.235 * sleep + 0.026 * breath - 0.062 * settle;
+    torso.position.x -= side * toes * 0.12;
+    torso.position.y += bob * 0.13;
+    torso.scale.y -=
+      snooze * (0.14 + 0.018 * Math.sin(t * 3)) + 0.04 * preen + 0.105 * shy;
+    torso.rotation.z += 0.085 * cuddle * Math.sin(elapsed * 5);
+    torso.rotation.z += side * (toes * 0.065 + snooze * 0.06);
+    // Keep the skull round while the belly compresses over the feet.
+    head.scale.y = 1 + 0.26 * sleep - 0.022 * breath;
+    head.scale.x = 1 - 0.055 * sleep;
+    head.position.y = 2.095 - 0.07 * sleep + 0.074 * stir - 0.018 * sniff;
+    head.position.z = 0.076 + 0.1 * sniff + 0.048 * nuzzle;
+    head.position.x = -0.14 * sleep + 0.12 * lean;
+    torso.rotation.z += 0.056 * sleep - 0.05 * stir + 0.05 * rise;
+    torso.position.y += 0.062 * rise;
+    torso.scale.x = 1 + 0.45 * squash + 0.051 * tickle + 0.054 * sleep;
     // A quick dip, then a smaller lift before settling back into the gaze.
     const nodAge = (now - noddedAt) / 1000;
     const dip = still
@@ -508,11 +881,38 @@ export async function mountPenguin(
         0.076 * lookX +
         0.063 * sway -
         0.11 * beat +
-        0.19 * pat +
+        (playful ? -0.28 : 0.19) * pat +
         0.083 * giggle +
         0.145 * flap,
     );
-    const talk = still || crossing ? 0 : (speech.current?.(now) ?? 0);
+    // Look up at the moon, blink into daylight, or tip the head for a photo.
+    head.rotation.x -= 0.32 * moon + 0.16 * stretchUp;
+    if (!still) head.rotation.x += groove * 0.13 * Math.sin(t * 18);
+    head.rotation.y += 0.26 * groove;
+    head.rotation.z += 0.24 * peek - 0.16 * moon + 0.1 * wiggle;
+    head.rotation.x +=
+      0.225 * sleep -
+      0.14 * stir -
+      0.305 * yawn +
+      0.16 * settle -
+      0.03 * breath;
+    head.rotation.z += 0.29 * sleep - 0.12 * stir - 0.185 * yawn + 0.1 * settle;
+    head.rotation.x +=
+      0.21 * snooze + 0.12 * preen * Math.sin(ageIdle * 9) - 0.1 * nuzzle;
+    head.rotation.z +=
+      side * 0.24 * snooze +
+      side * 0.21 * shy +
+      nuzzle * 0.15 * Math.sin(t * 5) -
+      0.21 * lean;
+    head.rotation.z += 0.13 * pawHold;
+    head.rotation.x += 0.055 * sniff + 0.028 * velocity - 0.34 * recoil;
+    head.position.z -= 0.24 * recoil;
+    head.rotation.z += 0.17 * boop;
+    const talk = intro
+      ? 2.02 * yawn
+      : still || crossing
+        ? 0
+        : Math.max(speech.current?.(now) ?? 0, boop * 0.53);
     chin.position.y = -0.252 - talk * 0.117 - 0.098 * tickle - 0.045 * giggle;
     bill.position.y = -0.201 + 0.019 * talk;
     // Bridge the upper and lower bill as they part, including belly laughs.
@@ -520,53 +920,103 @@ export async function mountPenguin(
     mouth.visible = opening > 0.025;
     mouth.position.y = (bill.position.y + chin.position.y) / 2;
     mouth.scale.y = 0.04 + 0.072 * opening;
+    mouth.scale.x = 0.132 - 0.027 * yawn;
+    mouth.position.z = 1.066 + 0.032 * yawn;
+    tongue.visible = opening > 0.61;
+    if (tongue.visible) {
+      tongue.position.y = chin.position.y + 0.068;
+      tongue.scale.y = 0.034 * smooth(opening, 0.61, 1.18);
+    }
     chin.rotation.x = talk * 0.23;
-    bill.rotation.x = -0.21 * talk;
+    bill.rotation.x = -0.21 * talk - 0.12 * sniff;
+    bill.position.y += 0.017 * sniff;
 
-    const blink = Math.min(
-      1,
-      Math.abs(((t + 0.6) % 3.64) - 1.76) * 9,
-      Math.abs((t % 8.24) - 5.26) * 11,
-    );
-    for (const { eye, wing, foot, sign, lid, pupil, badge } of sides) {
+    if (!intro && !still && t > nextBlink) {
+      blinkAt = t;
+      nextBlink = t + 2.1 + Math.random() * 4.3;
+    }
+    const blink =
+      still || intro ? 1 : Math.min(1, Math.abs(t - blinkAt - 0.095) * 11);
+    for (const {
+      eye,
+      wing,
+      palm,
+      posePaw,
+      foot,
+      sign,
+      lid,
+      pupil,
+      badge,
+    } of sides) {
       // Stance travels backwards at ground speed. Swing returns twice the
       // stride with zero relative velocity at toe-off and touchdown.
       const phase = T.MathUtils.euclideanModulo(stride + (sign < 0 ? 1 : 0), 2);
       const swing = Math.max(0, phase - 1);
       const offset = 0.56 * (0.5 - phase + 2 * smooth(swing, 0, 1)) * travel;
       const lift = travel * Math.sin(Math.PI * swing) ** 2;
+      const load = travel * Math.sin(Math.PI * Math.min(phase, 1)) ** 2;
+      const roll =
+        Math.sin(2 * Math.PI * swing) * lift * (direction || alongLane);
       foot.position.set(
-        sign * 0.45 +
+        sign * 0.436 +
           (crossing || home ? offset * Math.cos(root.rotation.y) : 0),
-        0.12 +
-          0.187 * lift +
+        0.204 -
+          0.013 * load +
+          0.217 * lift +
           0.14 * Math.max(0, sign * beat) +
           0.15 * Math.max(0, sign * flap),
-        0.39 + offset * (crossing || home ? Math.sin(root.rotation.y) : 1),
+        0.628 -
+          0.265 * travel +
+          offset * (crossing || home ? Math.sin(root.rotation.y) : 1),
       );
       foot.rotation.x =
-        lift * 0.47 * Math.cos(Math.PI * swing) * (direction || alongLane) -
-        0.28 * Math.max(0, sign * beat);
+        0.135 + 0.48 * roll - 0.115 * lift - 0.28 * Math.max(0, sign * beat);
+      foot.rotation.y = sign * (0.24 - 0.17 * travel);
+      // Spread the toes as weight settles on a planted foot.
+      foot.scale.x = 1 + 0.055 * load - 0.025 * lift;
+      foot.scale.y = 1 - 0.064 * load;
+      const kick =
+        wiggleFeet * (still ? 0.8 : 0.5 + sign * 0.5 * Math.sin(elapsed * 11));
+      foot.position.z += 0.53 * sleep + 0.46 * kick;
+      foot.position.x += sign * (0.085 * sleep + 0.08 * kick);
+      foot.position.y += 0.184 * sleep + 0.245 * kick;
+      foot.rotation.x -= 1.47 * sleep + 0.14 * rise + 1.38 * kick;
+      foot.rotation.z = sign * (0.1 * sleep + 0.16 * kick);
+      if (sign === side) {
+        const tapToe = toes * Math.sin(ageIdle * 7) ** 2;
+        foot.position.y += 0.168 * tapToe;
+        foot.position.z += 0.275 * tapToe;
+        foot.rotation.x -= 0.83 * tapToe;
+      }
       const hand = sign === (home ? 1 : facing) ? wave : 0;
       const up = sign === -1 ? reach : 0;
       const present = sign === 1 ? launch : 0;
       const pointing = sign === pointingSide ? point : 0;
-      const flutterHand = Math.max(0, sign * flap);
+      const flutterHand = both ? Math.abs(flap) : Math.max(0, sign * flap);
+      const held = Math.max(0, sign * pawHold);
+      const shaking = shake ? flutterHand : 0;
       // Rotate about the shoulder, then swing the raised flipper forward
       // for contact. The other wing balances the weight shift.
       wing.rotation.set(
         -0.14 -
           1.04 * holding -
           0.32 * hug +
-          sign * travel * 0.48 * Math.cos(step) -
+          sign *
+            travel *
+            0.49 *
+            Math.cos(step - 0.18) *
+            (crossing ? heading : 1) -
           0.26 * beat -
           0.42 * focus,
         -sign * (0.19 * hand + 0.3 * up + 0.67 * contact * up),
         sign *
-          (0.52 +
-            0.076 * Math.sin(t * 2) +
+          (0.47 +
+            0.052 * Math.sin(t * 2 + sign * 0.3) +
             travel * 0.32 +
-            flutterHand * (0.47 + 0.21 * Math.sin(elapsed * 12)) -
+            flutterHand *
+              (sign === -1
+                ? 1.68
+                : 1.38 + 0.28 * Math.sin(elapsed * (playful ? 13 : 9))) -
             holding * 0.99 -
             0.16 * hug +
             (sign === 1 ? 1.15 : 0.37) * tossMail +
@@ -578,7 +1028,7 @@ export async function mountPenguin(
             crouch * 0.27 +
             dance * 0.75 +
             sign * 0.52 * beat +
-            hand * (1.61 + 0.36 * Math.sin(waveTime * 11)) +
+            hand * (1.61 + 0.36 * Math.sin(waveTime * 7.5)) +
             up * 1.88 +
             present * 0.99 +
             toss * 1.3 +
@@ -597,12 +1047,75 @@ export async function mountPenguin(
       wing.rotation.x += 1.04 * holding * pointing;
       wing.rotation.y -= pointing * root.rotation.y;
       wing.scale.y =
-        1 + 0.36 * pointing + 0.16 * hand + 0.13 * up + 0.27 * up * contact;
+        1 + 0.15 * pointing + 0.09 * hand + 0.08 * up + 0.11 * up * contact;
+      wing.position.x = sign * 0.907;
       wing.position.y = 1.395 + 0.12 * up + 0.07 * hand;
       wing.position.z =
-        0.16 + 0.45 * holding + 0.52 * up * contact + 0.16 * hand;
+        0.294 + 0.415 * holding + 0.52 * up * contact + 0.16 * hand;
+      wing.rotation.z +=
+        sign *
+        (1 - holding) *
+        (1 - pointing) *
+        (1 - up) *
+        (1.15 * stretchUp + 0.48 * moon + 0.55 * bounce + 0.25 * wiggle);
+      // The second wing follows slightly later. Fold both around the belly.
+      const wingTime = t - (sign === 1 ? 0.21 : 0);
+      const reachUp = intro
+        ? smooth(wingTime, 3.56, 5.16) * (1 - smooth(wingTime, 5.88, 7.04))
+        : 0;
+      if (sign === -1) {
+        const slap = (flutterHand - shaking) * envelope(elapsed, 0.12, 0.8);
+        wing.rotation.y += 0.78 * slap;
+        wing.position.z += 0.46 * slap;
+        wing.scale.y += 0.19 * slap;
+      }
+      wing.position.z += sleep * 0.46 + 0.34 * reachUp;
+      wing.position.y += reachUp * 0.14 - sleep * 0.085;
+      wing.rotation.z += sign * (reachUp * 1.43 - sleep * 1.16 + 0.19 * settle);
+      wing.rotation.x -= sleep * 0.96 + 0.25 * reachUp;
+      wing.rotation.z +=
+        sign * (bob * 0.63 + (sign === side ? preen * 1.58 : 0));
+      wing.rotation.x -= 0.74 * snooze + (sign === side ? preen * 0.68 : 0);
+      // Tuck the flippers over the cheeks, peeking out one eye first.
+      const tuck =
+        Math.max(cuddle, nuzzle, shy) * (1 - holding) * (1 - pointing);
+      wing.position.z += 0.63 * tuck;
+      wing.rotation.x -= 1.57 * tuck;
+      wing.rotation.z -= sign * (0.77 * tuck + 0.41 * shy);
+      wing.position.y += 0.24 * shy;
+      // Offer the palm on a hold. Dragging raises or lowers the paw, then
+      // a short handshake follows the release instead of a second wave.
+      const givePaw = Math.max(held, shaking);
+      wing.rotation.z = T.MathUtils.lerp(
+        wing.rotation.z,
+        sign * (1.15 - 0.56 * pull + 0.2 * Math.sin(elapsed * 14) * shaking),
+        givePaw,
+      );
+      wing.rotation.x -= 0.74 * givePaw;
+      wing.rotation.z += sign * 0.42 * recoil;
+      wing.position.z += 0.25 * givePaw;
+      // Empty paws curl in against the belly. The pads show only when
+      // offering a gesture, with the fingertips opening last.
+      const offer = Math.max(hand, up, flutterHand, held, joy, 0.76 * reachUp);
+      const open = smooth(offer, 0.03, 0.94);
+      const loose = 0.1 * (1 + Math.sin(t * 2.5 + sign));
+      const curl =
+        (1 - smooth(open, 0.22, 0.96)) *
+        (0.79 + 0.18 * sleep - loose - 0.3 * pointing);
+      posePaw(open, curl);
+      palm.rotation.x = -0.18 - 0.07 * curl + 0.15 * givePaw;
+      palm.rotation.z = sign * (-0.11 * curl + 0.045 * sway - 0.06 * hand);
+      const width =
+        0.96 + 0.04 * open + 0.06 * Math.max(held, contact * up, flutterHand);
+      palm.scale.set(width, 1, width);
       const smile = Math.max(
+        shy * (sign === side ? 1 - smooth(ageIdle, 0.63, 0.88) : 1),
+        sunshine * (1 - smooth(eventAge, 0.48, 0.8)),
+        sign === 1 ? peek * envelope(eventAge, 0.26, 1.04) : 0,
+        bounce,
         smileIdle,
+        wiggleFeet * (sign === 1 ? 0.5 : 1),
+        still ? 0 : boop * envelope(elapsed, 0.34, 1.3),
         dip * 4,
         joy,
         pat,
@@ -614,19 +1127,43 @@ export async function mountPenguin(
         sign === -1 ? contact : 0,
         sign === 1 && waveTime < 0.94 && waveTime > 0.64 ? wave : 0,
       );
-      lid.visible = smile > 0.73;
+      const eyeTime = t - (sign === 1 ? 0.085 : 0);
+      const awake = intro
+        ? Math.max(
+            sign === 1 ? 0.49 * stir : 0,
+            smooth(eyeTime, 6.61, 7.34) *
+              (1 - 0.91 * (1 - smooth(Math.abs(eyeTime - 7.55), 0, 0.22))),
+          )
+        : 1 - snooze;
+      lid.visible = awake < 0.11 || smile > 0.73;
+      lid.scale.y = intro || snooze > 0.85 ? -0.77 : 1;
       eye.visible = !lid.visible;
-      eye.scale.x = 1 + 0.08 * watch;
+      eye.scale.x = 1.1 + 0.05 * watch;
+      pupil.scale.x = 0.17 + 0.008 * (nuzzle + Math.abs(pawHold) + sniff);
+      lid.scale.x = 1.1;
       eye.rotation.y = sign * 0.29 + eyeX * 0.17;
       eye.rotation.x = eyeY * 0.14;
-      pupil.position.x = eyeX * 0.015 + lookX * 0.006 - sign * land * 0.028;
+      pupil.position.x =
+        eyeX * 0.015 + lookX * 0.006 - sign * (land * 0.028 + boop * 0.018);
       pupil.position.y =
-        0.016 - eyeY * 0.014 - lookY * 0.005 + toss * 0.016 - 0.022 * land;
+        0.016 +
+        0.022 * moon -
+        eyeY * 0.014 -
+        lookY * 0.005 +
+        toss * 0.016 -
+        0.022 * land;
       badge.material.emissive
         .setRGB(0.6, 0.32, 0.08)
         .multiplyScalar(0.14 + 0.85 * Math.abs(beat) + 0.74 * contact);
       eye.scale.y =
-        0.065 + 0.935 * blink * (1 - 0.78 * crouch + 0.13 * watch + 0.1 * land);
+        0.065 +
+        1.028 *
+          awake *
+          blink *
+          (1 - 0.78 * crouch + 0.13 * watch + 0.1 * land + 0.13 * boop);
+    }
+    if (danceStart !== null) {
+      dancePose(Math.max(0, now - danceStart));
     }
     // The randomized strands are evenly distributed. Skip subpixel
     // detail in the smaller section guide, keeping full detail in the hero.
@@ -636,14 +1173,14 @@ export async function mountPenguin(
       const vertices = coat.attributes.position.count;
       coat.setDrawRange(0, 3 * Math.floor((vertices * fraction) / 3));
     }
-    if (entryX || button.style.getPropertyValue("--step")) {
-      button.style.setProperty(
-        "--step",
-        entryX ? (root.position.x / 4.8) * 100 + "%" : "",
-      );
-    }
-    flash.update(sides[0].wing, five ? age : 10);
+    fitLegs();
+    shadow.update(night);
+    const slap =
+      (touch === "left" || (both && touch === "right")) && !shake && !still;
+    flash.update(sides[0].wing, slap ? elapsed : five ? age : 10);
     renderer.render(scene, camera);
+    if (danceStart !== null && !renderer.getContext().isContextLost())
+      onDanceFrame();
     if (!rendered) {
       rendered = true;
       onFirstFrame();
@@ -651,20 +1188,53 @@ export async function mountPenguin(
   }
   function refresh() {
     cancelAnimationFrame(frame);
-    if (visible) draw(performance.now());
+    if (visible && (!covered || !rendered)) draw(performance.now());
   }
+  const dialogs = new MutationObserver(() => {
+    const open = !!document.querySelector("dialog[open]");
+    if (open === covered) return;
+    covered = open;
+    refresh();
+  });
+  dialogs.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["open"],
+  });
   const viewport = new IntersectionObserver(([entry]) => {
+    if (visible === entry.isIntersecting) return;
     visible = entry.isIntersecting;
     refresh();
   });
   viewport.observe(button);
   const resize = new ResizeObserver(() => {
+    if (
+      canvasWidth === button.clientWidth &&
+      renderer.domElement.height ===
+        Math.floor(button.clientHeight * renderer.getPixelRatio())
+    )
+      return;
     canvasWidth = button.clientWidth;
     renderer.setSize(canvasWidth, button.clientHeight, false);
     refresh();
   });
+  // Start the hero directly. Observers only manage later resizes and pauses.
+  renderer.setSize(canvasWidth, button.clientHeight, false);
+  refresh();
   resize.observe(button);
   function track(e: PointerEvent) {
+    if (pressed && e.isPrimary && (pending === "left" || pending === "right"))
+      pull = T.MathUtils.clamp(
+        (e.clientY - pressY) / (0.18 * canvasWidth),
+        -1,
+        1,
+      );
+    if (pressed && pending === "head" && e.isPrimary)
+      stroke = T.MathUtils.clamp(
+        (e.clientX - pressX) / (0.16 * canvasWidth),
+        -1,
+        1,
+      );
     if (e.pointerType === "touch" || motion.matches) return;
     pointer = { x: e.clientX, y: e.clientY };
     pointerAt = time;
@@ -675,6 +1245,12 @@ export async function mountPenguin(
   }
   let resetPose = 0;
   function greet(event: MouseEvent) {
+    if (danceStart !== null) {
+      pending = undefined;
+      event.stopPropagation();
+      return;
+    }
+    wake(false);
     window.clearTimeout(resetPose);
     preview = false;
     const zone = event.detail ? pending : undefined;
@@ -690,9 +1266,27 @@ export async function mountPenguin(
     ) {
       event.preventDefault();
       touch = zone;
-      touchedAt = performance.now();
+      const now = performance.now();
+      excited = lastZone === zone && now - touchedAt < 2400;
+      shake = (zone === "left" || zone === "right") && now - heldSince >= 380;
+      both =
+        !shake &&
+        now - touchedAt < 2200 &&
+        ((zone === "left" && lastZone === "right") ||
+          (zone === "right" && lastZone === "left"));
+      lastZone = shake ? undefined : zone;
+      touchedAt = now;
       greeting = -10000;
-      button.dataset.touch = zone;
+      cuddled = zone === "head" && now - heldSince >= 480;
+      if (!motion.matches && (zone === "belly" || zone === "head"))
+        velocity += 0.68;
+      button.dataset.touch = cuddled
+        ? "cuddle"
+        : shake
+          ? "shake"
+          : both
+            ? "both"
+            : zone;
       resetPose = window.setTimeout(() => {
         touch = undefined;
         delete button.dataset.touch;
@@ -702,6 +1296,7 @@ export async function mountPenguin(
       touch = undefined;
       delete button.dataset.touch;
       greeting = performance.now();
+      if (motion.matches) resetPose = window.setTimeout(refresh, 1950);
     }
     if (motion.matches) refresh();
   }
@@ -714,12 +1309,24 @@ export async function mountPenguin(
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
   button.addEventListener("click", greet);
+  button.addEventListener("dance", startDance);
+  button.addEventListener("cancel-dance", cancelDance);
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", refresh);
+  button.addEventListener("guide-cue", react);
   button.addEventListener("mail-sent", celebrateMail);
   button.addEventListener("guide-stop", pointToSection);
   button.addEventListener("guide-aim", refresh);
   return () => {
     cancelAnimationFrame(frame);
     window.clearTimeout(resetPose);
+    button.removeEventListener("cancel-dance", cancelDance);
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("pageshow", refresh);
+    button.removeEventListener("dance", startDance);
+    themeObserver.disconnect();
+    button.removeEventListener("guide-cue", react);
+    dialogs.disconnect();
     viewport.disconnect();
     resize.disconnect();
     window.removeEventListener("contact-corrected", nod);
@@ -736,11 +1343,13 @@ export async function mountPenguin(
     button.removeEventListener("guide-aim", refresh);
     root.traverse((mesh) => {
       if (mesh instanceof T.Mesh) {
+        if (mesh instanceof T.InstancedMesh) mesh.dispose();
         mesh.geometry.dispose();
         mesh.material.dispose();
       }
     });
     flash.dispose();
+    shadow.dispose();
     renderer.dispose();
   };
 }

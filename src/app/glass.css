@@ -1,0 +1,391 @@
+/* Transmitted colour, reflected light and the contact shadow are separate.
+   Keep the edges clearer than the centre where page content crosses text. */
+.portfolio-surface {
+  --glass-label: #101c31;
+  --glass-secondary: #344258;
+  --glass-rim: #fffffff5;
+  --glass-side: #32466f4a;
+  --glass-shadow-color: 28 51 92;
+  --glass-reflex: 0.72;
+  --tint: 115 151 195;
+  --bar-tint: 236 245 255;
+  --bar-density: 0.58;
+  --panel-fill: rgb(228 239 252 / 0.64);
+  --control-fill: rgb(var(--tint) / 0.13);
+  --selected: rgb(255 255 255 / 0.61);
+}
+.dark .portfolio-surface {
+  --glass-label: #fafcff;
+  --glass-secondary: #e1e7f0;
+  --glass-rim: #ffffffa8;
+  --glass-side: #c2eaff26;
+  --glass-shadow-color: 0 4 12;
+  --glass-reflex: 0.31;
+  --tint: 189 217 238;
+  --bar-tint: 12 19 27;
+  --bar-density: 0.7;
+  --panel-fill: rgb(18 26 36 / 0.71);
+  --selected: rgb(88 108 128 / 0.44);
+}
+
+@property --shine-x {
+  syntax: "<percentage>";
+  initial-value: 26%;
+  inherits: true;
+}
+@property --shine-y {
+  syntax: "<percentage>";
+  initial-value: 26%;
+  inherits: true;
+}
+
+/* Blur the refracted image only behind labels, leaving the curved rim clear. */
+.site-header::before,
+.site-header::after,
+.site-header > .glass-border {
+  content: "";
+  position: absolute;
+  inset: 8px var(--glass-inset, -10px);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.site-header::after {
+  z-index: -1;
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+  mask-image: linear-gradient(transparent, black 22% 78%, transparent);
+}
+.portfolio-surface:not(.glass-optics) .site-header::after {
+  /* A little extra contrast if a compositor skips the second blur pass. */
+  background: rgb(var(--bar-tint) / 0.32);
+}
+.site-header::before {
+  z-index: -2;
+  --fill: linear-gradient(
+    rgb(var(--bar-tint) / 0.16),
+    rgb(var(--bar-tint) / var(--bar-density)) 24% 76%,
+    rgb(var(--bar-tint) / 0.2)
+  );
+  --blur: 9px;
+  --shine-size: clamp(140px, 26vw, 340px);
+  --lift: 12px;
+}
+:where(.action, .jump-key, .tech-mark, .life-controls button, .social-rail,
+  .site-header nav button[aria-expanded], a.liquid, dialog button) {
+  position: relative;
+}
+
+:is(.action, .nav-link[aria-current], .jump-key, .tech-mark,
+  .life-controls button:where(:not([aria-current])), .social-rail,
+  .site-header nav button:where([aria-expanded]), .liquid, dialog button) {
+  --shine-x: 26%;
+  --shine-y: 26%;
+  color: var(--glass-label);
+}
+
+/* Place all optical layers behind the type. Highlights follow the pointer
+   and the opposite edge picks up the reflected light. */
+.site-header::before,
+:is(.action, .nav-link[aria-current], .jump-key, .tech-mark,
+  .life-controls button:where(:not([aria-current])), .social-rail,
+  .site-header nav button:where([aria-expanded]), .liquid, dialog button),
+.portrait-frame span,
+#contacts form label :is(input, textarea),
+.shell-dialog,
+.mobile-drawer {
+  background:
+    radial-gradient(ellipse var(--shine-size, 64px) 12px at var(--shine-x) 0,
+      rgb(255 255 255 / var(--glass-reflex)), transparent 92%),
+    radial-gradient(ellipse var(--shine-size, 64px) 9px at calc(100% - var(--shine-x)) 100%,
+      rgb(255 255 255 / var(--glass-reflex)), transparent),
+    linear-gradient(116deg, rgb(255 255 255 / calc(var(--glass-reflex) * 0.46)),
+      transparent 23% 68%, rgb(var(--sky) / 0.08) 89%, transparent),
+    var(--fill, var(--control-fill));
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 var(--glass-rim),
+    inset 0 0 0 1px var(--glass-side),
+    inset 2px 3px 5px -3px rgb(255 255 255 / var(--glass-reflex)),
+    inset -2px -4px 7px -4px rgb(255 255 255 / var(--glass-reflex)),
+    inset 0 -6px 10px -8px rgb(var(--glass-shadow-color) / 0.28),
+    0 2px 3px -1px rgb(var(--glass-shadow-color) / 0.09),
+    0 var(--lift, 6px) 22px -7px rgb(var(--glass-shadow-color) / 0.22);
+  -webkit-backdrop-filter: blur(var(--blur, 7px)) saturate(155%);
+  backdrop-filter: blur(var(--blur, 7px)) saturate(155%);
+}
+
+.action.primary {
+  --fill: rgb(var(--accent-rgb) / 0.91);
+  --glass-reflex: 0.39;
+  --glass-side: rgb(var(--accent-rgb) / 0.72);
+  --glass-rim: #ffffffa3;
+  color: var(--on-accent);
+}
+.action.primary svg {
+  color: inherit;
+}
+.nav-link[aria-current] {
+  --fill: var(--selected);
+}
+.nav-link[aria-current] span {
+  color: rgb(var(--accent-rgb));
+}
+.site-header > .glass-border,
+:is(.action, .nav-link[aria-current], .jump-key, .tech-mark,
+  .life-controls button:where(:not([aria-current])), .social-rail,
+  .site-header nav button:where([aria-expanded]), .liquid, dialog button)::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  padding: 1.5px;
+  background:
+    radial-gradient(ellipse 30% 48% at var(--shine-x) 0%, #fff, transparent),
+    radial-gradient(ellipse 30% 48% at calc(100% - var(--shine-x)) 100%, #fff, transparent),
+    linear-gradient(135deg, var(--glass-rim), transparent 22% 76%, var(--glass-rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+:is(.action, .nav-link[aria-current], .jump-key, .tech-mark,
+  .life-controls button:where(:not([aria-current])), .social-rail,
+  .site-header nav button:where([aria-expanded]), .liquid, dialog button)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.site-header > .glass-border::after,
+:is(.action, .nav-link[aria-current], .jump-key, .social-rail, .site-header nav button[aria-expanded])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--glass-reflex);
+  background:
+    radial-gradient(ellipse 7px 68% at 0 var(--shine-y), white, transparent),
+    radial-gradient(ellipse 7px 68% at 100% calc(100% - var(--shine-y)), white, transparent);
+}
+.mode-rail::after {
+  background:
+    radial-gradient(ellipse 34px 9px at var(--shine-x) 0%, #fff9, transparent),
+    linear-gradient(155deg, #ffffff40, transparent 42% 62%, #ffffff23);
+  box-shadow: inset 0 2px 5px #07183966, inset 0 -1px 1px #ffffffcf;
+}
+.polar-traveller::after {
+  background: radial-gradient(ellipse 43% 20% at 40% 4%, #fff, transparent);
+  box-shadow: inset 0 0 0 1px #ffffffe0, inset -1px -2px 3px #ffffff6b;
+}
+
+/* Lighter, quieter surfaces on repeated controls. Keep the skill grid
+   on one compositing layer until a visitor selects a tool. */
+.tech-mark,
+.liquid {
+  --fill: rgb(var(--tint) / 0.065);
+  --lift: 3px;
+  --shine-size: 34px;
+  border-radius: 999px;
+}
+.tech-mark {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --glass-side: rgb(var(--muted-rgb) / 0.12);
+  --glass-rim: rgb(255 255 255 / var(--glass-reflex));
+}
+.tech-mark::before {
+  opacity: 0.42;
+}
+.tech-mark:is(:hover, [data-explaining], :focus-visible)::before {
+  opacity: 1;
+}
+.tech-mark:is(:hover, [data-explaining], :focus-visible) {
+  --fill: rgb(var(--accent-rgb) / 0.13);
+  --glass-side: rgb(var(--accent-rgb) / 0.4);
+  -webkit-backdrop-filter: blur(5px) saturate(150%);
+  backdrop-filter: blur(5px) saturate(150%);
+}
+a.liquid {
+  padding-inline: 10px;
+  color: rgb(var(--accent-rgb));
+}
+.portrait-frame span {
+  --fill: rgb(14 21 36 / 0.6);
+}
+#contacts form label :is(input, textarea) {
+  --fill: rgb(var(--tint) / 0.08);
+  --shine-size: 120px;
+  --glass-side: rgb(var(--muted-rgb) / 0.32);
+  --lift: 3px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 22px;
+  padding: 10px 18px;
+  color: var(--foreground);
+  caret-color: rgb(var(--accent-rgb));
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 160ms ease;
+}
+#contacts form label:hover :is(input, textarea):enabled {
+  --glass-side: rgb(var(--accent-rgb) / 0.48);
+}
+#contacts form label :is(input, textarea):enabled:focus {
+  outline-color: rgb(var(--accent-rgb) / 0.8);
+}
+#contacts form label :is(input, textarea):enabled[aria-invalid="true"] {
+  outline-color: #d8335c;
+}
+:is(.shell-dialog, .mobile-drawer)::backdrop {
+  background: rgb(var(--surface) / 0.14);
+  -webkit-backdrop-filter: blur(6px) saturate(115%);
+  backdrop-filter: blur(6px) saturate(115%);
+}
+.shell-dialog,
+.mobile-drawer {
+  --fill: var(--panel-fill);
+  --blur: 18px;
+  --lift: 16px;
+  --shine-size: 180px;
+  color: var(--glass-label);
+  border-radius: 32px;
+  border: none;
+}
+/* WebKit can omit blur on top-layer dialogs. Increase the tint there so
+   background lettering never competes with the menu. */
+@supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
+  .site-header::before {
+    --bar-density: 0.81;
+  }
+  .shell-dialog, .mobile-drawer {
+    --fill: rgb(var(--bar-tint) / 0.92);
+  }
+}
+dialog button {
+  --fill: var(--control-fill);
+  --shine-size: 22px;
+  color: var(--glass-label);
+}
+.jump-menu small,
+.jump-menu input::placeholder {
+  color: var(--glass-secondary);
+}
+.jump-menu input {
+  font-size: 16px;
+  border-radius: 10px;
+}
+.jump-menu form {
+  border-color: rgb(var(--muted-rgb) / 0.22);
+}
+:is(.jump-menu, .mobile-drawer) :is(a, button):is(:hover, :focus-visible),
+.mobile-drawer a[aria-current],
+.nav-link:not([aria-current]):hover {
+  color: var(--glass-label);
+  background: var(--selected);
+  box-shadow: inset 0 1px var(--glass-rim), inset 0 -1px var(--glass-side),
+    0 2px 8px rgb(var(--glass-shadow-color) / 0.1);
+}
+.jump-menu nav a:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .action:not(:disabled):hover,
+  .jump-key:hover,
+  .liquid:hover,
+  .life-controls button:not([aria-current]):hover,
+  .site-header nav button[aria-expanded]:hover {
+    --fill: rgb(var(--tint) / 0.23);
+    --lift: 9px;
+  }
+  .action.primary:not(:disabled):hover {
+    --fill: rgb(var(--accent-rgb) / 0.99);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header, .day-switch, .nav-link[aria-current], .social-rail, .liquid,
+  dialog, dialog button, .tech-mark, .portrait-frame {
+    transition: --shine-x 0.16s ease-out, --shine-y 0.16s ease-out;
+  }
+  .action {
+    transition:
+      --shine-x 0.14s ease-out,
+      --shine-y 0.14s ease-out,
+      transform 0.24s cubic-bezier(0.22, 0.85, 0.32, 1.25),
+      background-color 0.2s, box-shadow 0.2s;
+  }
+  :is(.jump-key, .site-header nav button[aria-expanded],
+      .life-controls button:not([aria-current])) {
+    transition:
+      --shine-x 0.14s ease-out, --shine-y 0.14s ease-out,
+      scale 0.24s cubic-bezier(0.22, 0.85, 0.32, 1.3);
+  }
+  :is(.jump-key, .site-header nav button[aria-expanded],
+      .life-controls button:not([aria-current])):active {
+    scale: 0.92;
+  }
+}
+.action:not(:disabled):active {
+  box-shadow: inset 0 2px 6px rgb(var(--glass-shadow-color) / 0.16),
+    inset 0 -2px 4px rgb(255 255 255 / var(--glass-reflex)),
+    0 2px 4px rgb(var(--glass-shadow-color) / 0.1);
+}
+@media (prefers-reduced-transparency: no-preference) {
+  .glass-optics .site-header::before {
+    backdrop-filter: saturate(155%) blur(1.5px) url("#glass-bar");
+  }
+  .glass-optics :is(.action, footer .social-rail) {
+    backdrop-filter: saturate(145%) blur(4px) url("#glass-pill");
+  }
+  .glass-optics :is(.jump-key, .nav-link[aria-current], .tech-mark[data-explaining], a.liquid) {
+    backdrop-filter: saturate(145%) blur(4px) url("#glass-key");
+  }
+  .glass-optics nav .social-rail {
+    backdrop-filter: saturate(145%) blur(4px) url("#glass-rail");
+  }
+  .glass-optics :is(.site-header nav button[aria-expanded], .life-controls button:not([aria-current]),
+      .polar-traveller, dialog button, .portrait-frame span) {
+    backdrop-filter: saturate(145%) blur(4px) url("#glass-round");
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shell-dialog, .mobile-drawer, .site-header::before, .social-rail {
+    --fill: rgb(var(--surface));
+  }
+}
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .site-header > .glass-border,
+  :is(.action, .nav-link, .jump-key, .tech-mark, .social-rail, .liquid, dialog button,
+    .site-header nav button[aria-expanded], .life-controls button:not([aria-current]))::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .shell-dialog, .mobile-drawer, .social-rail, .site-header::before, .portrait-frame span,
+  #contacts form label :is(input, textarea),
+  :is(.action, .jump-key, .nav-link[aria-current], .tech-mark, .liquid, dialog button,
+    .life-controls button:where(:not([aria-current])), .site-header nav button:where([aria-expanded])) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--surface));
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .site-header > .glass-border, .site-header::after,
+  :is(.action, .jump-key, .nav-link, .tech-mark, .liquid, .social-rail, dialog button,
+    .life-controls button:not([aria-current]), .site-header nav button[aria-expanded])::before,
+  :is(.action, .jump-key, .nav-link, .social-rail, .site-header nav button[aria-expanded])::after {
+    display: none;
+  }
+  :is(.shell-dialog, .mobile-drawer)::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-optics .tech-mark[data-explaining],
+  .tech-mark:is(:hover, [data-explaining], :focus-visible) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: rgb(var(--accent-rgb));
+  }
+  .action.primary {
+    background: rgb(var(--accent-rgb));
+    color: var(--on-accent);
+  }
+}

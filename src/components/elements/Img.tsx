@@ -12,6 +12,8 @@ interface Props {
   height: string;
   style?: CSSProperties;
   title?: string;
+  /** Display width for the portfolio previews exported at 384, 768 and 1440px. */
+  previewSizes?: string;
 }
 
 const Img: React.FC<Props> = ({
@@ -24,6 +26,7 @@ const Img: React.FC<Props> = ({
   height,
   style,
   title,
+  previewSizes,
 }) => {
   const [isError, setIsError] = useState(false);
   const onError = () => {
@@ -34,6 +37,7 @@ const Img: React.FC<Props> = ({
     <img
       loading={src.startsWith("/images/") ? "lazy" : undefined}
       decoding="async"
+      fetchPriority={previewSizes ? "low" : undefined}
       title={title}
       draggable={draggable}
       onError={onError}
@@ -41,6 +45,20 @@ const Img: React.FC<Props> = ({
       width={width}
       height={height}
       style={style}
+      sizes={previewSizes && !isError ? "auto, " + previewSizes : undefined}
+      srcSet={
+        previewSizes && !isError
+          ? [384, 768, 1440]
+              .map((width) => {
+                const url =
+                  width === 1440
+                    ? src
+                    : src.replace(/\.webp$/, "-" + width + ".webp");
+                return url + " " + width + "w";
+              })
+              .join(", ")
+          : undefined
+      }
       src={isError || !src ? altImg : src}
       className={["select-none", className].join(" ")}
     />

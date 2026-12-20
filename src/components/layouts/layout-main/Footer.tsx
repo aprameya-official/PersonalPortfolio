@@ -2,12 +2,12 @@ import Icon from "@/components/elements/Icon";
 
 export const SOCIALS = [
   {
-    name: "Github",
+    name: "GitHub",
     linkTo: "https://github.com/aprameya-official",
     icon: "/icons/github.svg",
   },
   {
-    name: "Linkedin",
+    name: "LinkedIn",
     linkTo: "https://www.linkedin.com/in/aprameya-pattnaik-a27943174/",
     icon: "/icons/linkedin.svg",
   },
@@ -20,7 +20,7 @@ export const SOCIALS = [
 const Footer = () => {
   return (
     <footer className="py-8 border-t-[0.5px] border-gray flex flex-col items-center gap-4">
-      <div className="flex items-center gap-4">
+      <div className="social-rail flex items-center gap-5 px-5 py-3 rounded-full">
         {SOCIALS.map((x, i) => (
           <a key={i} href={x.linkTo} target="_blank" rel="noopener noreferrer">
             <Icon
@@ -34,8 +34,12 @@ const Footer = () => {
         ))}
       </div>
       <p className="text-gray text-center text-sm">
-        ©{new Date().getFullYear()} {" "}
-        <a href="https://github.com/aprameya-official" target="_blank" rel="noopener noreferrer">
+        ©{new Date().getFullYear()}{" "}
+        <a
+          href="https://github.com/aprameya-official"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Aprameya Pattnaik
         </a>
         . All rights reserved.

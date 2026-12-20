@@ -65,9 +65,10 @@ export default function Skills() {
         </h2>
         <div className="h-px flex-1 bg-accent max-w-[255px]" />
       </div>
-      <p className="max-w-[66ch] text-gray mb-7 leading-7">
-        Pick a skill to see where I used it. Open the code on GitHub or explore
-        the public showcase for ZapCODE.
+      <p className="text-gray max-w-[66ch] mb-7 leading-7">
+        I built this portfolio with Next.js, TypeScript and Tailwind CSS, and
+        animated the penguin in Three.js. Select a tool to explore the code or a
+        project walkthrough.
       </p>
       <dl className="border-b border-gray">
         {stack.map(([group, tools]) => (
@@ -87,7 +88,7 @@ export default function Skills() {
                       data-guide={guide}
                       data-source={skillSources[tool].href}
                       data-source-label={skillSources[tool].label}
-                      aria-label={tool + " — show explanation and GitHub link"}
+                      aria-label={tool + " — view project example on GitHub"}
                     >
                       <Mark icon={icon} />
                       {tool}
@@ -105,7 +106,7 @@ export default function Skills() {
         rel="noopener noreferrer"
         href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/skills/"
       >
-        All skills on LinkedIn ↗
+        View skills on LinkedIn ↗
       </a>
     </section>
   );

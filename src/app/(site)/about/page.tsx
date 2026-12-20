@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 const TITLE = "About - Aprameya Pattnaik";
 const DESC =
-  "I’m Aprameya Pattnaik, a software developer at Politikos. Here’s how I got started and what I work on now.";
+  "Aprameya Pattnaik’s background in computer science, open-source contributions and work on AI agents at Politikos.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -2,9 +2,10 @@ import localFont from "next/font/local";
 import type { Metadata } from "next";
 import "@fontsource-variable/manrope/index.css";
 import "./globals.css";
+import "./glass.css";
 
 import type { ReactNode } from "react";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
 
 // Give the hero image priority over fonts. The CSS requests only faces in use.
 const GeistSans = localFont({
@@ -21,19 +22,12 @@ const GeistMono = localFont({
   fallback: ["ui-monospace", "monospace"],
   preload: false,
 });
-const greeting = localFont({
-  src: "../../public/fonts/greeting.woff2",
-  variable: "--font-greeting",
-  weight: "400 700",
-  preload: false,
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://aprameya-portfolio.vercel.app"),
 
   title: "Aprameya Pattnaik",
   description:
-    "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+    "Aprameya Pattnaik is a software developer at Politikos who builds AI agents, retrieval systems and developer tools with Python and TypeScript.",
   alternates: {
     canonical: "https://aprameya-portfolio.vercel.app",
   },
@@ -41,7 +35,7 @@ export const metadata: Metadata = {
     url: "https://aprameya-portfolio.vercel.app",
     title: "Aprameya Pattnaik",
     description:
-      "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+      "Aprameya Pattnaik is a software developer at Politikos who builds AI agents, retrieval systems and developer tools with Python and TypeScript.",
     locale: "en_US",
     type: "website",
   },
@@ -49,7 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Aprameya Pattnaik",
     description:
-      "Aprameya Pattnaik, Software Developer at Politikos. I build AI agents, RAG systems and developer tools with Python and TypeScript.",
+      "Aprameya Pattnaik is a software developer at Politikos who builds AI agents, retrieval systems and developer tools with Python and TypeScript.",
   },
 
   authors: [
@@ -155,20 +149,7 @@ export default function RootLayout({
           name="msapplication-TileImage"
           content="/icons/favicon/ms-icon-144x144.png"
         />
-        <meta name="theme-color" content="#ffffff" />
-        <script
-          data-name="BMC-Widget"
-          data-cfasync="false"
-          src="https://www.cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-          data-id="Aprameya"
-          data-description="Support me on Buy me a coffee!"
-          data-message="Insufficient coffee"
-          data-color="#6246db"
-          data-position="Right"
-          data-x_margin="24"
-          data-y_margin="24"
-          defer
-        ></script>
+        <meta name="theme-color" content="#f8faff" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -177,6 +158,7 @@ export default function RootLayout({
                   var theme = localStorage.getItem('theme');
                   if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name=theme-color]').content = '#0f1317';
                   } else {
                     document.documentElement.classList.remove('dark');
                   }
@@ -187,12 +169,21 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${GeistSans.variable} ${GeistMono.variable} ${greeting.variable} antialiased overflow-x-hidden`}
+        className={`${GeistSans.variable} ${GeistMono.variable} antialiased overflow-x-hidden`}
       >
         <div className="bg-primary min-h-screen">{children}</div>
+        {/* Queue the page view now. Fetch analytics after the page has loaded. */}
+        <Script id="analytics-init">
+          {`window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-BHL50EQXC8');`}
+        </Script>
+        <Script
+          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtag/js?id=G-BHL50EQXC8"
+        />
       </body>
-
-      <GoogleAnalytics gaId="G-BHL50EQXC8" />
     </html>
   );
 }

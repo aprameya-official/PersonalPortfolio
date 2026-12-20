@@ -1,87 +1,94 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { LINK_LIST } from "./Header";
-import { useRouter } from "next/navigation";
 
-const NavMobile = ({ activeSection }: { activeSection: string }) => {
-  const [isOpenNav, setIsOpenNav] = useState(false);
-  const { push } = useRouter();
+export default function NavMobile({
+  activeSection,
+}: {
+  activeSection: string;
+}) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
 
-  const handleMobileNavigate = async (path?: string) => {
-    if (path) {
-      document.body.style.overflowY = "scroll";
-      push(path);
-      setIsOpenNav(false);
-    } else {
-      if (isOpenNav) {
-        setIsOpenNav(false);
-        document.body.style.overflowY = "scroll";
-      } else {
-        setIsOpenNav(true);
-        document.body.style.overflowY = "hidden";
-      }
-    }
-  };
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 1024px)");
+    const close = () => drawer.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
 
   return (
-    <nav className=" lg:hidden relative">
+    <nav className="lg:hidden" aria-label="Mobile navigation">
       <button
-        onClick={() => handleMobileNavigate()}
+        onClick={() => {
+          drawer.current?.showModal();
+          setOpen(true);
+        }}
         type="button"
         aria-label="Toggle navigation"
-        aria-expanded={isOpenNav}
-        className=" bg-space-cadet p-2 rounded z-50"
+        aria-haspopup="dialog"
+        aria-controls="mobile-navigation"
+        aria-expanded={open}
+        className="grid size-11 place-items-center"
       >
-        <div className="rounded  h-6 w-6 flex items-center justify-center">
-          <span
-            aria-hidden="true"
-            className={[
-              "block absolute h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
-              isOpenNav ? "-rotate-45" : "-translate-y-2",
-            ].join(" ")}
-          ></span>
-          <span
-            aria-hidden="true"
-            className={[
-              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
-              isOpenNav ? "opacity-0" : "",
-            ].join(" ")}
-          ></span>
-          <span
-            aria-hidden="true"
-            className={[
-              "block absolute  h-[1.5px] rounded w-[24px] transform-gpu  transition duration-500 ease-in-out bg-[#101C38] dark:bg-white",
-              isOpenNav ? "rotate-45" : "translate-y-2",
-            ].join(" ")}
-          ></span>
-        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+          <path
+            d="M2 8h20M8 16h14"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+        </svg>
       </button>
-      <div
-        hidden={!isOpenNav}
-        className={isOpenNav ? "mobile-drawer flex flex-col justify-center overflow-y-auto bg-primary fixed inset-0 top-[5rem] z-[50]" : undefined}
+      <dialog
+        id="mobile-navigation"
+        ref={drawer}
+        className="mobile-drawer"
+        aria-label="Portfolio sections"
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const box = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < box.left ||
+            event.clientX > box.right ||
+            event.clientY < box.top ||
+            event.clientY > box.bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
       >
+        <div className="drawer-heading">
+          <span>
+            ~/aprameya <b>❯</b> ls
+          </span>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => drawer.current?.close()}
+          >
+            ×
+          </button>
+        </div>
         <ul>
-          {LINK_LIST.map((x, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => handleMobileNavigate(x.linkTo)}
-                className={[
-                  "code-label px-4 py-4 block text-center w-full transition-colors duration-200",
-                  activeSection === x.linkTo.replace("/#", "")
-                    ? "text-accent font-bold"
-                    : "text-gray-500 dark:text-gray-300",
-                  "hover:text-accent",
-                ].join(" ")}
+          {LINK_LIST.map(({ title, linkTo }) => (
+            <li key={linkTo}>
+              <Link
+                href={linkTo}
+                aria-current={
+                  activeSection === linkTo.slice(2) ? "location" : undefined
+                }
+                onClick={() => drawer.current?.close()}
               >
-                <span className="text-accent">#</span>
-                {x.title}
-              </button>
+                <span aria-hidden>#</span>
+                {title}
+                <span aria-hidden>↗</span>
+              </Link>
             </li>
           ))}
         </ul>
-      </div>
+      </dialog>
     </nav>
   );
-};
-
-export default NavMobile;
+}

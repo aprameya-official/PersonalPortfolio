@@ -25,7 +25,7 @@ export const education = [
 export const credentials = [
   {
     topic: "Google Cybersecurity",
-    guide: "I learnt to spot threats and investigate security alerts.",
+    guide: "My task was to decide which alerts pointed to a threat.",
     title: "Google Cybersecurity Certificate",
     issuer: "Google Career Certificates",
     date: "Dec 2024",
@@ -42,7 +42,7 @@ export const credentials = [
   },
   {
     topic: "AWS Cloud Essentials",
-    guide: "I studied how compute, storage and networking fit together.",
+    guide: "This course tied storage and networking to AWS compute services.",
     title: "AWS Knowledge: Cloud Essentials",
     issuer: "Amazon Web Services",
     date: "Sep 2024",
@@ -50,7 +50,7 @@ export const credentials = [
   },
   {
     topic: "Mastercard",
-    guide: "I practised spotting phishing and planning security training.",
+    guide: "Which teams needed help spotting phishing? That was my brief.",
     title: "Mastercard’s Cybersecurity",
     issuer: "Forage",
     date: "Jul 2024",
@@ -58,7 +58,7 @@ export const credentials = [
   },
   {
     topic: "Manage Security Risks",
-    guide: "I learnt to match risks with security controls.",
+    guide: "For each risk, I chose a safeguard to address it.",
     title: "Play It Safe: Manage Security Risks",
     issuer: "Google Career Certificates",
     date: "Jul 2024",
@@ -66,7 +66,7 @@ export const credentials = [
   },
   {
     topic: "Security Foundations",
-    guide: "I explored what analysts do to protect systems and data.",
+    guide: "I studied how security analysts protect systems and data.",
     title: "Foundations of Cybersecurity",
     issuer: "Google Career Certificates",
     date: "Apr 2024",
@@ -74,7 +74,7 @@ export const credentials = [
   },
   {
     topic: "MERN Stack",
-    guide: "I connected a React interface to a Node API and MongoDB.",
+    guide: "My React app reached MongoDB through a Node.js API.",
     title: "Full Stack Web Development Course – MERN Stack",
     issuer: "Coding Shuttle",
     date: "Jan 2023",
@@ -82,7 +82,7 @@ export const credentials = [
   },
   {
     topic: "Java Data Structures",
-    guide: "I practised organising and searching data in Java.",
+    guide: "I used Java data structures to organise and search records.",
     title: "Data Structures in Java",
     issuer: "Coding Ninjas",
     date: "Sep 2021",
@@ -90,7 +90,7 @@ export const credentials = [
   },
   {
     topic: "Java Basics",
-    guide: "I started with loops, methods and problem solving.",
+    guide: "My early Java exercises covered loops and methods.",
     title: "Introduction to Java",
     issuer: "Coding Ninjas",
     date: "Aug 2021",
@@ -98,7 +98,7 @@ export const credentials = [
   },
   {
     topic: "Cisco Cybersecurity",
-    guide: "I studied network threats and how to protect data.",
+    guide: "I studied network threats and ways to protect data.",
     title: "Cybersecurity Essentials",
     issuer: "Cisco",
     date: "Jul 2021",

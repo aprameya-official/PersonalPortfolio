@@ -10,13 +10,13 @@ export default function contactFormValidation(
   if (!form.from_name.trim()) {
     errors.from_name = {
       error: "Enter your name.",
-      hint: "Who’s this from? Add your name here!",
+      hint: "What should I call you? Add your name here.",
     };
   }
   if (!email) {
     errors.from_email = {
-      error: "Enter your email.",
-      hint: "Where can I send a reply? Add your email!",
+      error: "Enter your email address.",
+      hint: "Where can I reply? Please add your email address.",
     };
   } else if (
     !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email) ||
@@ -25,14 +25,14 @@ export default function contactFormValidation(
     errors.from_email = {
       error: "Use an address like name@example.com.",
       hint: !email.includes("@")
-        ? "Psst… your email needs an @!"
-        : "Check that email! Try name@example.com.",
+        ? "Your email address is missing the @ symbol."
+        : "Check the address and domain, as in name@example.com.",
     };
   }
   if (!form.message.trim()) {
     errors.message = {
       error: "Enter a message.",
-      hint: "My envelope’s empty! Write a little note?",
+      hint: "Tell me a little about what you have in mind.",
     };
   }
   return errors;

@@ -1,4 +1,4 @@
-import { Img } from "@/components/elements";
+import Img from "@/components/elements/Img";
 
 export default function Hacktoberfest() {
   return (
@@ -15,22 +15,16 @@ export default function Hacktoberfest() {
             Open source · 2020 &amp; 2021
           </h3>
           <p className="text-gray">
-            I contributed to four projects in 2020. In 2021, maintainers merged
-            four of my pull requests, including Python changes for Dynamic
-            Portfolio and documentation for Flipkart Clone.
+            Hacktoberfest introduced me to working on a shared codebase. Over
+            two editions, I learned to read unfamiliar code, explain my
+            decisions and respond to feedback from maintainers.
           </p>
           <div className="flex flex-wrap gap-2 mt-5">
             <a
               className="action compact"
-              href="https://github.com/ArshadAman/dynamic_portfolio/pull/8"
+              href="https://github.com/aprameya-official"
             >
-              Dynamic Portfolio ↗
-            </a>
-            <a
-              className="action compact"
-              href="https://github.com/ArshadAman/FlipkartClone/pull/2"
-            >
-              Flipkart Clone ↗
+              GitHub profile ↗
             </a>
             <a className="action compact" href="https://dev.to/apremeya">
               DEV profile ↗
@@ -40,9 +34,10 @@ export default function Hacktoberfest() {
         <a href="https://dev.to/apremeya">
           <Img
             src="/images/hacktoberfest.webp"
-            width="1595"
-            height="790"
-            className="w-full h-auto border border-gray"
+            width="1440"
+            height="714"
+            previewSizes="(min-width: 1024px) 400px, (min-width: 768px) 738px, calc(100vw - 30px)"
+            className="w-full h-auto rounded-2xl"
             alt="Aprameya Pattnaik’s DEV profile with Hacktoberfest completion years and community badges"
           />
         </a>
