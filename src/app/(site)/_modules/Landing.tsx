@@ -19,8 +19,9 @@ export default function Landing({ contact }: { contact: ContactCue }) {
           Software Developer at <span className="text-accent">Politikos</span>
         </h2>
         <p>
-          I build AI agents that search a team’s documents and show the sources
-          behind each answer. I work in Python and TypeScript.
+          I work with business and engineering teams to build AI agents and
+          retrieval-augmented generation (RAG) systems tailored to each
+          client’s workflows.
         </p>
         <div className="hero-actions">
           <a href="/#projects" className="action primary">

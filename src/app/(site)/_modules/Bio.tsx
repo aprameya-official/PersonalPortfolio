@@ -4,20 +4,20 @@ export default function Bio({ extended = false }: { extended?: boolean }) {
       {extended ? (
         <>
           <p>
-            I’m Aprameya Pattnaik, a software developer at Politikos. I work
-            with clients to identify where their teams spend time looking for
-            information and build AI agents around those workflows.
+            I’m a software developer at Politikos. My work starts with
+            understanding how a client’s team operates and what they need
+            an AI agent to do. I work with colleagues across disciplines to
+            integrate those agents into the client’s applications.
           </p>
           <p>
-            My work involves retrieval-augmented generation (RAG). I build
-            services that find passages relevant to a question and pass them to
-            a language model as context for its answer.
+            I also implement retrieval-augmented generation (RAG) systems.
+            These systems give a language model relevant information from
+            the business to use when generating a response.
           </p>
           <p>
-            I’m especially interested in what happens when two sources disagree.
-            That’s a design problem as much as an engineering one. I want the
-            person reading an answer to see the evidence and know when to
-            question it.
+            I’m particularly interested in how to set safe limits on what an
+            agent can do and how to keep applications responsive as more
+            people use them.
           </p>
         </>
       ) : (
@@ -28,9 +28,9 @@ export default function Bio({ extended = false }: { extended?: boolean }) {
           </p>
           <p>
             I studied Computer Science Engineering at Siksha ‘O’ Anusandhan
-            University in Bhubaneswar. Today, I work across backend services and
-            interface design, with a particular interest in how people verify
-            answers from AI systems.
+            University in Bhubaneswar. Today, I use Python and TypeScript to
+            build web applications and developer tools. I enjoy designing the
+            interface as much as writing the services behind it.
           </p>
           <p>
             I learn best by building with unfamiliar tools and working with

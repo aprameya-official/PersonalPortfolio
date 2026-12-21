@@ -5,8 +5,8 @@ import SectionReveal from "../../_modules/SectionReveal";
 const milestones = [
   [
     "Aug 2026 – Present",
-    "Software Developer · Politikos",
-    "I work with engineering and business teams to integrate AI agents and document search into client applications.",
+    "Software Developer · Politikos · Full-time",
+    "I develop AI agents for specific client requirements and implement RAG systems to improve day-to-day operations.",
   ],
   [
     "2021 – 2025",
@@ -15,8 +15,8 @@ const milestones = [
   ],
   [
     "Jul – Aug 2024",
-    "Mastercard cybersecurity simulation · Forage",
-    "I assessed phishing risks and identified which teams would benefit most from additional security training.",
+    "Mastercard Cybersecurity Virtual Experience Program · Forage",
+    "In this simulation, I reported phishing threats, identified gaps in security awareness and put training in place for the teams that needed it most.",
   ],
   [
     "2020 & 2021",

@@ -9,7 +9,7 @@ const pages = {
   "/": {
     title: "Aprameya Pattnaik",
     description:
-      "Aprameya Pattnaik is a software developer at Politikos who builds AI agents, retrieval systems and developer tools with Python and TypeScript.",
+      "Aprameya Pattnaik is a software developer at Politikos. He builds AI agents and retrieval-augmented generation (RAG) systems for client operations.",
   },
   "/about": about,
   "/projects": projects,
