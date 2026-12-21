@@ -34,7 +34,7 @@ for (const path of paths) {
     .replace("<!--portfolio-->", () => markup)
     .replace("<!--preview-->", () => home ? preview : "")
     .replace("<!--critical-->", () => home
-      ? `<link rel="modulepreload" fetchpriority="low" href="/${scene.fileName}">`
+      ? `<link rel="modulepreload" href="/${scene.fileName}">`
       : "")
     .replace(/<link rel="stylesheet"[^>]*>/, (link) =>
       home ? `<style>${css}</style>` : link,

@@ -77,8 +77,18 @@
           tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-BHL50EQXC8';
           document.head.appendChild(tag);
         }
-        if (window.requestIdleCallback) requestIdleCallback(loadAnalytics, {timeout: 3000});
-        else setTimeout(loadAnalytics, 0);
+        function schedule() {
+          if (observer) observer.disconnect();
+          clearTimeout(deadline);
+          if (window.requestIdleCallback) requestIdleCallback(loadAnalytics, {timeout: 3000});
+          else setTimeout(loadAnalytics, 0);
+        }
+        var penguin = document.querySelector('.penguin');
+        if (!penguin || penguin.hasAttribute('data-rendered')) return schedule();
+        // Let the 3D scene finish first. Analytics still works without WebGL.
+        var observer = new MutationObserver(schedule);
+        observer.observe(penguin, {attributes: true, attributeFilter: ['data-rendered']});
+        var deadline = setTimeout(schedule, 4000);
       }, {once: true});
     </script>
   </body>

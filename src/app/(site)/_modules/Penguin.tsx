@@ -272,8 +272,9 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
       window.removeEventListener("scroll", onScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    const fur = prepareFur(controller.signal);
-    import("./penguinScene")
+    const scene = import("./penguinScene");
+    const fur = prepareFur(controller.signal, scene);
+    scene
       .then(async ({ mountPenguin }) => {
         await afterFirstPaint();
         if (
