@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postbuild": "node scripts/preload-scene.mjs"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.1",

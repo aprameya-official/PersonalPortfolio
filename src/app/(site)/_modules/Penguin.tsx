@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 
 import type { ContactCue } from "./Contacts";
 import { usePortfolioGuide } from "./usePortfolioGuide";
+import { prepareFur } from "./prepareFur";
 import { PenguinSpeech } from "./PenguinSpeech";
 import styles from "./Guide.module.css";
 
@@ -214,7 +215,24 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     return () => observer.disconnect();
   }, [ready]);
   useEffect(() => {
-    const started = performance.now();
+    // The sleeping poster can be visible long before hydration on a cold load.
+    // Count that time once and start its sleep effects while WebGL prepares.
+    const pet = button.current;
+    const image = pet?.querySelector("picture img");
+    let started: number | undefined;
+    function startNap() {
+      if (!pet || !(image instanceof HTMLImageElement) || !image.naturalWidth)
+        return;
+      const load = performance.getEntriesByName(image.currentSrc, "resource")[0];
+      const paint = performance.getEntriesByName("first-contentful-paint")[0];
+      started =
+        load && paint
+          ? Math.max(load.startTime + load.duration, paint.startTime)
+          : performance.now();
+      pet.dataset.napping = "";
+    }
+    if (image instanceof HTMLImageElement && image.complete) startNap();
+    else image?.addEventListener("load", startNap, { once: true });
     // A failed or stalled GPU should never leave the sleeping poster up forever.
     const timeout = window.setTimeout(noGraphics, 10000);
     const skip = () => setAsleep(false);
@@ -239,6 +257,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
       window.removeEventListener("scroll", onScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    const fur = prepareFur(controller.signal);
     import("./penguinScene")
       .then(async ({ mountPenguin }) => {
         // Keep the first paint free of synchronous GPU startup. A frame
@@ -257,7 +276,8 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             button.current,
             speech,
             controller.signal,
-            started,
+            fur,
+            started ?? performance.now(),
             () => {
               window.clearTimeout(timeout);
               if (!controller.signal.aborted) setReady(true);
@@ -276,6 +296,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(timeout);
+      image?.removeEventListener("load", startNap);
       controller.abort();
       dispose?.();
     };

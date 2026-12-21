@@ -1,3 +1,4 @@
+import type { Fur } from "./penguinFur";
 import type { SpeechClock } from "./PenguinSpeech";
 import { createPicker, type TouchZone } from "./penguinTouch";
 import { createRocket, highFiveFlash, keepsakes } from "./penguinAccessories";
@@ -11,6 +12,7 @@ export async function mountPenguin(
   button: HTMLButtonElement,
   speech: SpeechClock,
   signal: AbortSignal,
+  fur: Promise<Fur | undefined>,
   started: number,
   onFirstFrame: () => void,
   onAwake: () => void,
@@ -19,7 +21,9 @@ export async function mountPenguin(
 ) {
   await yieldToPage();
   signal.throwIfAborted();
-  const model = await createPenguin();
+  const prepared = await fur;
+  signal.throwIfAborted();
+  const model = await createPenguin(prepared);
   signal.throwIfAborted();
   await yieldToPage();
   signal.throwIfAborted();
@@ -244,19 +248,39 @@ export async function mountPenguin(
     crouch = 0,
     hatScale = 1;
   const damp = T.MathUtils.damp;
+  let finishStroke = 0;
+  let stroked = false;
   function press(event: PointerEvent) {
+    if (!event.isPrimary) return;
+    window.clearTimeout(finishStroke);
+    stroked = false;
     pending = pick(event);
     heldSince = performance.now();
     pressX = event.clientX;
     pressY = event.clientY;
     pull = 0;
     stroke = 0;
-    if (event.pointerType === "touch") pointer = undefined;
+    if (event.pointerType === "touch" && !motion.matches) {
+      pointer = { x: event.clientX, y: event.clientY };
+      pointerAt = time;
+    }
     if (pending === "left" || pending === "right")
       button.setPointerCapture(event.pointerId);
     pressed = true;
   }
-  function release() {
+  function release(event: PointerEvent) {
+    if (!event.isPrimary) return;
+    if (event.type === "pointercancel") {
+      pending = undefined;
+      pointer = undefined;
+      stroked = false;
+    } else if (pressed && stroked && pending) {
+      // A horizontal stroke can suppress the browser's tap. Let a native
+      // click consume the gesture first, then finish it just once.
+      finishStroke = window.setTimeout(() => {
+        if (pending && stroked && !pressed) button.click();
+      }, 50);
+    }
     pressed = false;
   }
 
@@ -433,14 +457,20 @@ export async function mountPenguin(
       const print = document.createElement("i");
       print.setAttribute("aria-hidden", "true");
       print.className = "paw-print";
-      print.style.left =
-        (pose.dataset.pathX
-          ? x - (pose.parentElement?.getBoundingClientRect().left ?? 0)
-          : 0) + "px";
+      const mobile = pose.parentElement?.hasAttribute("data-guiding");
+      const bounds = mobile
+        ? null
+        : pose.parentElement?.getBoundingClientRect();
+      if (mobile) {
+        print.style.position = "fixed";
+        print.style.zIndex = "29";
+        print.style.scale = "0.7";
+      }
+      print.style.left = x - (bounds?.left ?? 0) + "px";
       print.style.top =
-        Number(pose.dataset.pathY) -
+        y -
         scrollY -
-        (pose.parentElement?.getBoundingClientRect().top ?? 0) -
+        (bounds?.top ?? 0) -
         unit * 0.059 +
         (lastStep % 2 ? 4 : -4) +
         "px";
@@ -1167,7 +1197,10 @@ export async function mountPenguin(
     }
     // The randomized strands are evenly distributed. Skip subpixel
     // detail in the smaller section guide, keeping full detail in the hero.
-    const density = home ? 1 : Math.min(1, Math.max(0.35, canvasWidth / 480));
+    const detailWidth = pose?.parentElement?.hasAttribute("data-guiding")
+      ? canvas.width
+      : canvasWidth;
+    const density = home ? 1 : Math.min(1, Math.max(0.35, detailWidth / 480));
     const fraction = walking ? Math.min(density, 1 / 3) : density;
     for (const coat of coats) {
       const vertices = coat.attributes.position.count;
@@ -1223,19 +1256,33 @@ export async function mountPenguin(
   refresh();
   resize.observe(button);
   function track(e: PointerEvent) {
-    if (pressed && e.isPrimary && (pending === "left" || pending === "right"))
+    if (!e.isPrimary) return;
+    const horizontal = e.clientX - pressX;
+    const flipper = pending === "left" || pending === "right";
+    if (
+      pressed &&
+      e.pointerType === "touch" &&
+      (pending === "head" || flipper) &&
+      Math.abs(horizontal) > 12 &&
+      Math.abs(horizontal) > Math.abs(e.clientY - pressY)
+    )
+      stroked = true;
+    if (pressed && flipper)
       pull = T.MathUtils.clamp(
-        (e.clientY - pressY) / (0.18 * canvasWidth),
+        (stroked ? -Math.abs(horizontal) : e.clientY - pressY) /
+          (0.18 * canvasWidth),
         -1,
         1,
       );
-    if (pressed && pending === "head" && e.isPrimary)
+    if (pressed && pending === "head")
       stroke = T.MathUtils.clamp(
         (e.clientX - pressX) / (0.16 * canvasWidth),
         -1,
         1,
       );
-    if (e.pointerType === "touch" || motion.matches) return;
+    // A touch has no hover phase. Follow the fingertip during a stroke
+    // and let native vertical pans cancel the gesture.
+    if (motion.matches) return;
     pointer = { x: e.clientX, y: e.clientY };
     pointerAt = time;
   }
@@ -1253,8 +1300,10 @@ export async function mountPenguin(
     wake(false);
     window.clearTimeout(resetPose);
     preview = false;
-    const zone = event.detail ? pending : undefined;
+    const rubbed = stroked;
+    const zone = event.detail || rubbed ? pending : undefined;
     pending = undefined;
+    stroked = false;
     // The offered high five remains a direct tap on that flipper.
     if (
       zone &&
@@ -1268,7 +1317,9 @@ export async function mountPenguin(
       touch = zone;
       const now = performance.now();
       excited = lastZone === zone && now - touchedAt < 2400;
-      shake = (zone === "left" || zone === "right") && now - heldSince >= 380;
+      shake =
+        (zone === "left" || zone === "right") &&
+        (rubbed || now - heldSince >= 380);
       both =
         !shake &&
         now - touchedAt < 2200 &&
@@ -1277,7 +1328,7 @@ export async function mountPenguin(
       lastZone = shake ? undefined : zone;
       touchedAt = now;
       greeting = -10000;
-      cuddled = zone === "head" && now - heldSince >= 480;
+      cuddled = zone === "head" && (rubbed || now - heldSince >= 480);
       if (!motion.matches && (zone === "belly" || zone === "head"))
         velocity += 0.68;
       button.dataset.touch = cuddled
@@ -1320,6 +1371,7 @@ export async function mountPenguin(
   return () => {
     cancelAnimationFrame(frame);
     window.clearTimeout(resetPose);
+    window.clearTimeout(finishStroke);
     button.removeEventListener("cancel-dance", cancelDance);
     document.removeEventListener("visibilitychange", refresh);
     window.removeEventListener("pageshow", refresh);

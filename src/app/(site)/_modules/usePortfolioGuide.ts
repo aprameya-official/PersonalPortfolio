@@ -121,6 +121,10 @@ export function usePortfolioGuide(correction?: string) {
       }
     };
     document.addEventListener("click", prepareJump, true);
+    // Touch scrolling can end anywhere along a crossing. Finish the last
+    // steps to a readable stop, then wait for fresh travel before leaving.
+    let settleTimer = 0;
+    let settledAt: number | null = null;
     let selectedIndex = -1;
     function cardAt(target: EventTarget | null) {
       return target instanceof Element
@@ -211,6 +215,14 @@ export function usePortfolioGuide(correction?: string) {
     story.addEventListener("focusout", focus);
     document.addEventListener("click", tap);
     document.addEventListener("keydown", dismiss);
+    // The iOS keyboard can resize only the visual viewport. Reposition the
+    // active field once after focus or a resize, never on a manual scroll.
+    const visual = window.visualViewport;
+    let revealField = false;
+    function viewportChanged() {
+      revealField = true;
+      queue();
+    }
     // Keep one canvas mounted from the hero through the final section.
     function draw(now: number) {
       if (!anchor || !pet) return;
@@ -221,10 +233,31 @@ export function usePortfolioGuide(correction?: string) {
       const origin = anchor.getBoundingClientRect();
       const viewport = document.documentElement.clientWidth;
       const narrow = viewport < 1024;
+      const focused =
+        narrow &&
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement.matches("#contacts input, #contacts textarea")
+          ? document.activeElement
+          : null;
+      const screenHeight =
+        focused && visual && visual.scale === 1 ? visual.height : innerHeight;
+      const typing =
+        !!focused && (screenHeight < 540 || innerHeight - screenHeight > 110);
+      const offset = typing ? (visual?.offsetTop ?? 0) : 0;
+      const landscape = narrow && viewport >= 600 && innerHeight <= 540;
+      const compact = landscape || typing;
+      const topInset = offset + (compact ? 10 : 80);
+      const toolbar = landscape && !typing ? 222 : 0;
       const w = narrow
-        ? Math.min(204, viewport * 0.435, Math.max(124, innerHeight * 0.32))
+        ? Math.min(224, viewport * 0.46, Math.max(132, screenHeight * 0.32))
         : Math.min(330, viewport * 0.235);
       const h = w * 0.8;
+      // Pin the top of the model and follow the dance button with its feet.
+      // The phone hero remains fully interactive until the button scrolls out.
+      const tuck = narrow ? Math.max(0, origin.height - h) : 0;
+      const tucked = Math.min(tuck, Math.max(0, 80 - origin.top));
+      const homeWidth =
+        tucked === tuck && tuck > 0 ? w : origin.width - tucked / 0.8;
       const lane = innerHeight * 0.55;
       const destination = Math.max(
         0,
@@ -235,18 +268,19 @@ export function usePortfolioGuide(correction?: string) {
       const crossing = top.map((y, i) => {
         const end = Math.min(
           destination,
-          y - (narrow ? 112 + h : Math.min(276, innerHeight * 0.34)),
+          y - (narrow ? topInset + 32 + h : Math.min(276, innerHeight * 0.34)),
         );
-        // On phones, start shrinking while the full character is still
-        // visible. Otherwise it scrolls behind the header before it turns.
-        const length =
-          narrow && i === 0
-            ? end - Math.max(0, origin.top + scroll - 80)
-            : Math.min(
-                i === 0 ? 520 : 420,
-                innerHeight * 0.52,
-                i === 0 ? end : (y - top[i - 1]) * 0.78,
-              );
+        // The phone hero reaches the sticky header before the next section
+        // comes into view. Dock within the space freed by shrinking it.
+        if (narrow && i === 0) {
+          const start = Math.max(0, origin.top + scroll - 80) + tuck;
+          return clamp((scroll - start) / 72);
+        }
+        const length = Math.min(
+          i === 0 ? 520 : 420,
+          innerHeight * 0.52,
+          i === 0 ? end : (y - top[i - 1]) * 0.78,
+        );
         return clamp((scroll - end + length) / Math.max(1, length));
       });
       // Scroll position is the playhead. Each section has a plateau
@@ -255,18 +289,36 @@ export function usePortfolioGuide(correction?: string) {
       if (delta && selected && !selected.contains(document.activeElement))
         select(null);
       const card = selected?.getBoundingClientRect();
-      const guideTop = narrow ? 80 + h : 80;
+      const guideTop = narrow ? topInset + h : 80;
+      const screenBottom = offset + screenHeight;
+      if (revealField && focused && typing) {
+        const fieldRect = focused.getBoundingClientRect();
+        const space = screenHeight < 290 ? offset : guideTop + 6;
+        // Include the label above and leave a line for validation below.
+        const label = Math.min(
+          34,
+          Math.max(0, screenBottom - space - fieldRect.height - 12),
+        );
+        const shift = Math.min(
+          fieldRect.top - space - label,
+          Math.max(0, fieldRect.bottom - screenBottom + 48),
+        );
+        if (Math.abs(shift) > 1) {
+          window.scrollBy({ top: shift, behavior: "instant" });
+        }
+      }
+      revealField = false;
       if (card && (card.bottom <= guideTop || card.top >= innerHeight))
         select(null);
       // A visible form correction uses the same gaze and flipper target
       // as a project card, without pinning the guide when scrolling away.
       const input = field.current?.getBoundingClientRect();
       const correctionBox =
-        input && input.bottom > guideTop && input.top < innerHeight
+        input && input.bottom > guideTop && input.top < screenBottom
           ? input
           : null;
       const explaining = (selected && card) || correctionBox;
-      const target =
+      let target =
         selected && card
           ? selectedIndex
           : correctionBox
@@ -276,6 +328,33 @@ export function usePortfolioGuide(correction?: string) {
               : next -
                 1 +
                 (reduce.matches ? Math.round(crossing[next]) : crossing[next]);
+      if (
+        narrow &&
+        !explaining &&
+        !reduce.matches &&
+        next >= 0 &&
+        crossing[next] > 0
+      ) {
+        const progress = crossing[next];
+        const landing = next === 0 || progress >= 0.5 ? next : next - 1;
+        if (settledAt === landing) {
+          target = landing;
+        } else {
+          settledAt = null;
+          if (delta || !settleTimer) {
+            window.clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(() => {
+              settleTimer = 0;
+              settledAt = landing;
+              queue();
+            }, 105);
+          }
+        }
+      } else {
+        window.clearTimeout(settleTimer);
+        settleTimer = 0;
+        settledAt = null;
+      }
       // Filter wheel impulses in section space. Snap on deep links, large
       // jumps and focus changes so the guide never walks through skipped text.
       const previous = position;
@@ -288,7 +367,7 @@ export function usePortfolioGuide(correction?: string) {
       const dt = Math.min(32, Math.max(1, now - previousFrame));
       // A wheel tick can cover a quarter of the crossing in one event.
       // Limit catch-up speed to keep the walk readable at low frame rates.
-      const blend = 1 - Math.exp(-dt / (narrow ? 78 : 100));
+      const blend = 1 - Math.exp(-dt / (narrow ? 57 : 100));
       previousFrame = now;
       previousWidth = viewport;
       position =
@@ -296,7 +375,10 @@ export function usePortfolioGuide(correction?: string) {
           ? target
           : previous +
             Math.sign(target - previous) *
-              Math.min(Math.abs(target - previous) * blend, dt / 580);
+              Math.min(
+                Math.abs(target - previous) * blend,
+                dt / (narrow ? 400 : 580),
+              );
       if (position !== target) queue();
       const route = position;
       const chapter = Math.floor(route);
@@ -306,20 +388,20 @@ export function usePortfolioGuide(correction?: string) {
       const place = (n: number) => {
         if (n < 0)
           return {
-            x: origin.left,
-            y: origin.top + scrollY,
-            width: origin.width,
+            x: origin.left + (origin.width - homeWidth) / 2,
+            y: origin.top + scroll + tucked,
+            width: homeWidth,
           };
         const r = rects[n];
         const x = narrow
           ? side(n) > 0
             ? 4
-            : viewport - w - 4
+            : viewport - toolbar - w - 4
           : side(n) > 0
             ? r.left - w - 14
             : r.right + 14;
         const y = narrow
-          ? scrollY + 80
+          ? scrollY + topInset
           : Math.min(
               top[n] + r.height - h - 2,
               Math.max(top[n] + 115, scroll + lane - h * 0.34),
@@ -329,7 +411,8 @@ export function usePortfolioGuide(correction?: string) {
       const from = place(chapter),
         to = place(inTransit ? i : chapter);
       const f = route - chapter;
-      const ramp = ease(clamp(f / (narrow && i === 0 ? 0.52 : 0.25)));
+      const docking = narrow && i === 0 && inTransit;
+      const ramp = docking ? f : ease(clamp(f / 0.25));
       const land = ease(clamp((f - 0.75) / 0.25));
       const width = mix(from.width, to.width, ramp);
       // Keep the ground level between the margins. Round the corners
@@ -344,8 +427,9 @@ export function usePortfolioGuide(correction?: string) {
         (1 - edge);
       const center = mix(from.x + from.width / 2, to.x + to.width / 2, along);
       const x = center - width / 2;
-      const bridge = narrow ? scrollY + 80 : top[i] - h * 0.96 - 17;
+      const bridge = narrow ? scrollY + topInset : top[i] - h * 0.96 - 17;
       let y = inTransit ? mix(mix(from.y, bridge, ramp), to.y, land) : from.y;
+      if (docking) y = Math.max(bridge, y);
       if (explaining) {
         // Aim at the visible part, even for a tall, partially clipped card.
         if (!narrow)
@@ -358,7 +442,7 @@ export function usePortfolioGuide(correction?: string) {
         const targetX = explaining.left + explaining.width / 2;
         const targetY =
           (Math.max(guideTop, explaining.top) +
-            Math.min(innerHeight, explaining.bottom)) /
+            Math.min(screenBottom, explaining.bottom)) /
           2;
         pet.dataset.aimX = String(targetX - center);
         pet.dataset.aimY = String(targetY - (y - scroll + width * 0.52));
@@ -408,12 +492,38 @@ export function usePortfolioGuide(correction?: string) {
         if (!inTransit)
           pet.querySelector("button")?.dispatchEvent(new Event("guide-stop"));
       }
+      // Keep the frosted reading area stationary. It must not move or scale
+      // with the character, especially on iOS during a direction change.
+      const guiding = narrow && current >= 0;
+      anchor.toggleAttribute("data-guiding", guiding);
+      anchor.toggleAttribute("data-compact", guiding && compact);
+      anchor.toggleAttribute("data-editing", guiding && typing);
+      anchor.toggleAttribute(
+        "data-cramped",
+        guiding && typing && screenHeight < 290,
+      );
+      if (guiding) {
+        anchor.style.setProperty("--guide-height", guideTop + 6 + "px");
+        anchor.style.setProperty("--toolbar", toolbar + "px");
+      }
+      pet.toggleAttribute(
+        "data-tucked",
+        narrow && current < 0 && origin.top < 132,
+      );
       if (current < 0) {
-        pet.style.removeProperty("transform");
+        if (tucked) {
+          const offset = (origin.width - homeWidth) / 2;
+          pet.style.transform = `translate3d(${offset}px,${tucked}px,0) scale(${homeWidth / origin.width})`;
+        } else {
+          pet.style.removeProperty("transform");
+        }
         pet.style.removeProperty("width");
       } else {
-        pet.style.width = w + "px";
-        const scale = width / w;
+        // Downsample the full hero canvas during the approach. Never
+        // stretch a small buffer or reallocate it on every scroll frame.
+        const bufferWidth = docking && width > w ? origin.width : w;
+        pet.style.width = bufferWidth + "px";
+        const scale = width / bufferWidth;
         // Use viewport coordinates throughout the walk. Otherwise a wheel
         // tick moves the parent first and the guide snaps back a frame later.
         pet.style.transform = `translate3d(${x}px,${y - scroll}px,0) scale(${scale})`;
@@ -424,7 +534,7 @@ export function usePortfolioGuide(correction?: string) {
       pet.dataset.pathY = String(y + width * 0.8);
       pet.toggleAttribute(
         "data-trail",
-        inTransit && !narrow && f > 0.16 && f < 0.84,
+        inTransit && !docking && f > 0.16 && f < 0.84,
       );
     }
     function queue() {
@@ -437,10 +547,15 @@ export function usePortfolioGuide(correction?: string) {
     sections.forEach((s) => observer.observe(s));
     queue();
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+    window.addEventListener("resize", viewportChanged);
+    visual?.addEventListener("resize", viewportChanged);
+    visual?.addEventListener("scroll", queue);
+    story.addEventListener("focusin", viewportChanged);
+    story.addEventListener("focusout", queue);
     reduce.addEventListener("change", queue);
     return () => {
       window.clearTimeout(hoverTimer);
+      window.clearTimeout(settleTimer);
       document.removeEventListener("click", prepareJump, true);
       story.removeAttribute("data-measuring");
       story.removeEventListener("pointermove", hover);
@@ -454,7 +569,11 @@ export function usePortfolioGuide(correction?: string) {
       redraw.current = null;
       observer.disconnect();
       window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      window.removeEventListener("resize", viewportChanged);
+      visual?.removeEventListener("resize", viewportChanged);
+      visual?.removeEventListener("scroll", queue);
+      story.removeEventListener("focusin", viewportChanged);
+      story.removeEventListener("focusout", queue);
       reduce.removeEventListener("change", queue);
     };
   }, []);

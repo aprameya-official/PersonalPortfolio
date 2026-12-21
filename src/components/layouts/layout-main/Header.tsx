@@ -72,17 +72,18 @@ const Header = () => {
     let observer: IntersectionObserver;
     function watch() {
       observer?.disconnect();
+      const landscape = innerWidth >= 600 && innerHeight <= 540;
       const line = Math.min(
         innerHeight - 1,
         Math.round(
           Math.max(
             innerHeight * 0.35,
             innerWidth < 1024
-              ? 112 +
+              ? (landscape ? 42 : 112) +
                   Math.min(
-                    164,
-                    innerWidth * 0.35,
-                    Math.max(100, innerHeight * 0.256),
+                    180,
+                    innerWidth * 0.368,
+                    Math.max(106, innerHeight * 0.256),
                   )
               : 96,
           ),

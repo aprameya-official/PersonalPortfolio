@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Only fetch the full Latin faces for characters outside the UI subsets. */
+@font-face {
+  font-family: "Geist Extended";
+  src: url("../../public/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+00A0-024F, U+02B0-036F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
+}
+@font-face {
+  font-family: "Geist Mono Extended";
+  src: url("../../public/fonts/GeistMono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+00A0-024F, U+02B0-036F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
+}
+@font-face {
+  font-family: "Manrope Variable";
+  src: url("../../public/fonts/Manrope-ui.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00A1, U+00A9, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2191, U+2193;
+}
+
 :root {
   color-scheme: light;
   --surface: 246 248 252;
@@ -1093,6 +1116,21 @@ body {
   }
 }
 @media (max-width: 1023px) {
+  .penguin {
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .portfolio-surface:has([data-compact]) .site-header {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  #contacts form :is(input, textarea) {
+    /* Avoid automatic zoom on focus in iOS Safari. */
+    font-size: 16px;
+  }
   .portfolio-story {
     gap: clamp(72px, 10vw, 96px);
     padding: 36px 0 64px;
@@ -1100,13 +1138,29 @@ body {
   .portfolio-story > section {
     width: 100%;
     min-height: 0;
-    scroll-margin-top: calc(100px + min(35vw, 164px, max(100px, 25.6vh)));
+    scroll-margin-top: calc(100px + min(36.8vw, 180px, max(106px, 25.6vh)));
   }
   html:has(.portfolio-story) {
     scroll-padding-top: 0;
   }
   :is(.portfolio-story, .hero-copy) :is(input, textarea, button, a) {
-    scroll-margin-top: calc(100px + min(35vw, 164px, max(100px, 25.6vh)));
+    scroll-margin-top: calc(100px + min(36.8vw, 180px, max(106px, 25.6vh)));
+  }
+}
+
+/* In landscape the header controls share the penguin's row. */
+@media (min-width: 600px) and (max-width: 1023px) and (max-height: 540px) {
+  .portfolio-surface:has([data-compact]):not(:has([data-editing])) .header-tools {
+    visibility: visible;
+    pointer-events: auto;
+    position: fixed;
+    top: 34px;
+    right: 16px;
+  }
+  .portfolio-story > section,
+  .portfolio-story :is(input, textarea, button, a),
+  #certifications {
+    scroll-margin-top: calc(30px + max(106px, 25.6vh));
   }
 }
 
@@ -1141,7 +1195,7 @@ body {
 }
 @media (max-width: 1023px) {
   #certifications {
-    scroll-margin-top: calc(88px + min(35vw, 164px));
+    scroll-margin-top: calc(88px + min(36.8vw, 180px, max(106px, 25.6vh)));
   }
 }
 
@@ -1698,7 +1752,7 @@ body:has(dialog[open]) {
 }
 .sleep-notes > i::before { content: "z"; }
 .sleep-notes > i:nth-child(3)::before { content: "Z"; }
-[data-rendered] .sleep-notes > i {
+:is([data-napping], [data-rendered]) .sleep-notes > i {
   animation: drift-up 2.35s ease-in-out both;
 }
 .sleep-notes > i:nth-child(2) {

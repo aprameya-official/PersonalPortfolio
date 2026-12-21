@@ -9,17 +9,18 @@ import Script from "next/script";
 
 // Give the hero image priority over fonts. The CSS requests only faces in use.
 const GeistSans = localFont({
-  src: "../../public/fonts/Geist-latin.woff2",
+  src: "../../public/fonts/Geist-ui.woff2",
   variable: "--font-geist-sans",
+  fallback: ["Geist Extended", "sans-serif"],
   weight: "100 900",
   preload: false,
 });
 const GeistMono = localFont({
-  src: "../../public/fonts/GeistMono-latin.woff2",
+  src: "../../public/fonts/GeistMono-ui.woff2",
   variable: "--font-geist-mono",
   weight: "100 900",
   adjustFontFallback: false,
-  fallback: ["ui-monospace", "monospace"],
+  fallback: ["Geist Mono Extended", "ui-monospace", "monospace"],
   preload: false,
 });
 export const metadata: Metadata = {

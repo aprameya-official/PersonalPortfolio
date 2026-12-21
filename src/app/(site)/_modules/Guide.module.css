@@ -19,6 +19,11 @@
 .guide[data-crossing] .caption {
   visibility: hidden;
 }
+/* Keep the comic bubble out of the sticky navigation as the hero folds. */
+.guide[data-tucked] :global(.sleep-notes),
+.guide[data-tucked] :global(.greeting) {
+  visibility: hidden;
+}
 
 .caption {
   position: absolute;
@@ -146,11 +151,13 @@
   .guide[data-chapter]:not([data-chapter="home"]) {
     touch-action: pan-y pinch-zoom;
   }
-  .guide[data-chapter]:not([data-chapter="home"])::before {
+  .slot[data-guiding]::before {
     content: "";
-    position: absolute;
-    inset: -85px -100vw -6px;
-    box-shadow: 0 8px 14px -12px var(--glass-shadow);
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--guide-height);
+    z-index: 29;
+    box-shadow: 0 10px 18px -14px var(--glass-shadow);
     background: rgb(var(--surface));
     /* Blank space in the guide must not activate obscured links. */
     pointer-events: auto;
@@ -158,7 +165,7 @@
 
   @media (prefers-reduced-transparency: no-preference) {
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-      .guide[data-chapter]:not([data-chapter="home"])::before {
+      .slot[data-guiding]::before {
         background: rgb(var(--surface) / 0.76);
         -webkit-backdrop-filter: blur(18px) saturate(135%);
         backdrop-filter: blur(18px) saturate(135%);
@@ -166,19 +173,30 @@
       }
     }
   }
+  .slot[data-cramped]::before,
+  .slot[data-cramped] .guide {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .slot[data-editing] .words a {
+    display: none;
+  }
+  .slot[data-compact] .words {
+    padding-block: 1px;
+  }
   .words {
-    padding: 6px 25px 4px 6px;
+    padding: 6px 30px 4px 6px;
     transform-origin: left center;
   }
   .guide[data-side="right"] .words {
-    padding: 6px 6px 4px 25px;
+    padding: 6px 6px 4px 30px;
     transform-origin: right center;
   }
   .caption {
     top: 50%;
     bottom: auto;
     left: 100%;
-    width: min(55vw, 360px);
+    width: min(calc(100vw - var(--toolbar, 0px) - 100% - 8px), 360px);
     transform: translateY(-50%);
     text-align: left;
     padding: 0 8px 0 2px;
@@ -194,18 +212,40 @@
     right: auto;
   }
   .words .prompt {
-    font: 500 14px/1.32 var(--font-geist-sans);
-    text-wrap: pretty;
-    transform: none;
+    position: relative;
+    isolation: isolate;
+    padding: 10px 12px 8px;
+    color: #121621;
+    font: 700 14px/1.18 Kalam, var(--font-geist-sans);
+    text-align: center;
+    text-wrap: balance;
+    border-radius: 30px / 46%;
+    background: #fffefa;
+    box-shadow: 0 0 0 1.5px #121621, 1px 3px 0 1px #121621;
+  }
+  .words .prompt::before {
+    content: "";
+    position: absolute;
+    bottom: 21%;
+    left: -7px;
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(168deg, #fffefa 72%, #121621 74%);
+    clip-path: polygon(0 100%, 100% 0, 100% 78%);
+  }
+  .guide[data-side="right"] .prompt::before {
+    left: auto;
+    right: -7px;
+    transform: scaleX(-1);
   }
   .words a {
     font-size: 13px;
     min-height: 30px;
-    margin-top: 5px;
+    margin-top: 10px;
   }
   .toggle[aria-expanded="true"] {
     right: -1px;
-    top: -10px;
+    top: 0;
   }
   .charm {
     font-size: 17px;
@@ -232,9 +272,6 @@
 @media (max-width: 1023px) {
   .guide[data-crossing] :global(.penguin) {
     pointer-events: none;
-  }
-  .guide[data-chapter]:not([data-chapter="home"])::before {
-    z-index: -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -280,6 +317,10 @@
 }
 
 @media (max-width: 370px) {
+  .words .prompt {
+    font-size: 13px;
+    padding: 8px;
+  }
   .words .explanation {
     font-size: 12px;
     line-height: 1.16;
