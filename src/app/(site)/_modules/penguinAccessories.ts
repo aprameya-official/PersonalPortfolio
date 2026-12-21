@@ -204,12 +204,31 @@ export function keepsakes(torso: T.Group) {
     new T.ExtrudeGeometry(fold, { depth: 0.02, bevelEnabled: false }),
     new T.MeshStandardMaterial({ color: 0xc6b6ff }),
   );
-  flap.position.z = 0.055;
+  // Hinge the flap at its top edge, carrying the seal as it opens.
+  const hinge = new T.Group();
+  hinge.position.set(0, 0.35, 0.055);
+  flap.position.set(0, -0.35, 0);
+  flap.material.side = T.DoubleSide;
   const seal = heart.clone();
   seal.scale.setScalar(0.245);
-  seal.position.set(0, -0.045, 0.108);
-  letter.add(paper, flap, seal);
+  seal.position.set(0, -0.395, 0.053);
+  hinge.add(flap, seal);
+  const note = new T.Group();
+  const sheet = new T.Mesh(
+    new T.BoxGeometry(0.91, 0.53, 0.012),
+    new T.MeshStandardMaterial({ color: 0xfffefe }),
+  );
+  note.add(sheet);
+  for (let i = 0; i < 2; i++) {
+    const line = new T.Mesh(
+      new T.BoxGeometry(0.59 - 0.18 * i, 0.036, 0.01),
+      new T.MeshStandardMaterial({ color: 0x6755b6 }),
+    );
+    line.position.set(-0.09 * i, 0.16 - i * 0.116, 0.014);
+    note.add(line);
+  }
+  letter.add(paper, hinge, note);
   heart.userData.action = letter.userData.action = true;
   torso.add(heart, letter);
-  return { heart, letter };
+  return { heart, letter, hinge, note };
 }

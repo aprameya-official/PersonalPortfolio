@@ -11,8 +11,8 @@ import { napFormats, posterSizes } from "./posters";
 
 const greetings = [
   "¡Hola! Come a little closer.",
-  "Hi! Want to see a flip?",
-  "¡Hola! Want a high five?",
+  "Tap my headphones for a flip.",
+  "¡Hola! I saved you a front-row seat.",
   "You can hold my flipper, too.",
 ];
 const touches = {

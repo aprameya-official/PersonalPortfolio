@@ -1,7 +1,13 @@
 import * as T from "three";
 
 export type TouchZone =
-  "feet" | "headphones" | "beak" | "head" | "belly" | "left" | "right";
+  | "feet"
+  | "headphones"
+  | "beak"
+  | "head"
+  | "belly"
+  | "left"
+  | "right";
 
 // Pick the visible surface in the current pose. Skip individual fur strands
 // and let accessories (including the rocket and cap) retain their own action.
@@ -15,10 +21,6 @@ export function createPicker(
   const pointer = new T.Vector2();
   const tip = new T.Vector3();
   const surfaces: T.Mesh[] = [];
-  root.traverse((object) => {
-    if (object instanceof T.Mesh && object.geometry.name !== "coat")
-      surfaces.push(object);
-  });
   return (event: MouseEvent): TouchZone | undefined => {
     const rect = canvas.getBoundingClientRect();
     pointer.set(
@@ -26,12 +28,14 @@ export function createPicker(
       1 - (2 * (event.clientY - rect.top)) / rect.height,
     );
     ray.setFromCamera(pointer, camera);
-    const visible = new Set<T.Object3D>();
-    root.traverseVisible((node) => visible.add(node));
-    const hit = ray.intersectObjects(
-      surfaces.filter((mesh) => visible.has(mesh)),
-      false,
-    )[0];
+    // The guide adds hand-held props on first visit. Pick only what is
+    // visible at the instant of the tap, including those new surfaces.
+    surfaces.length = 0;
+    root.traverseVisible((object) => {
+      if (object instanceof T.Mesh && object.geometry.name !== "coat")
+        surfaces.push(object);
+    });
+    const hit = ray.intersectObjects(surfaces, false)[0];
     for (let node: T.Object3D | null = hit?.object; node; node = node.parent) {
       if (node.userData.zone === "head") {
         // Give the tiny moving beak a finger-sized target on the face.

@@ -1,4 +1,5 @@
 import { guideFrame } from "./guideFrame";
+import { sectionProps } from "./penguinProps";
 import { createGait } from "./penguinGait";
 import type { Fur } from "./penguinFur";
 import type { SpeechClock } from "./PenguinSpeech";
@@ -55,6 +56,7 @@ export async function mountPenguin(
   tongue.visible = false;
   head.add(tongue);
   const { rocket, flame } = createRocket();
+  rocket.userData.action = true;
   root.add(rocket);
   head.userData.zone = "head";
   for (const part of [bill, mouth, tongue, chin]) part.userData.zone = "beak";
@@ -64,7 +66,8 @@ export async function mountPenguin(
     foot.userData.zone = leg.userData.zone = "feet";
   }
   for (const prop of [bug, cap, glasses]) prop.userData.action = true;
-  const { heart, letter } = keepsakes(torso);
+  const { heart, letter, hinge, note } = keepsakes(torso);
+  const presentProp = sectionProps(torso, head);
   const pick = createPicker(root, camera, canvas, bill);
   const flash = highFiveFlash(scene);
   const shadow = createShadow(
@@ -175,10 +178,8 @@ export async function mountPenguin(
   let rendered = false;
   // Integrate travel and gaze in seconds so slow frames do not change the choreography.
   const pose = button.parentElement;
-  const visited = new Set(["home", "contacts"]);
-  let preview =
-    !pose?.hasAttribute("data-crossing") &&
-    pose?.dataset.chapter !== "contacts";
+  const visited = new Set(["home"]);
+  let preview = !pose?.hasAttribute("data-crossing");
   if (preview && pose?.dataset.chapter) visited.add(pose.dataset.chapter);
   let intro = button.hasAttribute("data-asleep");
   // Credit the poster for the nap, but always show the full stretch and yawn.
@@ -256,6 +257,14 @@ export async function mountPenguin(
     window.clearTimeout(finishStroke);
     stroked = false;
     pending = pick(event);
+    // Keep the lens's resting spot tappable while the paw lifts it.
+    if (pending === "belly" && pose?.dataset.chapter === "skills") {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      if (Math.abs(x - 0.5) < 0.125 && Math.abs(y - 0.72) < 0.125)
+        pending = undefined;
+    }
     heldSince = performance.now();
     pressX = event.clientX;
     pressY = event.clientY;
@@ -638,7 +647,8 @@ export async function mountPenguin(
     const about = show("about"),
       mail = show("contacts");
     const hug = about * (still ? 0.75 : envelope(age, 0.06, 1.94));
-    const pulse = hug * Math.sin(age * 13);
+    const pulse =
+      hug * Math.sin(age * 13) + about * 0.35 * Math.sin(t * 4) ** 8;
     heart.visible = !!about;
     heart.position.set(0, 0.87 + 0.115 * hug, 1.08 + 0.12 * hug);
     heart.scale.setScalar(1 + 0.16 * hug + 0.069 * pulse);
@@ -649,33 +659,42 @@ export async function mountPenguin(
     root.position.set(0, 0.13 * joy * Math.sin((sentAge - 0.36) * 6.2) ** 2, 0);
     root.rotation.x = 0;
     if (bounce) root.position.y += 0.15 * bounce * Math.sin(6 * eventAge) ** 2;
-    const tossMail = mail * envelope(age, 0.1, 1.77);
-    const air = smooth(age, 0.26, 1.54);
+    // Only a confirmed send launches the envelope. An ordinary tap
+    // peeks inside, without implying that a draft has been sent.
+    const peekMail = mail * envelope(age, 0.04, 2.06) * Number(sentAge > 2.1);
+    hinge.rotation.x = -Math.PI * peekMail;
+    hinge.position.z = 0.055 - 0.118 * peekMail;
+    note.visible = peekMail > 0;
+    note.position.set(0, 0.08 + 0.34 * smooth(peekMail, 0.7, 1), 0.023);
+    const tossMail = still ? 0 : mail * envelope(sentAge, 0.1, 1.77);
+    const air = still ? 0 : smooth(sentAge, 0.26, 1.54);
     const arc = 4 * air * (1 - air);
     letter.visible = !!mail;
     letter.position.set(
       1.61 * arc,
-      0.86 + 1.66 * arc + 0.076 * Math.sin(t * 3),
+      0.86 + 1.66 * arc + 0.045 * Math.sin(t * 3) - 0.072 * peekMail,
       1.14,
     );
     letter.rotation.z = -0.11 + air * Math.PI * 2;
     letter.rotation.y = 0.34 * arc;
-    const holding = about + mail * (1 - tossMail);
     const five = show("hacktoberfest");
     const contact =
       five * smooth(age, 0.06, 0.29) * (1 - smooth(age, 0.36, 0.72));
     const reach =
       five * (still ? 0.9 : 0.28 + 0.72 * Math.max(reaction, contact));
+    const music = show("my-fun-facts");
     const groove = touch === "headphones" ? affection : 0;
     const dance = Math.max(
       groove,
-      show("my-fun-facts") * (still ? 0.54 : 0.18 + 0.82 * reaction),
+      music * (still ? 0 : 0.16 + 0.84 * reaction),
     );
     const beat = dance * Math.sin(t * 9);
+    const kickBeat = music * reaction * Math.abs(beat);
     const focus = show("skills");
     glasses.visible = bug.visible = !!focus;
     const land = explaining ? 0 : focus * envelope(age, 0.27, 1.99);
     const flutter = focus * Math.sin(land * Math.PI);
+    const inspect = focus * (explaining ? 0 : envelope(age, 0.08, 1.83));
     bug.position.set(
       0.87 * (1 - land) + 0.22 * flutter,
       0.85 - 0.87 * land + 0.32 * flutter + 0.024 * Math.cos(t * 5),
@@ -706,8 +725,11 @@ export async function mountPenguin(
       1.88 + 2.44 * flight * flight + 0.032 * Math.sin(t * 4),
       0.43,
     );
-    rocket.rotation.z = -0.08 - 0.13 * flight;
-    rocket.scale.setScalar(1 - flight + smooth(age, 1.55, 1.99));
+    rocket.rotation.z =
+      -0.08 -
+      0.13 * flight +
+      0.055 * envelope(age, 0, 0.58) * Math.sin(44 * age);
+    rocket.scale.setScalar(1.18 * (1 - flight + smooth(age, 1.55, 1.99)));
     if (age > 1.4) {
       rocket.position.set(1.68, 1.88 + 0.032 * Math.sin(t * 4), 0.43);
       rocket.rotation.z = -0.08;
@@ -849,7 +871,7 @@ export async function mountPenguin(
       -0.071 * sway +
       0.019 * Math.sin(t * 2) +
       0.059 * wave +
-      0.11 * beat +
+      0.15 * beat +
       0.08 * contact +
       0.054 * giggle -
       0.085 * flap;
@@ -894,7 +916,8 @@ export async function mountPenguin(
         0.049 -
         0.084 * idle -
         0.09 * stretch +
-        0.155 * hug -
+        0.155 * hug +
+        0.21 * peekMail -
         0.17 * toss +
         lookY * 0.23 +
         0.09 * beat +
@@ -913,7 +936,7 @@ export async function mountPenguin(
         0.12 * contact +
         0.076 * lookX +
         0.063 * sway -
-        0.11 * beat +
+        0.15 * beat +
         (playful ? -0.28 : 0.19) * pat +
         0.083 * giggle +
         0.145 * flap,
@@ -941,6 +964,7 @@ export async function mountPenguin(
     head.rotation.x += 0.055 * sniff + 0.028 * velocity - 0.34 * recoil;
     head.position.z -= 0.24 * recoil;
     head.rotation.z += 0.17 * boop;
+    presentProp(crossing ? "" : chapter, t, contact + toss, beat, inspect);
     const talk = intro
       ? 2.02 * yawn
       : still || crossing
@@ -1014,6 +1038,14 @@ export async function mountPenguin(
       const hand = sign === (home ? 1 : facing) ? wave : 0;
       const up = sign === -1 ? reach : 0;
       const present = sign === 1 ? launch : 0;
+      // The badge and the magnifier leave one paw free for a high five
+      // or pointing. Two-handed props stay cradled against the chest.
+      const holding =
+        about +
+        mail * (1 - tossMail) +
+        music +
+        graduate +
+        (sign > 0 ? five + 0.72 * focus : 0);
       const pointing = sign === pointingSide ? point : 0;
       const flutterHand = both ? Math.abs(flap) : Math.max(0, sign * flap);
       const held = Math.max(0, sign * pawHold);
@@ -1025,8 +1057,8 @@ export async function mountPenguin(
           1.04 * holding -
           0.32 * hug +
           sign * travel * 0.49 * Math.cos(step - 0.18) -
-          0.26 * beat -
-          0.42 * focus,
+          0.08 * beat -
+          (sign > 0 ? 0.36 * focus + 0.51 * inspect : 0),
         -sign * (0.19 * hand + 0.3 * up + 0.67 * contact * up),
         sign *
           (0.47 +
@@ -1045,13 +1077,13 @@ export async function mountPenguin(
             0.21 * pat +
             stretch * (0.81 + 0.12 * Math.sin(t * 12)) +
             crouch * 0.27 +
-            dance * 0.75 +
-            sign * 0.52 * beat +
+            dance * (music ? 0.06 : 0.75) +
+            sign * (music ? 0.1 : 0.52) * beat +
             hand * (1.61 + 0.36 * Math.sin(waveTime * 7.5)) +
             up * 1.88 +
             present * 0.99 +
-            toss * 1.3 +
-            focus * (sign === 1 ? 0.46 : 0)),
+            toss * 0.07 +
+            (sign === 1 ? 0.17 * inspect : 0)),
         "YXZ",
       );
       // Match the projected angle from shoulder to card. Compensate for
@@ -1061,14 +1093,21 @@ export async function mountPenguin(
         sign * (Math.PI / 2 - aim),
         pointing,
       );
-      // Release the envelope with the pointing flipper so it extends
+      // Release the prop with the pointing flipper so it extends
       // sideways instead of reaching forward toward the camera.
       wing.rotation.x += 1.04 * holding * pointing;
       wing.rotation.y -= pointing * root.rotation.y;
       wing.scale.y =
         1 + 0.15 * pointing + 0.09 * hand + 0.08 * up + 0.11 * up * contact;
       wing.position.x = sign * 0.907;
-      wing.position.y = 1.395 + 0.12 * up + 0.07 * hand;
+      wing.position.y =
+        1.395 +
+        0.12 * up +
+        0.07 * hand +
+        0.15 * toss +
+        0.07 * kickBeat -
+        0.13 * graduate -
+        0.065 * music;
       wing.position.z =
         0.294 + 0.415 * holding + 0.52 * up * contact + 0.16 * hand;
       wing.rotation.z +=
@@ -1143,6 +1182,7 @@ export async function mountPenguin(
         hug,
         dance * 0.94,
         catchCap,
+        sign === -1 ? inspect : 0,
         sign === -1 ? contact : 0,
         sign === 1 && waveTime < 0.94 && waveTime > 0.64 ? wave : 0,
       );
@@ -1157,7 +1197,8 @@ export async function mountPenguin(
       lid.visible = awake < 0.11 || smile > 0.73;
       lid.scale.y = intro || snooze > 0.85 ? -0.77 : 1;
       eye.visible = !lid.visible;
-      eye.scale.x = 1.1 + 0.05 * watch;
+      const magnify = sign > 0 ? 0.22 * inspect : 0;
+      eye.scale.x = 1.1 + 0.05 * watch + magnify;
       pupil.scale.x = 0.17 + 0.008 * (nuzzle + Math.abs(pawHold) + sniff);
       lid.scale.x = 1.1;
       eye.rotation.y = sign * 0.29 + eyeX * 0.17;
@@ -1179,7 +1220,12 @@ export async function mountPenguin(
         1.028 *
           awake *
           blink *
-          (1 - 0.78 * crouch + 0.13 * watch + 0.1 * land + 0.13 * boop);
+          (1 -
+            0.78 * crouch +
+            0.13 * watch +
+            0.1 * land +
+            0.13 * boop +
+            magnify);
     }
     if (danceStart !== null) {
       dancePose(Math.max(0, now - danceStart));
@@ -1280,6 +1326,7 @@ export async function mountPenguin(
     pressed = false;
   }
   let resetPose = 0;
+  // Resolve the hit before the button chooses the matching line.
   function greet(event: MouseEvent) {
     if (danceStart !== null) {
       pending = undefined;
@@ -1348,7 +1395,7 @@ export async function mountPenguin(
   button.addEventListener("pointerdown", press);
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
-  button.addEventListener("click", greet);
+  button.addEventListener("click", greet, true);
   button.addEventListener("dance", startDance);
   button.addEventListener("cancel-dance", cancelDance);
   document.addEventListener("visibilitychange", refresh);
@@ -1378,7 +1425,7 @@ export async function mountPenguin(
     button.removeEventListener("pointerdown", press);
     window.removeEventListener("pointerup", release);
     window.removeEventListener("pointercancel", release);
-    button.removeEventListener("click", greet);
+    button.removeEventListener("click", greet, true);
     button.removeEventListener("mail-sent", celebrateMail);
     button.removeEventListener("guide-stop", pointToSection);
     button.removeEventListener("guide-aim", refresh);
