@@ -359,7 +359,11 @@ body {
 .polar-traveller span {
   display: block;
   height: 100%;
-  background: url('/images/penguin-switch.webp') 45% 1px / 52px auto no-repeat;
+  --avatar: url('/images/penguin-switch.webp');
+  background-image: var(--avatar), var(--avatar-preview, none);
+  background-position: 45% 1px;
+  background-size: 52px auto;
+  background-repeat: no-repeat;
   transform-origin: 50% 80%;
 }
 .polar-traveller::after {
@@ -372,7 +376,7 @@ body {
   background: linear-gradient(150deg, #f6ffdc, #c8f1cb85);
 }
 .dark .polar-traveller span {
-  background-image: url('/images/dark-penguin-switch.webp');
+  --avatar: url('/images/dark-penguin-switch.webp');
   scale: -1 1;
 }
 .header-tools nav > button:hover {
@@ -763,7 +767,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   @keyframes enter-copy {
     from {
-      opacity: 0;
+      opacity: 0.76;
       translate: 0 14px;
     }
     to {
@@ -1334,6 +1338,22 @@ body {
   }
 }
 
+/* Show one complete frame even if the full image arrives in strips. */
+.poster-pending .penguin:not([data-rendered]) picture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--nap-preview) center / 100% 100% no-repeat;
+}
+.poster-pending .penguin-fallback {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-pending .penguin:not([data-rendered]) picture::before {
+    background-image: var(--awake-preview);
+  }
+}
+
 /* The initial poster stays visible through WebGL compilation. */
 .penguin-fallback {
   z-index: 1;
@@ -1752,6 +1772,7 @@ body:has(dialog[open]) {
 }
 .sleep-notes > i::before { content: "z"; }
 .sleep-notes > i:nth-child(3)::before { content: "Z"; }
+html.has-first-frame .sleep-notes > i,
 :is([data-napping], [data-rendered]) .sleep-notes > i {
   animation: drift-up 2.35s ease-in-out both;
 }

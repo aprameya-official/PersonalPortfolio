@@ -151,6 +151,7 @@ export default function RootLayout({
           content="/icons/favicon/ms-icon-144x144.png"
         />
         <script
+          id="theme-bootstrap"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
@@ -162,6 +163,23 @@ export default function RootLayout({
                     document.documentElement.classList.remove('dark');
                   }
                 } catch (e) {}
+                // Enable SVG backdrop displacement only in engines that render it.
+                if ('chrome' in window && window.CSS && CSS.supports('backdrop-filter', 'url(#glass-pill)')) {
+                  document.documentElement.classList.add('glass-optics');
+                }
+                // A cached poster can finish before React starts. Watch its
+                // native load event so a partial image never replaces the preview.
+                if (document.getElementById('first-frame')) {
+                  var root = document.documentElement;
+                  root.classList.add('has-first-frame', 'poster-pending');
+                  document.addEventListener('load', function reveal(event) {
+                    var img = event.target;
+                    if (!(img instanceof HTMLImageElement) || !img.classList.contains('penguin-fallback')) return;
+                    if (img.currentSrc.includes('/dark-') !== root.classList.contains('dark')) return;
+                    root.classList.remove('poster-pending');
+                    document.removeEventListener('load', reveal, true);
+                  }, true);
+                }
                 var color = document.createElement('meta');
                 color.name = 'theme-color';
                 color.content = document.documentElement.classList.contains('dark') ? '#10141b' : '#f6f8fc';

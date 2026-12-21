@@ -1,6 +1,5 @@
 "use client";
 import { ReactNode, useEffect } from "react";
-import GlassOptics from "./GlassOptics";
 import Header from "./Header";
 import Footer, { SOCIALS } from "./Footer";
 import Icon from "@/components/elements/Icon";
@@ -77,7 +76,6 @@ const LayoutMain = ({ children }: Props) => {
   }, []);
   return (
     <div className="portfolio-surface relative min-h-screen">
-      <GlassOptics />
       <a className="skip-link action" href="#main">
         Skip to content
       </a>

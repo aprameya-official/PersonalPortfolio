@@ -202,33 +202,42 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
   );
   useEffect(() => {
     if (ready) return;
-    const sync = () =>
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      // Keep the server's source untouched when the palettes already match.
+      // Rewriting its media attribute can restart a responsive image request.
       setPosterTheme(
-        document.documentElement.classList.contains("dark") ? "all" : "print",
+        dark === system.matches ? system.media : dark ? "all" : "print",
       );
+    };
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
-    return () => observer.disconnect();
+    system.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      system.removeEventListener("change", sync);
+    };
   }, [ready]);
   useEffect(() => {
     // The sleeping poster can be visible long before hydration on a cold load.
     // Count that time once and start its sleep effects while WebGL prepares.
     const pet = button.current;
     const image = pet?.querySelector("picture img");
-    let started: number | undefined;
+    const paint = performance.getEntriesByName("first-contentful-paint")[0];
+    const preview = document.documentElement.classList.contains("has-first-frame");
+    let started = preview ? paint?.startTime : undefined;
     function startNap() {
       if (!pet || !(image instanceof HTMLImageElement) || !image.naturalWidth)
         return;
       const load = performance.getEntriesByName(image.currentSrc, "resource")[0];
-      const paint = performance.getEntriesByName("first-contentful-paint")[0];
-      started =
-        load && paint
-          ? Math.max(load.startTime + load.duration, paint.startTime)
-          : performance.now();
+      started ??= load
+        ? Math.max(load.startTime + load.duration, paint?.startTime ?? 0)
+        : performance.now();
       pet.dataset.napping = "";
     }
     if (image instanceof HTMLImageElement && image.complete) startNap();

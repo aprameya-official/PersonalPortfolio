@@ -111,7 +111,7 @@
 }
 /* Some compositors skip backdrop blur on sticky descendants. Keep
    the centre legible without covering the clear lens perimeter. */
-.portfolio-surface:not(.glass-optics) .site-header :is(.brand, .nav-link, .jump-key, button[aria-expanded]) {
+html:not(.glass-optics) .site-header :is(.brand, .nav-link, .jump-key, button[aria-expanded]) {
   --label-shield: radial-gradient(ellipse 66% 55% at center,
     rgb(var(--surface) / 0.84) 52%, transparent 98%);
 }
