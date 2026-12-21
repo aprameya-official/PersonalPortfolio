@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LINK_LIST } from "./Header";
+import { sections } from "./sections";
 
 export default function NavMobile({
   activeSection,
@@ -71,17 +71,15 @@ export default function NavMobile({
           </button>
         </div>
         <ul>
-          {LINK_LIST.map(({ title, linkTo }) => (
-            <li key={linkTo}>
+          {sections.map(([id, title]) => (
+            <li key={id}>
               <a
-                href={linkTo}
-                aria-current={
-                  activeSection === linkTo.slice(2) ? "location" : undefined
-                }
+                href={"/#" + id}
+                aria-current={activeSection === id ? "location" : undefined}
                 onClick={() => drawer.current?.close()}
               >
                 <span aria-hidden>#</span>
-                {title}
+                {title.toLowerCase()}
                 <span aria-hidden>↗</span>
               </a>
             </li>

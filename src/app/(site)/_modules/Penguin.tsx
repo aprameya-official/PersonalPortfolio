@@ -9,6 +9,22 @@ import styles from "./Guide.module.css";
 
 import { napFormats, posterSizes } from "./posters";
 
+const wakeLines = [
+  "¡Hola! I was just resting my pixels.",
+  "¡Hola! Did I sleep through stand-up?",
+  "¡Hola! I’m awake. Mostly.",
+  "¡Hola! You caught me mid-nap.",
+];
+const idleLines = [
+  "I write code. I also do backflips.",
+  "Tiny me handles the lights up there.",
+  "I’ll race you to the projects.",
+  "Hold my flipper for a handshake.",
+  "Tap my headphones. I’ve been practising.",
+  "My first language? Mostly squeaks.",
+  "I can type with two flippers. Slowly.",
+  "I call this look business penguin.",
+];
 const greetings = [
   "¡Hola! Come a little closer.",
   "Tap my headphones for a flip.",
@@ -235,12 +251,16 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     const pet = button.current;
     const image = pet?.querySelector("picture img");
     const paint = performance.getEntriesByName("first-contentful-paint")[0];
-    const preview = document.documentElement.classList.contains("has-first-frame");
+    const preview =
+      document.documentElement.classList.contains("has-first-frame");
     let started = preview ? paint?.startTime : undefined;
     function startNap() {
       if (!pet || !(image instanceof HTMLImageElement) || !image.naturalWidth)
         return;
-      const load = performance.getEntriesByName(image.currentSrc, "resource")[0];
+      const load = performance.getEntriesByName(
+        image.currentSrc,
+        "resource",
+      )[0];
       started ??= load
         ? Math.max(load.startTime + load.duration, paint?.startTime ?? 0)
         : performance.now();
@@ -439,20 +459,49 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                   : "Thanks for writing to me."
                 : null;
 
+  const [idleLine, setIdleLine] = useState(wakeLines[0]);
+  const idleAtHome =
+    !asleep && !stop && !crossing && !cue && !danceLine && !feeling && !hello;
+  useEffect(() => {
+    // The initial markup stays deterministic while the penguin sleeps.
+    setIdleLine(pickReply(replies.current, "wake", wakeLines));
+  }, []);
+  useEffect(() => {
+    // Queue fresh banter behind an interaction instead of replaying the
+    // wake-up greeting every time a visitor returns home.
+    if (!idleAtHome) {
+      if (!asleep) setIdleLine(pickReply(replies.current, "idle", idleLines));
+      return;
+    }
+    if (reduced) return;
+    let timer = 0;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (!document.querySelector("dialog[open]"))
+          setIdleLine(pickReply(replies.current, "idle", idleLines));
+        schedule();
+      }, 8500);
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [idleAtHome, asleep, reduced]);
   const line =
     cue?.line ??
     (danceLine || feeling || topic?.line) ??
     (!hello ? mailLine : null) ??
-    (hello
-      ? gestureLine
-      : (stop?.note ??
-        "I’d rather live at 127.0.0.1 than on someone else’s server."));
+    (hello ? gestureLine : (stop?.note ?? idleLine));
   const dialogue = (
     <PenguinSpeech
       key={line + hello}
       text={line}
       clock={speech}
-      history={mailLine ? undefined : spoken}
+      history={mailLine || idleAtHome ? undefined : spoken}
       animate={ready && !replay && !crossing && (!stop || open)}
       delay={85}
     />
@@ -489,7 +538,8 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             setCue(null);
             if (stop && !open) setOpen(true);
             const zone = event.currentTarget.dataset.touch as
-              keyof typeof touches | undefined;
+              | keyof typeof touches
+              | undefined;
             // With reduced motion, only the explicit playback control opts in.
             if (!stop && !reduced && zone === "headphones") {
               dance();
@@ -565,7 +615,9 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                 <source
                   key={type + "-dark"}
                   type={type}
-                  media={posterTheme + " and (prefers-reduced-motion: no-preference)"}
+                  media={
+                    posterTheme + " and (prefers-reduced-motion: no-preference)"
+                  }
                   sizes={posterSizes}
                   srcSet={dark}
                 />,
@@ -706,7 +758,11 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
           )}
         </button>
         {!stop && (
-          <span className="sr-only" role="status">
+          <span
+            className="sr-only"
+            role="status"
+            aria-live={idleAtHome ? "off" : "polite"}
+          >
             {asleep ? "Sleeping" : line}
           </span>
         )}

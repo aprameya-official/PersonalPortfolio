@@ -66,8 +66,8 @@
   --glass-edge: #ffffffdb;
   --glass-line: #34458220;
   --glass-shadow: #24357525;
-  --edge-tint: rgb(106 148 223 / 0.075);
-  --dot: rgb(57 85 145 / 0.14);
+  --edge-tint: rgb(106 148 223 / 0.045);
+  --dot: rgb(72 103 163 / 0.14);
   --backlight: 133 179 255;
   --backlight-strength: 0.34;
   --sky: 93 178 255;
@@ -313,104 +313,127 @@ body {
   color: #f6f8fb;
 }
 .day-switch {
+  position: relative;
   display: grid;
   place-items: center;
   height: 48px;
   border-radius: 30px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-/* A recessed landscape with a separate glass lens above the moving sky. */
+/* Extend the hit target over the headphones above the glass. */
+.day-switch::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 -4px;
+  border-radius: inherit;
+}
 .mode-rail {
-  --ridge: #739deb;
-  --ice: #bbd9ff;
+  --walk: 0px;
+  --dusk: 0;
+  --ridge: #6391d9;
+  --ice: #91befe;
   --snow: #f4faff;
   position: relative;
-  width: 92px;
-  height: 40px;
+  width: 96px;
+  height: 42px;
   border-radius: 999px;
-  background: linear-gradient(#4998ef, #bce8ff 82%);
+  isolation: isolate;
+  pointer-events: none;
+  background: linear-gradient(165deg,#428ff2,#91d8ff 58%,#fff5ce 86%);
   box-shadow: 0 1px 1px var(--glass-edge), 0 0 0 1px var(--glass-line),
-    0 3px 8px -3px var(--glass-shadow);
+    0 4px 12px -3px var(--glass-shadow);
 }
 .dark .mode-rail {
-  --ridge: #51668e;
-  --ice: #7d98bf;
-  --snow: #d0e3ff;
+  --walk: 52px;
+  --dusk: 1;
+  --ridge: #465388;
+  --ice: #7086bd;
+  --snow: #bbcfff;
+}
+.mode-rail::before, .mode-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 .mode-rail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(#111b39, #44578a);
-  opacity: 0;
+  background: radial-gradient(ellipse at 13% 105%, #81efd3, transparent 54%),
+    linear-gradient(165deg,#111835 23%,#444381 64%,#7881dc);
+  opacity: var(--dusk);
 }
-.dark .mode-rail::before {
-  opacity: 1;
-}
-.mode-rail::after, .polar-traveller::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-}
-.mode-rail::after {
-  background: linear-gradient(175deg, #ffffff30, transparent 40%);
-  box-shadow: inset 0 2px 5px #0b153d77, inset 0 -1px 2px #17294b44;
-}
+.mode-rail::after { z-index: 1; }
 .polar-sky {
-  position: relative;
-  width: 100%;
-  height: 100%;
   border-radius: inherit;
   overflow: hidden;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.polar-sky g {
-  transform-box: fill-box;
-  transform-origin: center;
+.day-sky {
+  opacity: calc(1 - var(--dusk));
+  transform: translateY(calc(23px * var(--dusk)));
 }
-.dark .day-sky, :root:not(.dark) .night-sky {
-  opacity: 0;
-  transform: translateY(24px);
+.night-sky {
+  opacity: var(--dusk);
+  transform: translateY(calc(23px - var(--dusk) * 23px));
+}
+.pull-star {
+  position: absolute;
+  left: 41px;
+  top: -8px;
+  width: 14px;
+  height: 31px;
+  clip-path: inset(calc(8px - var(--cord, 0px)) 0 0);
+  transform: translateY(var(--cord,0px));
+  filter: drop-shadow(0 1px 1px #22185452);
 }
 .polar-traveller {
   position: absolute;
-  left: 2px;
-  top: 2px;
-  width: 36px;
-  height: 36px;
-  z-index: 1;
-  border-radius: 50%;
-  overflow: hidden;
-  background: linear-gradient(145deg, #fff, #e8f3ffb8 50%, #fff9);
-  box-shadow: 0 2px 5px #08173966, 0 0 0 1px #11235420;
+  inset: -9px auto auto -6px;
+  width: 56px;
+  height: 56px;
+  z-index: 2;
+  transform: translateX(var(--walk));
+}
+.polar-traveller::before {
+  content:"";
+  position:absolute;
+  inset:auto 6px 0;
+  height:10px;
+  transform:scale(var(--contact,1));
+  opacity:var(--contact,1);
+  background:radial-gradient(ellipse, #16214385, transparent 68%);
 }
 .polar-traveller span {
-  display: block;
-  height: 100%;
+  display:block;
+  height:100%;
   --avatar: url('/images/penguin-switch.webp');
-  background-image: var(--avatar), var(--avatar-preview, none);
-  background-position: 45% 1px;
-  background-size: 52px auto;
-  background-repeat: no-repeat;
-  transform-origin: 50% 80%;
-}
-.polar-traveller::after {
-  background: radial-gradient(ellipse 45% 20% at 43% 8%, #fffb, transparent),
-    linear-gradient(150deg, #ffffff45, transparent 50%);
-  box-shadow: inset 0 0 0 1.25px #ffffffca, inset 0 -3px 3px #ffffff88;
-}
-.dark .polar-traveller {
-  transform: translateX(52px);
-  background: linear-gradient(150deg, #f6ffdc, #c8f1cb85);
+  background: var(--avatar) center / contain no-repeat;
+  transform-origin: 50% 84%;
+  filter:drop-shadow(0 2px 2px #0c173d55) drop-shadow(0 1px 0 #fffa);
 }
 .dark .polar-traveller span {
   --avatar: url('/images/dark-penguin-switch.webp');
-  scale: -1 1;
+  scale:-1 1;
 }
-.header-tools nav > button:hover {
-  color: rgb(var(--accent-rgb));
+.day-switch[data-travel] .polar-traveller span {
+  scale:1 1;
+  transform:translateY(var(--lift-off)) scale(var(--pop));
 }
+.day-switch[data-travel="left"] .polar-traveller span {scale:-1 1}
+.day-switch[data-travel][data-poses] .polar-traveller span {
+  background-image:url('/images/polar-pull.avif');
+  background-size:2100% 200%;
+  background-position:var(--pose) 0%;
+}
+.day-switch[data-travel="left"][data-poses] .polar-traveller span {
+  background-position-y:100%;
+}
+.day-switch[data-travel] .pull-star { z-index:var(--above); }
+.header-tools nav > button:hover { color: rgb(var(--accent-rgb)); }
 .action svg {
   stroke: currentColor;
   stroke-width: 1.8;
@@ -422,26 +445,12 @@ body {
   .nav-link {
     transition: background-color 180ms, box-shadow 180ms;
   }
-  .polar-traveller {
-    transition: transform 460ms cubic-bezier(.24,.9,.33,1.09), scale 180ms;
-  }
-  .day-switch:active .polar-traveller {
-    scale: 1.1 0.94;
-  }
-  .mode-rail::before { transition: opacity 360ms ease; }
-  .polar-sky path { transition: fill 360ms ease; }
-  .polar-sky g {
-    transition: transform 480ms cubic-bezier(.25,.85,.28,1.12), opacity 240ms;
-  }
-  .polar-traveller span, .brand svg {
-    transition: transform 260ms ease;
-  }
-  .day-switch:hover .polar-traveller span {
-    transform: translateY(-1px) rotate(10deg);
-  }
-  .day-switch:active .polar-traveller span {
-    transform: scaleY(.87);
-  }
+  .polar-sky path { transition: fill 460ms ease; }
+  .day-switch:not([data-travel]) .polar-traveller span,
+  .day-switch:not([data-travel]) .pull-star, .brand svg {transition: transform 220ms ease;}
+  .day-switch:is(:hover,:focus-visible):not([data-travel]) .polar-traveller span { transform: translateY(-2px) rotate(7deg) scale(1.12); }
+  .day-switch:is(:hover,:focus-visible):not([data-travel]) .pull-star { transform: translateY(2px) rotate(4deg); }
+  .day-switch:active:not([data-travel]) .polar-traveller span {transform:scaleY(.91);}
   .brand:hover svg {
     transform: rotate(-6deg);
   }
@@ -451,8 +460,8 @@ body {
   .brand svg { width: 30px; }
 }
 @media (max-width: 380px) {
-  .day-switch { width: 81px; grid-template-columns: 100%; }
-  .mode-rail { scale: .88; }
+  .brand { font-size: 16px; padding-inline: 6px 9px; gap: 4px; }
+  .brand svg { width: 26px; }
 }
 @media (max-width: 355px) {
   .brand { padding-inline: 6px; }
@@ -561,19 +570,21 @@ body {
 .hero {
   position: relative;
 }
-/* One continuous dot grid behind the hero, the guide and the footer.
-   Feather it across the reading column to keep long copy clear. */
+/* Anchor the grid to a whole pixel so odd screen widths and section
+   boundaries cannot change the weight or spacing of the dots. */
 .portfolio-surface::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) center top / 22px 22px;
+  background: radial-gradient(circle at 12px 12px, var(--dot) .78px, transparent 1.28px) 0 0 / 24px 24px;
+}
+.dark .portfolio-surface::before {
   mask-image: linear-gradient(90deg, #0002, #0009 17%, #0003 43%, #0004 58%, #000a 82%, #0002);
 }
 @media (max-width: 767px) {
-  .portfolio-surface::before {
+  .dark .portfolio-surface::before {
     mask-image: linear-gradient(90deg, #0008, #0003 40% 60%, #0008);
   }
 }
@@ -1571,7 +1582,15 @@ body:has(dialog[open]) {
   padding: 10px 0;
   outline-offset: 2px;
 }
+.jump-menu[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.jump-menu form { flex: none; }
 .jump-menu nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   padding: 8px;
 }
@@ -1583,6 +1602,7 @@ body:has(dialog[open]) {
   gap: 8px;
   padding: 14px 12px;
 }
+.jump-menu nav span { overflow-wrap: anywhere; }
 .jump-menu small {
   color: rgb(var(--muted-rgb));
   font-size: 11px;
@@ -1897,6 +1917,7 @@ html.has-first-frame .sleep-notes > i,
 
 @media (prefers-reduced-transparency: reduce) {
   .portfolio-surface { background-image: none; }
+  .portfolio-surface::before { content:none; }
   .penguin { background: none; }
 }
 

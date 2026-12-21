@@ -1,61 +1,11 @@
-import { penguinCue } from "@/utils/penguinCue";
 import JumpMenu from "./JumpMenu";
 import PolarSwitch from "./PolarSwitch";
 import { useEffect, useState } from "react";
 import NavMobile from "./NavMobile";
 import NavDesktop from "./NavDesktop";
 
-export const LINK_LIST = [
-  {
-    title: "home",
-    linkTo: "/#home",
-  },
-  {
-    title: "projects",
-    linkTo: "/#projects",
-  },
-  {
-    title: "skills",
-    linkTo: "/#skills",
-  },
-  {
-    title: "about",
-    linkTo: "/#about",
-  },
-  {
-    title: "education",
-    linkTo: "/#education",
-  },
-  {
-    title: "contact",
-    linkTo: "/#contacts",
-  },
-];
-
 const Header = ({ pathname }: { pathname: string }) => {
   const [activeSection, setActiveSection] = useState("");
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const dark = document.documentElement.classList.toggle("dark");
-    setIsDark(dark);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#10141b" : "#f6f8fc");
-    penguinCue(dark ? "night" : "day");
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {
-      // Private browsing can disable storage.
-    }
-  };
-
   useEffect(() => {
     if (pathname !== "/") {
       setActiveSection(pathname.split("/")[1]);
@@ -64,7 +14,7 @@ const Header = ({ pathname }: { pathname: string }) => {
     // The guide occupies a separate lane below the header on phones.
     // Observe a horizontal reading line in pixels, including after rotation.
     const sections = document.querySelectorAll<HTMLElement>(
-      "#home, .portfolio-story > section",
+      "#home, .portfolio-story > section, #certifications",
     );
     let observer: IntersectionObserver;
     function watch() {
@@ -86,19 +36,18 @@ const Header = ({ pathname }: { pathname: string }) => {
           ),
         ),
       );
+      const visible = new Set<Element>();
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const id = entry.target.id;
-            setActiveSection(
-              id === "hacktoberfest"
-                ? "projects"
-                : id === "my-fun-facts"
-                  ? "about"
-                  : id,
-            );
+            if (entry.isIntersecting) visible.add(entry.target);
+            else visible.delete(entry.target);
           }
+          // Certifications is nested inside Education. Prefer the innermost stop.
+          const current = Array.from(sections)
+            .reverse()
+            .find((section) => visible.has(section));
+          if (current) setActiveSection(current.id);
         },
         {
           rootMargin:
@@ -118,11 +67,7 @@ const Header = ({ pathname }: { pathname: string }) => {
   return (
     <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] site-header">
       <span className="reading-progress" aria-hidden="true" />
-      <a
-        href="/#home"
-        className="brand"
-        aria-label="Aprameya Pattnaik, home"
-      >
+      <a href="/#home" className="brand" aria-label="Aprameya Pattnaik, home">
         <svg
           aria-hidden="true"
           width="38"
@@ -140,17 +85,7 @@ const Header = ({ pathname }: { pathname: string }) => {
       <NavDesktop activeSection={activeSection} />
       <div className="header-tools">
         <JumpMenu />
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="day-switch"
-          aria-label="Dark mode"
-          role="switch"
-          aria-checked={isDark}
-          title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          <PolarSwitch />
-        </button>
+        <PolarSwitch />
         <NavMobile activeSection={activeSection} />
       </div>
     </header>

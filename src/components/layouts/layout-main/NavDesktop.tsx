@@ -1,23 +1,25 @@
-import { LINK_LIST } from "./Header";
+import { sections } from "./sections";
 
 const NavDesktop = ({ activeSection }: { activeSection: string }) => {
+  const current =
+    sections.find(([id]) => id === activeSection)?.[2] ?? activeSection;
   return (
     <nav aria-label="Main navigation" className="desktop-nav hidden lg:block">
       <ul className="flex items-center">
-        {LINK_LIST.map((x, i) => (
-          <li key={i}>
-            <a
-              href={x.linkTo}
-              aria-current={
-                activeSection === x.linkTo.slice(2) ? "location" : undefined
-              }
-              className="nav-link"
-            >
-              <span aria-hidden>#</span>
-              {x.title}
-            </a>
-          </li>
-        ))}
+        {sections
+          .filter(([, , parent]) => !parent)
+          .map(([id, title]) => (
+            <li key={id}>
+              <a
+                href={"/#" + id}
+                aria-current={current === id ? "location" : undefined}
+                className="nav-link"
+              >
+                <span aria-hidden>#</span>
+                {title.toLowerCase()}
+              </a>
+            </li>
+          ))}
       </ul>
     </nav>
   );

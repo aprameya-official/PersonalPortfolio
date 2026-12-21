@@ -1,12 +1,12 @@
 // Components announce completed actions. The guide owns timing and presentation.
 export const cueLines = {
   night: [
-    "There’s the moon. Mind if I stay up a little longer?",
+    "One tug and we’ve got moonlight.",
     "My favourite light for late-night coding.",
     "Now the stars are out.",
   ],
   day: [
-    "Hello, sunshine!",
+    "Who ordered the sunshine?",
     "Give me a second to blink… there.",
     "Time for a good stretch.",
   ],
@@ -18,7 +18,7 @@ export const cueLines = {
   project: ["What did you think? I’d love your feedback."],
   credential: ["Happy to tell you more about the course."],
   source: ["Want to explore another example?"],
-  home: ["Home sweet localhost."],
+  home: ["Back at the top. Still got both flippers!"],
 };
 export type PenguinCue = keyof typeof cueLines;
 export function penguinCue(cue: PenguinCue) {

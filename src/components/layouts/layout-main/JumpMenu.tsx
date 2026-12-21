@@ -1,26 +1,62 @@
 import { penguinCue } from "@/utils/penguinCue";
 import { useEffect, useRef, useState } from "react";
 
-const destinations = [
-  ["home", "Home"],
-  ["projects", "Projects"],
-  ["hacktoberfest", "Open source"],
-  ["skills", "Tech stack"],
-  ["about", "About me"],
-  ["my-fun-facts", "Outside work"],
-  ["education", "Education"],
-  ["certifications", "Certificates"],
-  ["contacts", "Contact"],
-];
+import { sections } from "./sections";
+const destinations = sections.map(([id, title]) => ({ id, title }));
+type Result = { id: string; title: string; card?: HTMLElement };
 
 export default function JumpMenu() {
   const navigating = useRef(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
-  const matches = destinations.filter(([id, title]) =>
-    (id + " " + title).toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const [mac, setMac] = useState(false);
+  const [cards, setCards] = useState<Result[]>([]);
+  const term = query
+    .replace(/^[#~\/ ]+/, "")
+    .trim()
+    .toLowerCase();
+  const matches: Result[] = term
+    ? [
+        ...destinations.filter(({ id, title }) =>
+          (id + " " + title).toLowerCase().includes(term),
+        ),
+        ...cards.filter(({ title }) => title.toLowerCase().includes(term)),
+      ]
+    : destinations;
+
+  function open() {
+    // Search what is actually on this page. Keep the project and skill
+    // content out of the header bundle, and skip indexing until requested.
+    setCards(
+      Array.from(
+        document.querySelectorAll<HTMLElement>("main [data-topic][data-guide]"),
+        (card) => ({
+          card,
+          id: card.closest("#certifications,section[id]")?.id || "projects",
+          title:
+            card.querySelector(".credential-title")?.textContent ||
+            card.dataset.topic!,
+        }),
+      ),
+    );
+    modal.current?.showModal();
+  }
+
+  function jump(card: HTMLElement) {
+    const target = card.matches("button")
+      ? card
+      : card.querySelector<HTMLElement>("button,a");
+    if (!target) return;
+    card.scrollIntoView({ behavior: "instant", block: "center" });
+    // Let the guide finish its scroll update before the new focus selects
+    // the topic. Jumping to a result must never activate an external URL.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => target.focus({ preventScroll: true })),
+    );
+  }
+
   useEffect(() => {
+    setMac(/Mac|iPad|iPhone/.test(navigator.platform));
     function shortcut(event: KeyboardEvent) {
       if (
         (event.metaKey || event.ctrlKey) &&
@@ -28,7 +64,7 @@ export default function JumpMenu() {
         !document.querySelector("dialog[open]")
       ) {
         event.preventDefault();
-        modal.current?.showModal();
+        open();
       }
     }
     window.addEventListener("keydown", shortcut);
@@ -41,7 +77,7 @@ export default function JumpMenu() {
         className="jump-key"
         aria-keyshortcuts="Control+k Meta+k"
         title="Jump to section (Ctrl or ⌘ + K)"
-        onClick={() => modal.current?.showModal()}
+        onClick={open}
       >
         <svg
           width="19"
@@ -57,7 +93,7 @@ export default function JumpMenu() {
           <path d="m16 16 5 5" />
         </svg>
         <span className="sr-only">Jump to section</span>
-        <kbd>Ctrl K</kbd>
+        <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
       </button>
       <dialog
         className="shell-dialog jump-menu"
@@ -73,16 +109,21 @@ export default function JumpMenu() {
         }}
       >
         <form method="dialog">
-          <span aria-hidden>cd</span>
+          <span aria-hidden>❯</span>
           <input
-            aria-label="Find a section"
-            placeholder="Find a section…"
+            aria-label="Search sections, projects and skills"
+            placeholder="Search this page…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onInput={(e) => setQuery(e.currentTarget.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === "ArrowDown") {
+              if (
+                !e.nativeEvent.isComposing &&
+                ["Enter", "ArrowDown", "ArrowUp"].includes(e.key)
+              ) {
                 e.preventDefault();
-                const first = modal.current?.querySelector("a");
+                const first = modal.current?.querySelector<HTMLAnchorElement>(
+                  e.key === "ArrowUp" ? "a:last-child" : "a",
+                );
                 if (e.key === "Enter") first?.click();
                 else first?.focus();
               }
@@ -104,20 +145,26 @@ export default function JumpMenu() {
             else modal.current?.querySelector("input")?.focus();
           }}
         >
-          {matches.map(([id, title]) => (
+          {matches.map(({ id, title, card }) => (
             <a
-              key={id}
+              key={id + title}
               href={"/#" + id}
-              onClick={() => {
+              onClick={(event) => {
                 navigating.current = true;
                 modal.current?.close();
+                if (card) {
+                  event.preventDefault();
+                  jump(card);
+                }
               }}
             >
               <span>{title}</span>
               <small>~/{id}</small>
             </a>
           ))}
-          {!matches.length && <p>No matching sections</p>}
+          {!matches.length && (
+            <p role="status">No matches. Try a shorter name.</p>
+          )}
         </nav>
       </dialog>
     </>

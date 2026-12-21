@@ -6,7 +6,7 @@ import sharp from "sharp";
 async function preview(file, width) {
   const image = await sharp(`public/images/${file}.webp`)
     .resize(width)
-    .avif({ quality: 48, effort: 6 })
+    .avif({ quality: width === 84 ? 72 : 48, effort: 6 })
     .toBuffer();
   return `url("data:image/avif;base64,${image.toString("base64")}")`;
 }
@@ -16,7 +16,7 @@ async function palette(dark) {
   const [asleep, awake, avatar] = await Promise.all([
     preview(prefix + "nap-400", 300),
     preview(prefix + "penguin-400", 210),
-    preview(prefix + "penguin-switch", 76),
+    preview(prefix + "penguin-switch", 84),
   ]);
   const root = dark ? "html.dark" : "html";
   return `
@@ -24,7 +24,7 @@ async function palette(dark) {
       --nap-preview: ${asleep};
       --awake-preview: ${awake};
     }
-    ${root} .polar-traveller span { --avatar-preview: ${avatar} }`;
+    ${root} .polar-traveller span { --avatar: ${avatar} }`;
 }
 
 export async function firstFrame() {
