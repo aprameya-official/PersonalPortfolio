@@ -16,7 +16,7 @@ const stops = [
   {
     id: "hacktoberfest",
     title: "Open source",
-    note: "Two Hacktoberfests. High five?",
+    note: "Two Hacktoberfests, one medal. High five?",
     action: "High-five my flipper",
     replies: [
       "Right on the flipper!",
@@ -49,12 +49,12 @@ const stops = [
   {
     id: "my-fun-facts",
     title: "Outside work",
-    note: "My late-night playlist is on. Fancy a dance?",
-    action: "Dance to the music",
+    note: "I’m on the decks. Tap a record for a scratch.",
+    action: "Scratch the record",
     replies: [
-      "Left paw, right paw… now the shoulders!",
-      "This is the bit I always rewind.",
-      "One more song, then I’ll close the laptop.",
+      "A little scratch, then back to the beat.",
+      "That’s my favourite loop. Once more?",
+      "Your turn on the decks!",
     ],
   },
   {
@@ -144,7 +144,10 @@ export function usePortfolioGuide(correction?: string) {
         ? target.closest<HTMLElement>("[data-topic][data-guide]")
         : null;
     }
+    const hoverCapable = matchMedia("(any-hover: hover)");
     let hoverTimer = 0;
+    let lastPointerX = NaN,
+      lastPointerY = NaN;
     function select(card: HTMLElement | null) {
       window.clearTimeout(hoverTimer);
       if (card === selected) return;
@@ -169,7 +172,22 @@ export function usePortfolioGuide(correction?: string) {
       queue();
     }
     function hover(event: PointerEvent) {
-      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      // Touch-only WebKit can synthesize mouse movement after a tap.
+      if (
+        event.pointerType !== "pen" &&
+        (event.pointerType !== "mouse" || !hoverCapable.matches)
+      )
+        return;
+      // Some browsers dispatch pointer events for content passing under
+      // a stationary cursor. Only a deliberate movement should retarget.
+      if (
+        Math.abs(event.clientX - lastPointerX) < 1 &&
+        Math.abs(event.clientY - lastPointerY) < 1
+      )
+        return;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
+      if (previousScroll !== scrollY) return;
       const card = cardAt(event.target);
       if (selected?.dataset.source) {
         // Keep the link steady while crossing gaps and other chips en route.
@@ -197,6 +215,10 @@ export function usePortfolioGuide(correction?: string) {
       select(cardAt(target));
     }
     function tap(event: MouseEvent) {
+      if (event.detail) {
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
+      }
       if (
         event.target instanceof Element &&
         event.target.closest("[data-skill-source]")
@@ -299,8 +321,12 @@ export function usePortfolioGuide(correction?: string) {
       // Scroll position is the playhead. Each section has a plateau
       // where visitors can read and interact without triggering a crossing.
       const next = crossing.findIndex((progress) => progress < 1);
-      if (delta && selected && !selected.contains(document.activeElement))
-        select(null);
+      if (delta) {
+        // A focused skill keeps keyboard focus, but cannot pin the guide
+        // or reopen a stale explanation once the page moves.
+        window.clearTimeout(hoverTimer);
+        if (selected) select(null);
+      }
       const card = selected?.getBoundingClientRect();
       const guideTop = narrow ? topInset + h : 80;
       const screenBottom = offset + screenHeight;
@@ -394,6 +420,12 @@ export function usePortfolioGuide(correction?: string) {
               );
       if (position !== target) queue();
       const route = position;
+      const nearest = Math.round(route);
+      // Stow over the first part of a crossing, walk with free paws in
+      // the middle, then reach for the destination prop. Reversible.
+      layout.nearest = stops[nearest]?.id ?? "";
+      layout.proximity =
+        nearest < 0 ? 0 : clamp(1 - Math.abs(route - nearest) / 0.42);
       const chapter = Math.floor(route);
       const i = chapter + 1;
       const inTransit = route !== chapter;
@@ -554,12 +586,17 @@ export function usePortfolioGuide(correction?: string) {
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
     }
-    guideFrame.set(pet, (now) => {
-      if (frame && previousFrame < now) {
-        cancelAnimationFrame(frame);
-        draw(now);
-      }
-    });
+    const layout = {
+      nearest: "",
+      proximity: 0,
+      flush(now: number) {
+        if (frame && previousFrame < now) {
+          cancelAnimationFrame(frame);
+          draw(now);
+        }
+      },
+    };
+    guideFrame.set(pet, layout);
     redraw.current = queue;
     const observer = new ResizeObserver(queue);
     observer.observe(document.body);

@@ -10,7 +10,7 @@
   --tint: 115 151 195;
   --panel-tint: 236 245 255;
   --panel-fill: rgb(228 239 252 / 0.64);
-  --control-fill: rgb(var(--tint) / 0.045);
+  --control-fill: transparent;
   --primary-ink: #172e9a;
   --selected: rgb(255 255 255 / 0.61);
 }
@@ -39,17 +39,25 @@
   inherits: true;
 }
 
-/* Feather scrolling content at the viewport edge. The controls themselves
-   carry the glass, with open space between them. */
-.site-header::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(rgb(var(--surface) / 0.88),
-    rgb(var(--surface) / 0.73) 60%, transparent);
-  mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent);
+/* Keep the gaps in the sticky header open to the page. Only the
+   controls refract the content passing behind their individual rims. */
+.site-header {
+  background: transparent;
+  box-shadow: none;
+}
+/* Diffuse moving type behind the nav without painting an opaque bar. */
+@media (prefers-reduced-transparency: no-preference) {
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -8px;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(8px) saturate(128%);
+    backdrop-filter: blur(8px) saturate(128%);
+    mask-image: linear-gradient(black 50%, transparent), linear-gradient(90deg, transparent, black 6% 94%, transparent);
+    mask-composite: intersect;
+  }
 }
 :where(.action, .jump-key, .tech-mark, .life-controls button, .social-rail,
   .site-header nav button[aria-expanded], a.liquid, dialog button) {
@@ -109,26 +117,29 @@
 .action.primary svg {
   color: inherit;
 }
-/* Some compositors skip backdrop blur on sticky descendants. Keep
-   the centre legible without covering the clear lens perimeter. */
-html:not(.glass-optics) .site-header :is(.brand, .nav-link, .jump-key, button[aria-expanded]) {
-  --label-shield: radial-gradient(ellipse 66% 55% at center,
-    rgb(var(--surface) / 0.84) 52%, transparent 98%);
-}
-/* Let the page colour come through the centre of each lens. */
 .site-header :is(.brand, .nav-link, .jump-key, button[aria-expanded]) {
-  --fill: rgb(var(--tint) / 0.035);
-  --shine-size: 36px;
-  --lift: 4px;
-  --blur: 12px;
-  --glass-rim: rgb(255 255 255 / calc(var(--glass-reflex) + 0.08));
-  --glass-side: rgb(var(--muted-rgb) / 0.15);
+  --fill: transparent;
+  --shine-size: 30px;
+  --blur: 13px;
+  --glass-rim: rgb(255 255 255 / calc(var(--glass-reflex) + 0.18));
+  --glass-side: rgb(var(--muted-rgb) / 0.18);
+  background:
+    radial-gradient(ellipse 40% 16% at var(--shine-x) 0%, var(--glass-rim), transparent),
+    linear-gradient(120deg, rgb(255 255 255 / 0.12), transparent 27% 74%, rgb(var(--sky) / 0.08)),
+    var(--fill);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-side),
+    inset 0 1.4px 0 -0.4px var(--glass-rim),
+    inset 1px -2px 4px -2px rgb(255 255 255 / var(--glass-reflex)),
+    0 2px 3px -1px rgb(var(--glass-shadow-color) / 0.08),
+    0 5px 16px -7px rgb(var(--glass-shadow-color) / 0.21);
+  text-shadow: 0 1px 3px rgb(var(--surface) / 0.75);
 }
 .site-header :is(.brand, .nav-link):is(:hover, :focus-visible) {
   --fill: rgb(var(--tint) / 0.15);
 }
 .site-header .nav-link[aria-current] {
-  --fill: rgb(var(--accent-rgb) / 0.11);
+  --fill: rgb(var(--accent-rgb) / 0.095);
   --glass-side: rgb(var(--accent-rgb) / 0.32);
   color: rgb(var(--accent-rgb));
 }
@@ -182,7 +193,7 @@ html:not(.glass-optics) .site-header :is(.brand, .nav-link, .jump-key, button[ar
    on one compositing layer until a visitor selects a tool. */
 .tech-mark,
 .liquid {
-  --fill: rgb(var(--tint) / 0.065);
+  --fill: rgb(var(--tint) / 0.025);
   --lift: 3px;
   --shine-size: 34px;
   border-radius: 999px;
@@ -193,8 +204,20 @@ html:not(.glass-optics) .site-header :is(.brand, .nav-link, .jump-key, button[ar
   --glass-side: rgb(var(--muted-rgb) / 0.12);
   --glass-rim: rgb(255 255 255 / var(--glass-reflex));
 }
-.tech-mark::before {
-  opacity: 0.42;
+/* Keep scrolling rows inexpensive. Reserve the animated rim and
+   backdrop sampling for the one tool the visitor is inspecting. */
+.portfolio-surface .tech-mark:where(:not(:hover, [data-explaining], :focus-visible)) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    radial-gradient(ellipse 42% 20% at 25% 0%, rgb(255 255 255 / var(--glass-reflex)), transparent),
+    linear-gradient(140deg, rgb(var(--tint) / 0.11), transparent 64%, rgb(var(--tint) / 0.06));
+  box-shadow: inset 0 0 0 1px var(--glass-side),
+    inset 0 1px var(--glass-rim), inset 0 -2px 4px -3px var(--glass-rim),
+    0 3px 9px -4px rgb(var(--glass-shadow-color) / 0.22);
+}
+.portfolio-surface .tech-mark:where(:not(:hover, [data-explaining], :focus-visible))::before {
+  content: none;
 }
 .tech-mark:is(:hover, [data-explaining], :focus-visible)::before {
   opacity: 1;
@@ -334,7 +357,7 @@ dialog button {
     backdrop-filter: saturate(155%) blur(var(--lens-blur, 1px)) url("#glass-key");
   }
   .site-header {
-    --lens-blur: 3px;
+    --lens-blur: 9px;
   }
   .glass-optics nav .social-rail {
     backdrop-filter: saturate(145%) blur(4px) url("#glass-rail");
@@ -357,6 +380,7 @@ dialog button {
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .shell-dialog, .mobile-drawer, .social-rail, .portrait-frame span,
+  .portfolio-surface .tech-mark,
   #contacts form label :is(input, textarea),
   :is(.action, .jump-key, .brand, .nav-link, .tech-mark, .liquid, dialog button,
     .life-controls button:where(:not([aria-current])), .site-header nav button:where([aria-expanded])) {
