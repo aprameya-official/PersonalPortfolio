@@ -51,6 +51,22 @@
             document.removeEventListener('load', reveal, true);
           }, true);
         }
+        // A CDN edge can briefly serve a cached miss during a rollout.
+        // Retry only the failed entry module, without reloading the page.
+        document.addEventListener('error', function retryEntry(event) {
+          var script = event.target;
+          if (!(script instanceof HTMLScriptElement) || script.type !== 'module') return;
+          var url = new URL(script.src);
+          if (url.origin !== location.origin || !url.pathname.startsWith('/assets/index-')) return;
+          document.removeEventListener('error', retryEntry, true);
+          url.searchParams.set('retry', '1');
+          setTimeout(function () {
+            var retry = document.createElement('script');
+            retry.type = 'module';
+            retry.src = url.href;
+            document.head.appendChild(retry);
+          }, 350);
+        }, true);
         var color = document.createElement('meta');
         color.name = 'theme-color';
         color.content = document.documentElement.classList.contains('dark') ? '#10141b' : '#f6f8fc';
