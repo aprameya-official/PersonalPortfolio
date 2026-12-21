@@ -1,3 +1,4 @@
+import { guideFrame } from "./guideFrame";
 import { useEffect, useRef, useState } from "react";
 
 const stops = [
@@ -464,6 +465,7 @@ export function usePortfolioGuide(correction?: string) {
       previousY = y - scroll;
       const walking = !snap && inTransit && route !== previous;
       pet.toggleAttribute("data-walking", walking);
+      pet.toggleAttribute("data-snap", snap);
       pet.dataset.heading = String(
         walking
           ? Math.sign(
@@ -539,6 +541,12 @@ export function usePortfolioGuide(correction?: string) {
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
     }
+    guideFrame.set(pet, (now) => {
+      if (frame && previousFrame < now) {
+        cancelAnimationFrame(frame);
+        draw(now);
+      }
+    });
     redraw.current = queue;
     const observer = new ResizeObserver(queue);
     observer.observe(document.body);
@@ -565,6 +573,7 @@ export function usePortfolioGuide(correction?: string) {
       document.removeEventListener("keydown", dismiss);
       selected?.removeAttribute("data-explaining");
       cancelAnimationFrame(frame);
+      guideFrame.delete(pet);
       redraw.current = null;
       observer.disconnect();
       window.removeEventListener("scroll", queue);

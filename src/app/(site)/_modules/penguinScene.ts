@@ -1,3 +1,5 @@
+import { guideFrame } from "./guideFrame";
+import { createGait } from "./penguinGait";
 import type { Fur } from "./penguinFur";
 import type { SpeechClock } from "./PenguinSpeech";
 import { createPicker, type TouchZone } from "./penguinTouch";
@@ -190,15 +192,14 @@ export async function mountPenguin(
     preview = wave;
     onAwake();
   }
+  const gait = createGait();
   let arrival = 0,
     travel = 0,
-    stride = 0,
     pathX = NaN,
     heading = 0,
     lastMove = 0,
     lastScroll = scrollY,
     pathY = NaN,
-    lastChapter = "",
     alongLane = 0,
     idleTilt = 0,
     idleWeight = 0,
@@ -329,18 +330,21 @@ export async function mountPenguin(
   // must wait until the renderer has its initial size, even in still mode.
   targetNight = theme();
   let canvasWidth = button.clientWidth;
-  function draw(now: number) {
+  function draw(now: number, refreshCanvas = false) {
     const still = motion.matches;
     if ((!still || danceStart !== null) && !covered)
       frame = requestAnimationFrame(draw);
+    if (pose && !still && !refreshCanvas) guideFrame.get(pose)?.(now);
     const crossing = !!pose?.hasAttribute("data-crossing");
     const walking = !!pose?.hasAttribute("data-walking");
     if (
       !still &&
+      !refreshCanvas &&
       now - last <
         (speech.current ||
         danceStart !== null ||
         walking ||
+        scrollY !== lastScroll ||
         travel > 0.05 ||
         Math.abs(heading) > 0.01 ||
         (intro && time >= 2.45) ||
@@ -408,31 +412,32 @@ export async function mountPenguin(
       : 0;
     if (intro && t > 6.05 && !button.hasAttribute("data-exhale"))
       button.setAttribute("data-exhale", "");
-    const dx =
-      !home && crossing && Number.isFinite(pathX)
-        ? ((x - pathX) * 4.8) / unit
-        : 0;
-    // In longer sections the guide follows a vertical margin. March
-    // in depth here without displacing the caption or the action props.
+    // Sample the entire path, including diagonal bridges and the last
+    // easing frames after the scroll event stream stops.
     const y = Number(pose?.dataset.pathY);
-    const dy =
-      !home &&
-      !crossing &&
-      chapter === lastChapter &&
-      Number.isFinite(pathY) &&
-      scrollY !== lastScroll
-        ? ((y - pathY) * 1.55) / unit
-        : 0;
+    const reset =
+      still ||
+      home ||
+      pose?.hasAttribute("data-snap") ||
+      !Number.isFinite(pathX + pathY + x + y) ||
+      unit <= 0;
+    const dx = reset ? 0 : ((x - pathX) * 4.8) / unit;
+    const dy = reset ? 0 : ((y - pathY) * 1.55) / unit;
+    const distance = Math.hypot(dx, dy);
     alongLane = still
       ? 0
-      : damp(alongLane, dy && Math.abs(dy) < 3 ? Math.sign(dy) : 0, 12, dt);
+      : damp(
+          alongLane,
+          !crossing && distance > 0.0001 ? (facing * dy) / distance : 0,
+          12,
+          dt,
+        );
     pathY = y;
-    lastChapter = chapter;
     pathX = x;
     const direction = Number(pose?.dataset.heading) || 0;
     // The gaze leads the shoulders into a turn. Feet settle before
     // the head turns back to the visitor on a pause.
-    if (scrollY !== lastScroll || walking) lastMove = t;
+    if (scrollY !== lastScroll || walking || distance > 0.0001) lastMove = t;
     if (scrollY !== lastScroll || walking) touch = undefined;
     lastScroll = scrollY;
     const idleTime = t - lastMove;
@@ -441,60 +446,16 @@ export async function mountPenguin(
       ? 0
       : damp(heading, direction, pivot ? 9 : direction ? 14 : 8, dt);
     headLead = still ? 0 : damp(headLead, direction, 24, dt);
-    // One step is 0.56 model units. Measure translation in camera space,
-    // so even a slow wheel or a reversal keeps the stance foot stationary.
-    const distance = Math.abs(dx || dy);
-    const lastStep = Math.floor(stride);
-    // Keep the planted foot tied to distance at walking speed. Limit
-    // phase jumps on a fast flick so a single frame cannot skip a step.
-    if (distance < 4.8)
-      stride += T.MathUtils.clamp((dx || dy) / 0.56, -dt * 6, dt * 6);
-    if (
-      !still &&
-      pose?.hasAttribute("data-trail") &&
-      lastStep !== Math.floor(stride)
-    ) {
-      const print = document.createElement("i");
-      print.setAttribute("aria-hidden", "true");
-      print.className = "paw-print";
-      const mobile = pose.parentElement?.hasAttribute("data-guiding");
-      const bounds = mobile
-        ? null
-        : pose.parentElement?.getBoundingClientRect();
-      if (mobile) {
-        print.style.position = "fixed";
-        print.style.zIndex = "29";
-        print.style.scale = "0.7";
-      }
-      print.style.left = x - (bounds?.left ?? 0) + "px";
-      print.style.top =
-        y -
-        scrollY -
-        (bounds?.top ?? 0) -
-        unit * 0.059 +
-        (lastStep % 2 ? 4 : -4) +
-        "px";
-      print.style.rotate = direction * 90 + (lastStep % 2 ? 12 : -12) + "deg";
-      pose.before(print);
-      print.animate(
-        [{ opacity: 0 }, { opacity: 0.38, offset: 0.25 }, { opacity: 0 }],
-        { duration: 940, easing: "ease-out" },
-      ).onfinish = () => print.remove();
-    }
     travel = still
       ? 0
       : damp(
           travel,
           distance > 0.0001
             ? Math.min(1, distance / Math.max(dt * 0.6, 0.001))
-            : walking
-              ? travel
-              : 0,
+            : 0,
           distance > 0.0001 ? 24 : 12,
           dt,
         );
-    const step = stride * Math.PI;
-    const sway = travel * Math.sin(step);
     const tapAge = still || crossing ? 10 : (now - greeting) / 1000;
     const since = intro ? -1 : t - arrival;
     const envelope = (v: number, start: number, end: number) =>
@@ -834,14 +795,56 @@ export async function mountPenguin(
         );
     root.rotation.y =
       heading * 1.24 +
-      facing * alongLane * 0.38 +
-      ((home ? -0.14 : facing * 0.13) * (1 - idle) + lookX * 0.13) *
+      alongLane * 0.38 +
+      ((home ? -0.14 : crossing ? 0 : facing * 0.13) * (1 - idle) +
+        lookX * 0.13) *
         (1 - Math.abs(heading)) *
         (1 - five);
+    gait.update(
+      dx,
+      dy,
+      dt,
+      travel,
+      x,
+      (unit * hatScale) / 4.8,
+      root.rotation.y,
+    );
+    const step = gait.step;
+    const sway = travel * Math.sin(step);
+    const landing = gait.feet[0].landed ? gait.feet[0] : gait.feet[1];
+    if (landing.landed && pose?.hasAttribute("data-trail")) {
+      const print = document.createElement("i");
+      print.setAttribute("aria-hidden", "true");
+      print.className = "paw-print";
+      const mobile = pose.parentElement?.hasAttribute("data-guiding");
+      const bounds = mobile
+        ? null
+        : pose.parentElement?.getBoundingClientRect();
+      if (mobile) {
+        print.style.position = "fixed";
+        print.style.zIndex = "29";
+        print.style.scale = "0.7";
+      }
+      print.style.left = landing.groundX - (bounds?.left ?? 0) + "px";
+      print.style.top =
+        y -
+        scrollY -
+        (bounds?.top ?? 0) -
+        unit * 0.059 +
+        (landing === gait.feet[0] ? 4 : -4) +
+        "px";
+      print.style.rotate =
+        direction * 90 + (landing === gait.feet[0] ? 12 : -12) + "deg";
+      pose.before(print);
+      print.animate(
+        [{ opacity: 0 }, { opacity: 0.38, offset: 0.25 }, { opacity: 0 }],
+        { duration: 940, easing: "ease-out" },
+      ).onfinish = () => print.remove();
+    }
     torso.position.x = 0.072 * sway + 0.084 * beat - 0.062 * contact;
     torso.position.y =
-      0.058 * travel * Math.sin(step) ** 2 + 0.054 * Math.abs(beat);
-    root.position.y += 0.18 * hop;
+      travel * (0.05 + 0.058 * Math.sin(step) ** 2) + 0.054 * Math.abs(beat);
+    root.position.y += 0.18 * hop + gait.bound;
     torso.rotation.z =
       -0.071 * sway +
       0.019 * Math.sin(t * 2) +
@@ -978,26 +981,16 @@ export async function mountPenguin(
       pupil,
       badge,
     } of sides) {
-      // Stance travels backwards at ground speed. Swing returns twice the
-      // stride with zero relative velocity at toe-off and touchdown.
-      const phase = T.MathUtils.euclideanModulo(stride + (sign < 0 ? 1 : 0), 2);
-      const swing = Math.max(0, phase - 1);
-      const offset = 0.56 * (0.5 - phase + 2 * smooth(swing, 0, 1)) * travel;
-      const lift = travel * Math.sin(Math.PI * swing) ** 2;
-      const load = travel * Math.sin(Math.PI * Math.min(phase, 1)) ** 2;
-      const roll =
-        Math.sin(2 * Math.PI * swing) * lift * (direction || alongLane);
+      const paw = gait.feet[sign < 0 ? 0 : 1];
+      const { lift, load, roll } = paw;
       foot.position.set(
-        sign * 0.436 +
-          (crossing || home ? offset * Math.cos(root.rotation.y) : 0),
+        paw.x,
         0.204 -
           0.013 * load +
-          0.217 * lift +
+          0.2 * lift +
           0.14 * Math.max(0, sign * beat) +
           0.15 * Math.max(0, sign * flap),
-        0.628 -
-          0.265 * travel +
-          offset * (crossing || home ? Math.sin(root.rotation.y) : 1),
+        paw.z,
       );
       foot.rotation.x =
         0.135 + 0.48 * roll - 0.115 * lift - 0.28 * Math.max(0, sign * beat);
@@ -1031,11 +1024,7 @@ export async function mountPenguin(
         -0.14 -
           1.04 * holding -
           0.32 * hug +
-          sign *
-            travel *
-            0.49 *
-            Math.cos(step - 0.18) *
-            (crossing ? heading : 1) -
+          sign * travel * 0.49 * Math.cos(step - 0.18) -
           0.26 * beat -
           0.42 * focus,
         -sign * (0.19 * hand + 0.3 * up + 0.67 * contact * up),
@@ -1221,7 +1210,7 @@ export async function mountPenguin(
   }
   function refresh() {
     cancelAnimationFrame(frame);
-    if (visible && (!covered || !rendered)) draw(performance.now());
+    if (visible && (!covered || !rendered)) draw(performance.now(), true);
   }
   const dialogs = new MutationObserver(() => {
     const open = !!document.querySelector("dialog[open]");
