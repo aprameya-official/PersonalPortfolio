@@ -1,6 +1,6 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { build } from "vite";
-import { firstFrame } from "./first-frame.mjs";
+import { firstFrame, writePosters } from "./first-frame.mjs";
 
 // Use the same JSX, CSS module names and Preact runtime for both builds.
 // The server renderer and asset generation stay outside the published folder.
@@ -24,7 +24,7 @@ const sheet = output.find((entry) => entry.fileName.endsWith(".css"));
 if (!scene || !sheet) throw new Error("Missing portfolio styles or 3D scene");
 
 const css = await readFile("out/" + sheet.fileName, "utf8");
-const preview = await firstFrame();
+const [preview] = await Promise.all([firstFrame(), writePosters()]);
 for (const path of paths) {
   const home = path === "/";
   const { head, glass, markup } = await render(path);

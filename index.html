@@ -43,6 +43,14 @@
         if (document.getElementById('first-frame')) {
           var root = document.documentElement;
           root.classList.add('has-first-frame', 'poster-pending');
+          // Native lazy loading reaches well into the next section on desktop.
+          // Keep its screenshots off the hero's connection until scrolling starts.
+          if (!location.hash && !window.scrollY) {
+            root.classList.add('defer-previews');
+            window.addEventListener('scroll', function () {
+              root.classList.remove('defer-previews');
+            }, {once: true, passive: true});
+          }
           document.addEventListener('load', function reveal(event) {
             var img = event.target;
             if (!(img instanceof HTMLImageElement) || !img.classList.contains('penguin-fallback')) return;

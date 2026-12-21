@@ -63,15 +63,24 @@ function velvet(isPaw: boolean) {
   });
 }
 
-// Let input and paint run between batches without changing the seeded coat.
+// A posted task gives input and paint a turn without the minimum delay that
+// browsers apply to a chain of nested timers during model construction.
+let channel: MessageChannel | undefined;
+const pending: Array<() => void> = [];
+
 export function yieldToPage() {
   const scheduler = (
     window as Window & { scheduler?: { yield?: () => Promise<void> } }
   ).scheduler;
-  return (
-    scheduler?.yield?.() ??
-    new Promise<void>((resolve) => setTimeout(resolve, 0))
-  );
+  if (scheduler?.yield) return scheduler.yield();
+  return new Promise<void>((resolve) => {
+    if (!channel) {
+      channel = new MessageChannel();
+      channel.port1.onmessage = () => pending.shift()?.();
+    }
+    pending.push(resolve);
+    channel.port2.postMessage(null);
+  });
 }
 
 async function plush(

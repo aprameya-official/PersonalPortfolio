@@ -21,6 +21,7 @@ export default function ProjectCard({
           href={link}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Open ZapCODE to build a web app"
           className="lg:col-span-3 project-preview"
         >
           <Img
@@ -29,7 +30,7 @@ export default function ProjectCard({
             height="682"
             previewSizes="(min-width: 1024px) 580px, (min-width: 768px) 738px, calc(100vw - 30px)"
             className="w-full h-auto rounded-2xl"
-            alt="Open ZapCODE to build a web app"
+            alt=""
           />
         </a>
         <div className="flex flex-col gap-3 lg:col-span-2">

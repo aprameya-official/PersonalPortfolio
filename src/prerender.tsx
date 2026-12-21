@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import GlassOptics from "./components/layouts/layout-main/GlassOptics";
 import App from "./app/layout";
-import { nap, posterSizes } from "./app/(site)/_modules/posters";
+import { napFormats, posterSizes } from "./app/(site)/_modules/posters";
 import { metadata as about } from "./app/(site)/about/page";
 import { metadata as projects } from "./app/(site)/projects/page";
 
@@ -21,6 +21,7 @@ const pages = {
 export const paths = Object.keys(pages);
 
 function PosterHints() {
+  const [nap] = napFormats;
   return (
     <>
       {(["dark", "light"] as const).map((theme) => (
@@ -29,11 +30,20 @@ function PosterHints() {
           rel="preload"
           as="image"
           fetchPriority="high"
+          type={nap.type}
           imageSrcSet={nap[theme]}
           imageSizes={posterSizes}
           media={`(prefers-color-scheme: ${theme}) and (prefers-reduced-motion: no-preference)`}
         />
       ))}
+      <link
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        href="/fonts/Manrope-name.woff2"
+        media="(max-width: 529px)"
+        crossOrigin="anonymous"
+      />
     </>
   );
 }

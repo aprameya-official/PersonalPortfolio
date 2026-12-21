@@ -1,3 +1,4 @@
+import { readdir } from "node:fs/promises";
 import sharp from "sharp";
 
 // Only the initial HTML needs these previews. Keep them out of client JS.
@@ -29,4 +30,17 @@ async function palette(dark) {
 export async function firstFrame() {
   const css = await Promise.all([palette(false), palette(true)]);
   return '<style id="first-frame">' + css.join("") + "</style>";
+}
+
+// Re-encode only the sleeping poster. Its dimensions, alpha channel and full
+// WebP fallback stay intact. Limit concurrent encoders on smaller build hosts.
+export async function writePosters() {
+  const inputs = (await readdir("public/images")).filter((name) =>
+    /^(dark-)?nap-\d+\.webp$/.test(name),
+  );
+  for (const name of inputs) {
+    await sharp("public/images/" + name)
+      .avif({ quality: 70, effort: 6 })
+      .toFile("out/images/" + name.replace(".webp", ".avif"));
+  }
 }

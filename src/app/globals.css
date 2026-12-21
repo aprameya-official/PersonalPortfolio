@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @font-face {
+  font-family: "Manrope Name";
+  src: url("/fonts/Manrope-name.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 770;
+}
+@font-face {
   font-family: GeistSans;
   src: url("/fonts/Geist-ui.woff2") format("woff2");
   font-display: swap;
@@ -478,6 +484,12 @@ body {
 .text-36 {
   font-family: "Manrope Variable", var(--font-geist-sans), sans-serif;
 }
+/* Wider screens already use the complete variable face for project titles. */
+@media (max-width: 529px) {
+  .hero h1 {
+    font-family: "Manrope Name", "Manrope Variable", var(--font-geist-sans), sans-serif;
+  }
+}
 .hero h1 {
   font-size: clamp(76px, 7vw, 92px);
   line-height: 1.015;
@@ -730,6 +742,19 @@ body {
   border-radius: 16px;
   box-shadow: 0 0 0 1px rgb(var(--muted-rgb) / 0.15),
     0 12px 20px -16px rgb(var(--glass-shadow-color) / 0.24);
+}
+/* Reserve the same grid tracks while the offscreen images are deferred.
+   Direct links, keyboard focus and pages without JS keep native lazy loading. */
+@media screen {
+  .defer-previews #projects:not(:target, :focus-within) {
+    & .project-entry img { display: none; }
+    & a.project-preview { aspect-ratio: 1440 / 682; }
+    & .project-entry:not(:first-child)::before {
+      content: "";
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+  }
 }
 .dark .project-preview { filter: brightness(0.9); }
 .dark .project-entry:is(:focus-within, :hover) .project-preview { filter: none; }

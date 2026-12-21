@@ -7,7 +7,7 @@ import { prepareFur } from "./prepareFur";
 import { PenguinSpeech } from "./PenguinSpeech";
 import styles from "./Guide.module.css";
 
-import { nap, posterSizes } from "./posters";
+import { napFormats, posterSizes } from "./posters";
 
 const greetings = [
   "¡Hola! Come a little closer.",
@@ -560,22 +560,23 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
             </span>
           )}
           <picture>
-            {!fallback && (
-              <source
-                media={
-                  posterTheme + " and (prefers-reduced-motion: no-preference)"
-                }
-                sizes={posterSizes}
-                srcSet={nap.dark}
-              />
-            )}
-            {!fallback && (
-              <source
-                media="(prefers-reduced-motion: no-preference)"
-                sizes={posterSizes}
-                srcSet={nap.light}
-              />
-            )}
+            {!fallback &&
+              napFormats.flatMap(({ type, dark, light }) => [
+                <source
+                  key={type + "-dark"}
+                  type={type}
+                  media={posterTheme + " and (prefers-reduced-motion: no-preference)"}
+                  sizes={posterSizes}
+                  srcSet={dark}
+                />,
+                <source
+                  key={type}
+                  type={type}
+                  media="(prefers-reduced-motion: no-preference)"
+                  sizes={posterSizes}
+                  srcSet={light}
+                />,
+              ])}
             <source
               media={posterTheme}
               sizes={posterSizes}
