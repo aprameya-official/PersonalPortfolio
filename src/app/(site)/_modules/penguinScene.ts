@@ -46,7 +46,7 @@ export async function mountPenguin(
   const camera = new T.OrthographicCamera(-2.4, 2.4, 3.56, -0.28, 0.1, 30);
   camera.position.set(0, 1.22, 10);
   camera.rotation.x = -0.122;
-  const { root, torso, head, sides, bill, chin, mouth, glasses, cap, bug } =
+  const { root, torso, head, sides, bill, chin, mouth, glasses, cap, tie } =
     model;
   const tongue = new T.Mesh(
     new T.SphereGeometry(1, 18, 10),
@@ -66,13 +66,14 @@ export async function mountPenguin(
     wing.userData.zone = sign < 0 ? "left" : "right";
     foot.userData.zone = leg.userData.zone = "feet";
   }
-  for (const prop of [bug, cap, glasses]) prop.userData.action = true;
+  for (const prop of [cap, glasses]) prop.userData.action = true;
   const carried = new T.Group();
   const gripOffset = new T.Vector3();
   torso.add(carried);
   const { heart, letter, hinge, note } = keepsakes(carried);
-  const presentProp = sectionProps(carried, head);
+  const presentProp = sectionProps(carried);
   const handoff = createHandoff();
+  let highFiveRight = false;
   let scratching = false,
     drag = 0,
     scratch = 0,
@@ -283,7 +284,7 @@ export async function mountPenguin(
         button.setPointerCapture(event.pointerId);
       }
     }
-    // Keep the lens's resting spot tappable while the paw lifts it.
+    // Keep the terminal tappable between the moving paws.
     if (pending === "belly" && pose?.dataset.chapter === "skills") {
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
@@ -655,7 +656,14 @@ export async function mountPenguin(
     // Keep a firm grip through the first part of the arc. Fold the item
     // edge-on, then tuck it under the flipper as the paws go back to walking.
     carried.visible = carry > 0;
-    if (carried.visible) {
+    const five = show("hacktoberfest");
+    if (five) {
+      // A worn ribbon retracts into the collar, keeping its back loop
+      // against the nape even when the penguin turns side-on.
+      carried.rotation.set(0, 0, 0);
+      carried.scale.set(0.76 + 0.24 * five, five, 0.72 + 0.28 * five);
+      carried.position.set(0, 1.42 * tuckAway, 0);
+    } else if (carried.visible) {
       // Rotate about the grip, not the world origin down at the feet.
       carried.rotation.set(-0.47 * tuckAway, -0.57 * tuckAway, 0.24 * tuckAway);
       const size = smooth(handoff.progress, 0, 0.65);
@@ -731,11 +739,13 @@ export async function mountPenguin(
     );
     letter.rotation.z = -0.11 + air * Math.PI * 2;
     letter.rotation.y = 0.34 * arc;
-    const five = show("hacktoberfest");
     const contact =
       five * smooth(age, 0.06, 0.29) * (1 - smooth(age, 0.36, 0.72));
     const reach =
-      five * (still ? 0.9 : 0.28 + 0.72 * Math.max(reaction, contact));
+      five * (still ? 0.86 : 0.68 + 0.32 * Math.max(reaction, contact));
+    const swap = highFiveRight ? envelope(age, 0, 1.76) : 0;
+    tie.scale.setScalar(1 - smooth(five, 0, 0.65));
+    tie.visible = five < 0.65;
     const music = show("my-fun-facts");
     const scratchTarget = scratching ? drag : reaction * Math.sin(age * 14);
     scratch = still ? 0 : damp(scratch, music * scratchTarget, 22, dt);
@@ -756,22 +766,16 @@ export async function mountPenguin(
     const beat = dance * Math.sin(t * 9);
 
     const focus = show("skills");
-    glasses.visible = bug.visible = !!focus;
+    glasses.visible = !!focus;
     glasses.scale.setScalar(smooth(focus, 0, 0.68));
     glasses.position.y = -0.24 * (1 - focus);
-    bug.scale.setScalar(smooth(focus, 0.12, 0.84));
-    const land = explaining ? 0 : focus * envelope(age, 0.27, 1.99);
-    const flutter = focus * Math.sin(land * Math.PI);
-    // In the long skills lane follow the rows with a small scan between
-    // inspections. Yield the pose to a selected skill immediately.
+    const typing =
+      focus * (1 - point) * (still ? 0 : envelope(age, 0.02, 1.02));
+    const heartOutput =
+      !explaining &&
+      focus > 0.5 &&
+      (still ? now - greeting < 1800 : age > 0.64 && age < 2.3);
     const scan = focus * travel * (1 - point) * Math.abs(alongLane);
-    const inspect = focus * (explaining ? 0 : envelope(age, 0.08, 1.83));
-    bug.position.set(
-      0.87 * (1 - land) + 0.22 * flutter,
-      0.85 - 0.87 * land + 0.32 * flutter + 0.024 * Math.cos(t * 5),
-      0.48 + 0.7 * land + 0.39 * flutter,
-    );
-    bug.rotation.set(0, 0.36 * Math.sin(t * 4), -0.81 + 0.81 * land);
     const graduate = show("education");
     cap.visible = !!graduate;
     cap.scale.setScalar(smooth(graduate, 0.08, 0.93));
@@ -874,7 +878,7 @@ export async function mountPenguin(
           (gazeX * (1 - reaction) +
             mail * arc +
             watch +
-            focus * (0.6 - land) * (1 - idle)) *
+            0.16 * typing * Math.sin(age * 9)) *
             (1 - travel),
           8,
           dt,
@@ -892,7 +896,7 @@ export async function mountPenguin(
             mail * arc * 0.65 -
             watch * flight -
             toss * 0.7 +
-            0.5 * land,
+            0.66 * typing,
           8,
           dt,
         );
@@ -1052,7 +1056,9 @@ export async function mountPenguin(
         t,
         contact + toss,
         beat,
-        inspect,
+        layout?.skill ?? "",
+        heartOutput,
+        typing,
         spin[0] + (scratchSide < 0 ? scratch * 1.34 : 0),
         spin[1] + (scratchSide > 0 ? scratch * 1.34 : 0),
       );
@@ -1127,16 +1133,14 @@ export async function mountPenguin(
         foot.rotation.x -= 0.83 * tapToe;
       }
       const hand = sign === (home ? 1 : facing) ? wave : 0;
-      const up = sign === -1 ? reach : 0;
+      const raised = sign < 0 ? 1 - swap : swap;
+      const up = raised * reach;
       const present = sign === 1 ? launch : 0;
       // The medal hangs from its ribbon. Both paws can move freely.
       // Two-handed items stay cradled until the downward reach.
       const holding =
-        about +
-        mail * (1 - tossMail) +
-        music +
-        graduate +
-        (sign > 0 ? 0.72 * focus : 0);
+        about + mail * (1 - tossMail) + music + graduate + 0.89 * focus;
+      const keyPress = typing * (0.5 + sign * 0.5 * Math.sin(age * 21));
       const pointing = sign === pointingSide ? point : 0;
       const flutterHand = both ? Math.abs(flap) : Math.max(0, sign * flap);
       const held = Math.max(0, sign * pawHold);
@@ -1149,7 +1153,7 @@ export async function mountPenguin(
           0.32 * hug +
           sign * travel * (1 - holding) * 0.49 * Math.cos(step - 0.18) -
           0.08 * beat -
-          (sign > 0 ? 0.36 * focus + 0.51 * inspect : 0),
+          0.17 * keyPress,
         -sign * (0.19 * hand + 0.3 * up + 0.67 * contact * up),
         sign *
           (0.47 +
@@ -1174,7 +1178,8 @@ export async function mountPenguin(
             up * 1.88 +
             present * 0.99 +
             toss * 0.07 +
-            (sign === 1 ? 0.17 * inspect : 0)),
+            focus * 0.46 -
+            0.12 * keyPress),
         "YXZ",
       );
       // Trace the near arc of the selected record with the wrist. The other
@@ -1191,7 +1196,7 @@ export async function mountPenguin(
       // the body turn so the pointing flipper stays in front of the coat.
       wing.rotation.z = T.MathUtils.lerp(
         wing.rotation.z,
-        sign * (Math.PI / 2 - aim),
+        sign * (Math.PI / 2 - T.MathUtils.clamp(aim, -1.12, 1.12)),
         pointing,
       );
       // Release the prop with the pointing flipper so it extends
@@ -1208,7 +1213,8 @@ export async function mountPenguin(
         0.15 * toss +
         0.04 * music -
         0.13 * graduate;
-      wing.position.y -= 0.19 * reachDown;
+      wing.position.y -=
+        0.19 * reachDown + focus * 0.26 * (1 - pointing) - 0.06 * keyPress;
       wing.position.z =
         0.294 +
         0.415 * holding +
@@ -1260,17 +1266,29 @@ export async function mountPenguin(
       wing.position.z += 0.25 * givePaw;
       // Empty paws curl in against the belly. The pads show only when
       // offering a gesture, with the fingertips opening last.
-      const offer = Math.max(hand, up, flutterHand, held, joy, 0.76 * reachUp);
+      const openArms = five * (1 - pointing) * (1 - affection);
+      wing.rotation.z +=
+        sign * (1 - raised) * openArms * (0.63 + 0.14 * Math.sin(t * 3));
+      const offer = Math.max(
+        hand,
+        up,
+        openArms,
+        flutterHand,
+        held,
+        joy,
+        pointing * 0.9,
+        0.92 * reachUp,
+      );
       const open = smooth(offer, 0.03, 0.94);
       const loose = 0.1 * (1 + Math.sin(t * 2.5 + sign));
       const curl =
         (1 - smooth(open, 0.22, 0.96)) *
         (0.79 + 0.18 * sleep - loose - 0.3 * pointing);
       posePaw(open, curl);
-      palm.rotation.x = -0.18 - 0.07 * curl + 0.15 * givePaw;
+      palm.rotation.x = -0.18 - 0.07 * curl + 0.15 * givePaw + 0.28 * open;
       palm.rotation.z = sign * (-0.11 * curl + 0.045 * sway - 0.06 * hand);
       const width =
-        0.96 + 0.04 * open + 0.06 * Math.max(held, contact * up, flutterHand);
+        0.96 + 0.12 * open + 0.06 * Math.max(held, contact * up, flutterHand);
       palm.scale.set(width, 1, width);
       const smile = Math.max(
         shy * (sign === side ? 1 - smooth(ageIdle, 0.63, 0.88) : 1),
@@ -1288,7 +1306,7 @@ export async function mountPenguin(
         hug,
         dance * 0.94,
         catchCap,
-        sign === -1 ? inspect : 0,
+        sign === -1 && heartOutput ? envelope(age, 0.64, 1.42) : 0,
         sign === -1 ? contact : 0,
         sign === 1 && waveTime < 0.94 && waveTime > 0.64 ? wave : 0,
       );
@@ -1303,21 +1321,20 @@ export async function mountPenguin(
       lid.visible = awake < 0.11 || smile > 0.73;
       lid.scale.y = intro || snooze > 0.85 ? -0.77 : 1;
       eye.visible = !lid.visible;
-      const magnify = sign > 0 ? 0.22 * inspect : 0;
-      eye.scale.x = 1.1 + 0.05 * watch + magnify;
+      eye.scale.x = 1.1 + 0.05 * watch;
       pupil.scale.x = 0.17 + 0.008 * (nuzzle + Math.abs(pawHold) + sniff);
       lid.scale.x = 1.1;
       eye.rotation.y = sign * 0.29 + eyeX * 0.17;
       eye.rotation.x = eyeY * 0.14;
       pupil.position.x =
-        eyeX * 0.015 + lookX * 0.006 - sign * (land * 0.028 + boop * 0.018);
+        eyeX * 0.015 + lookX * 0.006 - sign * (typing * 0.012 + boop * 0.018);
       pupil.position.y =
         0.016 +
         0.022 * moon -
         eyeY * 0.014 -
         lookY * 0.005 +
         toss * 0.016 -
-        0.022 * land;
+        0.022 * typing;
       badge.material.emissive
         .setRGB(0.6, 0.32, 0.08)
         .multiplyScalar(0.14 + 0.85 * Math.abs(beat) + 0.74 * contact);
@@ -1326,12 +1343,7 @@ export async function mountPenguin(
         1.028 *
           awake *
           blink *
-          (1 -
-            0.78 * crouch +
-            0.13 * watch +
-            0.1 * land +
-            0.13 * boop +
-            magnify);
+          (1 - 0.78 * crouch + 0.13 * watch + 0.1 * typing + 0.13 * boop);
     }
     if (danceStart !== null) {
       dancePose(Math.max(0, now - danceStart));
@@ -1347,11 +1359,15 @@ export async function mountPenguin(
       const vertices = coat.attributes.position.count;
       coat.setDrawRange(0, 3 * Math.floor((vertices * fraction) / 3));
     }
+    for (const { fitArm } of sides) fitArm();
     fitLegs();
     shadow.update(night);
     const slap =
       (touch === "left" || (both && touch === "right")) && !shake && !still;
-    flash.update(sides[0].wing, slap ? elapsed : five ? age : 10);
+    flash.update(
+      sides[five && highFiveRight ? 1 : 0].wing,
+      slap ? elapsed : five ? age : 10,
+    );
     renderer.render(scene, camera);
     if (danceStart !== null && !renderer.getContext().isContextLost())
       onDanceFrame();
@@ -1449,13 +1465,18 @@ export async function mountPenguin(
     const zone = event.detail || rubbed ? pending : undefined;
     pending = undefined;
     stroked = false;
-    // The offered high five remains a direct tap on that flipper.
+    // Meet the paw that was tapped. Long holds still get a handshake.
+    const highFive =
+      pose?.dataset.chapter === "hacktoberfest" &&
+      !pose.hasAttribute("data-crossing");
+    highFiveRight = highFive && zone === "right";
     if (
       zone &&
       !(
-        zone === "left" &&
-        pose?.dataset.chapter === "hacktoberfest" &&
-        !pose.hasAttribute("data-crossing")
+        highFive &&
+        (zone === "left" || zone === "right") &&
+        !rubbed &&
+        performance.now() - heldSince < 380
       )
     ) {
       event.preventDefault();

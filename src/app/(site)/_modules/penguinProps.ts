@@ -56,37 +56,94 @@ const gold = 0xffb638,
 // https://github.com/Hacktoberfest/hacktoberfest-2020/blob/master/app/assets/images/hacktoberfest-mini-logo.svg
 function medal(torso: T.Group) {
   const group = prop(torso);
+  // Two continuous satin bands follow the bib, pass under the cheeks,
+  // and meet at the nape. The coloured selvedges share the same surface.
   for (const side of [-1, 1]) {
-    const ribbon = part(
-      group,
-      new T.BoxGeometry(0.15, 0.9, 0.037),
-      0xbb315b,
-      side * 0.375,
-      1.32,
-      1.02,
-    );
-    ribbon.rotation.order = "ZXY";
-    ribbon.rotation.z = -side * 0.99;
-    ribbon.rotation.x = -0.36;
-    const stripe = part(group, new T.BoxGeometry(0.029, 0.9, 0.04), gold);
-    stripe.rotation.copy(ribbon.rotation);
-    stripe.position.copy(ribbon.position);
-    stripe.position.z += 0.009;
+    const path = new T.CatmullRomCurve3([
+      new T.Vector3(0, 1.177, 1.023),
+      new T.Vector3(side * 0.36, 1.32, 0.932),
+      new T.Vector3(side * 0.7, 1.445, 0.69),
+      new T.Vector3(side * 0.865, 1.49, 0.28),
+      new T.Vector3(side * 0.78, 1.51, -0.39),
+      new T.Vector3(0, 1.505, -0.84),
+    ]);
+    const band = new T.PlaneGeometry(1, 1, 8, 36);
+    const surface = band.attributes.position;
+    const shades: number[] = [];
+    const palette = [
+      0x411440, 0xc03764, 0xffdb87, 0x921544, 0xef4662, 0x9e123d, 0xffd281,
+      0xc53461, 0x431341,
+    ].map((c) => new T.Color(c));
+    const tangent = new T.Vector3(),
+      point = new T.Vector3(),
+      across = new T.Vector3(),
+      normal = new T.Vector3();
+    for (let i = 0; i < surface.count; i++) {
+      const u = 0.5 - surface.getY(i),
+        x = surface.getX(i);
+      path.getPoint(u, point);
+      path.getTangent(u, tangent);
+      normal.set(point.x, point.y - 1, point.z).normalize();
+      across.crossVectors(normal, tangent).normalize();
+      point
+        .addScaledVector(across, x * 0.158 * side)
+        .addScaledVector(normal, 0.014 * (1 - 4 * x * x));
+      surface.setXYZ(i, point.x, point.y, point.z);
+      palette[i % 9].toArray(shades, 3 * i);
+    }
+    band.setAttribute("color", new T.Float32BufferAttribute(shades, 3));
+    band.computeVertexNormals();
+    const satin = part(group, band, 0xffffff);
+    satin.material.vertexColors = true;
+    satin.material.side = T.DoubleSide;
   }
+  // Keep the bail fixed to the ribbon, swing from the jump ring.
+  part(group, new T.BoxGeometry(0.22, 0.082, 0.075), gold, 0, 1.193, 1.052);
   const pendant = new T.Group();
   group.add(pendant);
-  pendant.position.set(0, 0.85, 1.17);
-  part(pendant, new T.TorusGeometry(0.089, 0.027, 8, 22), gold, 0, 0.407);
-  disc(pendant, gold, 0.39, 0, 0, 0, 0.12);
-  part(pendant, new T.TorusGeometry(0.346, 0.033, 8, 40), gold, 0, 0, 0.069);
-  const face = disc(pendant, 0xffffff, 0.318, 0, 0, 0.062);
+  pendant.position.set(0, 1.174, 1.054);
+  part(
+    pendant,
+    new T.TorusGeometry(0.074, 0.022, 10, 28),
+    0xffd388,
+    0,
+    -0.046,
+    0.016,
+  );
+  const coin = new T.Group();
+  coin.position.set(0, -0.385, 0);
+  coin.scale.setScalar(0.94);
+  pendant.add(coin);
+  const edge = disc(coin, 0xd38a29, 0.355, 0, 0, 0, 0.102);
+  edge.material.metalness = 0.46;
+  part(coin, new T.TorusGeometry(0.329, 0.032, 10, 56), 0xffcf63, 0, 0, 0.048);
+  part(coin, new T.TorusGeometry(0.284, 0.012, 8, 48), 0xffe3a6, 0, 0, 0.069);
+  const face = disc(coin, 0xffffff, 0.28, 0, 0, 0.05);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 192;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#072540";
   ctx.fillRect(0, 0, 192, 192);
   ctx.translate(96, 96);
-  ctx.scale(2.38, 2.38);
+  // Gilded sprigs around the enamel face, baked into the badge map.
+  ctx.fillStyle = "#ffda7a";
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const a = 0.34 + i * 0.274;
+      ctx.beginPath();
+      ctx.ellipse(
+        side * 78 * Math.sin(a),
+        78 * Math.cos(a),
+        5,
+        11,
+        -side * (a + 0.58),
+        0,
+        2 * Math.PI,
+      );
+      ctx.fill();
+    }
+  }
+  ctx.scale(2.24, 2.24);
   ctx.translate(-101, -79);
   ctx.fillStyle = "#ff8ae2";
   ctx.fill(
@@ -104,42 +161,123 @@ function medal(torso: T.Group) {
   return { group, pendant };
 }
 
-function loupe(torso: T.Group) {
+// Pocket terminal. Redraw the display only on a new selection or command.
+function terminal(torso: T.Group) {
   const group = prop(torso);
-  const handle = part(
-    group,
-    new T.CylinderGeometry(0.068, 0.088, 0.5, 18),
-    0x5a3cc5,
-    0.44,
-    -0.44,
-  );
-  handle.rotation.z = Math.PI / 4;
-  const collar = part(
-    group,
-    new T.CylinderGeometry(0.079, 0.079, 0.121, 16),
-    gold,
-    0.297,
-    -0.297,
-  );
-  collar.rotation.z = handle.rotation.z;
-  part(group, new T.TorusGeometry(0.362, 0.051, 12, 40), gold);
-  part(group, new T.TorusGeometry(0.315, 0.018, 8, 40), ink);
-  const glass = disc(group, 0x61eaff, 0.32, 0, 0, 0, 0.01);
-  Object.assign(glass.material, {
-    transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
+  const shell = new T.Shape();
+  shell.moveTo(-0.64, -0.38);
+  shell.lineTo(0.64, -0.38);
+  shell.quadraticCurveTo(0.76, -0.38, 0.76, -0.26);
+  shell.lineTo(0.76, 0.26);
+  shell.quadraticCurveTo(0.76, 0.38, 0.64, 0.38);
+  shell.lineTo(-0.64, 0.38);
+  shell.quadraticCurveTo(-0.76, 0.38, -0.76, 0.26);
+  shell.lineTo(-0.76, -0.26);
+  shell.quadraticCurveTo(-0.76, -0.38, -0.64, -0.38);
+  const casework = new T.ExtrudeGeometry(shell, {
+    depth: 0.095,
+    bevelThickness: 0.044,
+    bevelSize: 0.046,
+    bevelSegments: 4,
   });
-  const glint = part(
-    group,
-    new T.TorusGeometry(0.253, 0.018, 8, 14, 0.86),
-    0xffffff,
-    0,
-    0,
-    0.024,
+  part(group, casework, 0x959eff);
+  part(group, casework, ink, 0, 0.036, 0.092).scale.set(0.897, 0.79, 0.5);
+  const canvas = document.createElement("canvas");
+  canvas.width = 384;
+  canvas.height = 164;
+  const ctx = canvas.getContext("2d")!;
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  const panel = new T.Mesh(
+    new T.PlaneGeometry(1.314, 0.562),
+    new T.MeshBasicMaterial({ map: texture }),
   );
-  glint.rotation.z = 1.8;
-  return group;
+  panel.position.set(0, 0.036, 0.165);
+  panel.material.addEventListener("dispose", () => texture.dispose());
+  group.add(panel);
+  for (let i = 0; i < 3; i++)
+    disc(
+      group,
+      [0xff7187, 0xffdd65, 0x45eaba][i],
+      0.034,
+      -0.56 + 0.098 * i,
+      -0.334,
+      0.141,
+      0.024,
+    );
+  const key = part(
+    group,
+    new T.BoxGeometry(0.32, 0.055, 0.05),
+    ink,
+    0.424,
+    -0.332,
+    0.14,
+  );
+  const cursor = part(
+    group,
+    new T.BoxGeometry(0.32, 0.071, 0.01),
+    0x61ffe8,
+    0.179,
+    -0.09,
+    0.174,
+  );
+  cursor.material.emissive.setHex(0x38d0a4);
+  let previous: string | undefined;
+  function update(skill: string, heart: boolean, time: number, typing: number) {
+    const mode = skill || (heart ? "heart" : "");
+    cursor.visible = !mode && Math.cos(time * 5) > -0.22;
+    key.position.z = 0.14 - 0.022 * typing;
+    if (previous === mode) return;
+    previous = mode;
+    const bg = ctx.createLinearGradient(0, 0, 100, 164);
+    bg.addColorStop(0, "#17294a");
+    bg.addColorStop(1, "#090d24");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 384, 164);
+    ctx.fillStyle = "#71ffe0";
+    if (skill) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const words = skill.split(" ");
+      const lines =
+        skill.length > 10 && words.length > 1
+          ? [words.shift()!, words.join(" ")]
+          : [skill];
+      ctx.font = "bold " + (lines.length > 1 ? 66 : 94) + "px monospace";
+      lines.forEach((s, i) =>
+        ctx.fillText(s, 192, 85 + (i - (lines.length - 1) / 2) * 70, 324),
+      );
+    } else if (heart) {
+      const pixels = [
+        "0110110",
+        "1111111",
+        "1111111",
+        "0111110",
+        "0011100",
+        "0001000",
+      ];
+      pixels.forEach((row, y) =>
+        [...row].forEach((pixel, x) => {
+          if (pixel === "1") {
+            ctx.fillStyle =
+              y === 1 && x === 1 ? "#ffe2ea" : y > 3 ? "#fa426f" : "#ff7396";
+            ctx.fillRect(108 + x * 24, 10 + y * 24, 24, 24);
+          }
+        }),
+      );
+    } else {
+      ctx.lineWidth = 25;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#71ffe0";
+      ctx.beginPath();
+      ctx.moveTo(101, 27);
+      ctx.lineTo(166, 82);
+      ctx.lineTo(101, 137);
+      ctx.stroke();
+    }
+    texture.needsUpdate = true;
+  }
+  return { group, update };
 }
 
 function turntables(torso: T.Group) {
@@ -259,10 +397,9 @@ function diploma(torso: T.Group) {
   return group;
 }
 
-export function sectionProps(torso: T.Group, head: T.Group) {
-  const eye = new T.Vector3();
+export function sectionProps(torso: T.Group) {
   let badge: ReturnType<typeof medal> | undefined,
-    lens: T.Group | undefined,
+    computer: ReturnType<typeof terminal> | undefined,
     scroll: T.Group | undefined;
   let mixer: ReturnType<typeof turntables> | undefined;
   let current: T.Group | undefined;
@@ -271,7 +408,9 @@ export function sectionProps(torso: T.Group, head: T.Group) {
     time: number,
     flourish: number,
     beat: number,
-    inspect: number,
+    skill: string,
+    heart: boolean,
+    typing: number,
     leftSpin: number,
     rightSpin: number,
   ) => {
@@ -284,19 +423,15 @@ export function sectionProps(torso: T.Group, head: T.Group) {
         badge.pendant.rotation.set(
           0,
           0.16 * flourish,
-          0.04 * Math.sin(time * 3) + 0.21 * flourish,
+          0.042 * Math.sin(time * 3) + 0.27 * flourish,
         );
         break;
       case "skills":
-        current = lens ??= loupe(torso);
-        // Follow the right eye even during a head tilt. Turn the handle
-        // into the raised paw as the lens moves from chest to face.
-        eye
-          .set(0.421, -0.084, 1.41)
-          .applyQuaternion(head.quaternion)
-          .add(head.position);
-        current.position.set(0, 0.95, 1.28).lerp(eye, inspect);
-        current.rotation.z = 1.13 - 1.16 * inspect;
+        computer ??= terminal(torso);
+        current = computer.group;
+        current.position.set(0, 0.837 + 0.022 * typing, 1.253);
+        current.rotation.set(-0.134, 0.01, 0.02 * Math.sin(time * 3));
+        computer.update(skill, heart, time, typing);
         break;
       case "my-fun-facts":
         mixer ??= turntables(torso);

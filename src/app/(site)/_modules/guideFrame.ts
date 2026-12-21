@@ -5,6 +5,7 @@ export const guideFrame = new WeakMap<
   {
     flush: (now: number) => void;
     nearest: string;
+    skill: string;
     proximity: number;
   }
 >();

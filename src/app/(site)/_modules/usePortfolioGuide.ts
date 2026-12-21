@@ -16,7 +16,7 @@ const stops = [
   {
     id: "hacktoberfest",
     title: "Open source",
-    note: "Two Hacktoberfests, one medal. High five?",
+    note: "Two years of Hacktoberfest. High five?",
     action: "High-five my flipper",
     replies: [
       "Right on the flipper!",
@@ -27,12 +27,12 @@ const stops = [
   {
     id: "skills",
     title: "Skills",
-    note: "Can you spot the bug? Try my magnifying glass.",
-    action: "Look for the ladybug",
+    note: "Pick a tool. I’ll show you where I used it.",
+    action: "Run a little program on my terminal",
     replies: [
-      "Oh! It landed on my beak.",
-      "Six legs, two wings. I’ll let this bug stay.",
-      "Hold still, little one. I’m counting spots.",
+      "I made you a pixel heart.",
+      "A little heart, straight from my terminal.",
+      "That’s my version of “Hello, world!”",
     ],
   },
   {
@@ -423,6 +423,7 @@ export function usePortfolioGuide(correction?: string) {
       const nearest = Math.round(route);
       // Stow over the first part of a crossing, walk with free paws in
       // the middle, then reach for the destination prop. Reversible.
+      layout.skill = selected?.dataset.topic ?? "";
       layout.nearest = stops[nearest]?.id ?? "";
       layout.proximity =
         nearest < 0 ? 0 : clamp(1 - Math.abs(route - nearest) / 0.42);
@@ -588,6 +589,7 @@ export function usePortfolioGuide(correction?: string) {
     }
     const layout = {
       nearest: "",
+      skill: "",
       proximity: 0,
       flush(now: number) {
         if (frame && previousFrame < now) {

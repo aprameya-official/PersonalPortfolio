@@ -57,34 +57,7 @@ export function accessories(head: T.Group) {
   cap.rotation.set(0.13, -0.2, -0.14);
   cap.position.set(-0.03, 1.16, 0);
   cap.visible = glasses.visible = false;
-  const bug = new T.Group();
-  head.add(bug);
-  const dark = new T.MeshStandardMaterial({ color: 0x201a34 });
-  const shell = new T.MeshStandardMaterial({
-    color: 0xff414f,
-    roughness: 0.28,
-  });
-  function bead(
-    material: T.Material,
-    x: number,
-    y: number,
-    z: number,
-    r: number,
-  ) {
-    const mesh = new T.Mesh(new T.SphereGeometry(r, 18, 14), material);
-    mesh.position.set(x, y, z);
-    bug.add(mesh);
-    return mesh;
-  }
-  bead(shell, 0, 0, 0, 0.112).scale.y = 0.84;
-  bead(dark, -0.091, -0.018, 0.039, 0.065);
-  for (const side of [-1, 1]) {
-    bead(dark, side * 0.039, 0.036, 0.091, 0.019);
-    bead(dark, side * 0.054, 0.076, 0.012, 0.017);
-    bead(dark, -0.14, 0.045, side * 0.043 + 0.038, 0.013);
-  }
-  bug.visible = false;
-  return { glasses, cap, bug };
+  return { glasses, cap };
 }
 
 export function happyLid(eye: T.Group) {

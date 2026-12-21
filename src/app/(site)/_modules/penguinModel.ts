@@ -12,15 +12,29 @@ const { sculpt, coatColor, makeStrands } = createCoat(
 
 // Shared velvet lighting for the undercoat and tapered guard hairs.
 // Use outward normals on both sides of a fiber, even when its triangle turns away.
-function velvet(isPaw: boolean) {
+function velvet(isPaw: boolean, arm = false) {
   return new T.ShaderMaterial({
-    defines: isPaw ? { PAW: 1 } : {},
-    uniforms: { night: { value: 0 }, curl: { value: 0 } },
+    defines: arm ? { PAW: 1, ARM: 1 } : isPaw ? { PAW: 1 } : {},
+    uniforms: {
+      night: { value: 0 },
+      curl: { value: 0 },
+      shoulder: { value: new T.Vector3() },
+      elbow: { value: new T.Vector3() },
+    },
     vertexColors: true,
     side: T.DoubleSide,
     vertexShader: `
       uniform float night;
       uniform float curl;
+      #ifdef ARM
+        uniform vec3 shoulder, elbow;
+        // Rotate a cross-section from the local Y axis to the curve tangent.
+        vec3 bendArm(vec3 v, vec3 axis) {
+          vec3 k = vec3(axis.z, 0., -axis.x);
+          vec3 d = cross(k,v);
+          return v+d+cross(k,d)/max(.001,1.+axis.y);
+        }
+      #endif
       varying vec3 lightColor;
       void main() {
         vec3 objectNormal = normal;
@@ -33,6 +47,21 @@ function velvet(isPaw: boolean) {
           vec2 hinge = vec2(-.24,0.);
           point.yz = (turn * ((point.yz-hinge)*vec2(1.,.68))) / vec2(1.,.68)+hinge;
           objectNormal.yz = turn * objectNormal.yz;
+        #endif
+        #ifdef ARM
+          // Skin and fur follow the same arc. Leave the digits and pads
+          // at their original size even at full extension.
+          if (position.y > 0.) {
+            const vec3 units = vec3(.32,.355,.242);
+            float h = position.y*units.y;
+            float u = min(h/.622,1.);
+            vec3 center = mix(elbow*(2.*(1.-u)),shoulder,u)*u;
+            vec3 slope = mix(elbow,shoulder-elbow,u);
+            vec3 tangent = normalize(mix(vec3(0.,.36,0.), slope, smoothstep(0.,.42,u)));
+            vec3 ring = vec3(point.x*units.x,max(0.,h-.622),point.z*units.z);
+            point.xyz = (center + bendArm(ring,tangent))/units;
+            objectNormal = bendArm(objectNormal/units,tangent)*units;
+          }
         #endif
         vec3 n = normalize(normalMatrix * objectNormal);
         float key = max(0., dot(n,normalize(vec3(-.68,.82,.9))));
@@ -240,6 +269,8 @@ export async function createPenguin(prepared?: Fur) {
   });
   paw.add(pads);
 
+  const tie = new T.Group();
+  torso.add(tie);
   const sides = [];
   const soleForm = paw.clone();
   await plush(soleForm, "paw", [0.32, 0.355, 0.242], [0, 0, 0], prepared);
@@ -280,7 +311,26 @@ export async function createPenguin(prepared?: Fur) {
     wing.add(palm);
     const fingers = palm.getObjectByName("pads")!;
     // Each wrist has its own bend. Reuse geometry and shader programs.
-    const pile = velvet(true);
+    const pile = velvet(true, true);
+    const toPalm = new T.Matrix4();
+    const shoulder = pile.uniforms.shoulder.value as T.Vector3;
+    const elbow = pile.uniforms.elbow.value as T.Vector3;
+    // Pose code targets the hand. Resolve the arm last so even the dance
+    // and high-five overrides share a fixed socket in torso coordinates.
+    function fitArm() {
+      wing.updateMatrix();
+      palm.updateMatrix();
+      toPalm.multiplyMatrices(wing.matrix, palm.matrix).invert();
+      shoulder.set(sign * 0.785, 1.32, 0.29).applyMatrix4(toPalm);
+      shoulder.y += 0.622;
+      elbow.set(sign * 1.14, 1.18, 0.69).applyMatrix4(toPalm);
+      elbow.y += 0.622;
+      // Fold out at the elbow as the hand crosses the chest. Retain
+      // the wrist direction where the palm meets the forearm.
+      const fold = T.MathUtils.smoothstep(wing.position.z, 0.4, 0.85);
+      elbow.multiplyScalar(0.78 * fold);
+      elbow.y += 0.36 * (1 - 0.78 * fold);
+    }
     palm.traverse((mesh) => {
       if (mesh instanceof T.Mesh && mesh.material instanceof T.ShaderMaterial)
         mesh.material = pile;
@@ -292,7 +342,7 @@ export async function createPenguin(prepared?: Fur) {
       fingers.rotation.x = -pile.uniforms.curl.value;
     }
     const bow = oval(
-      torso,
+      tie,
       [0x3459ec, 0xa4cf49],
       [sign * 0.207, 1.213, 0.937],
       [0.218, 0.165, 0.106],
@@ -329,6 +379,7 @@ export async function createPenguin(prepared?: Fur) {
       wing,
       palm,
       posePaw,
+      fitArm,
       foot,
       toePads,
       leg,
@@ -338,13 +389,14 @@ export async function createPenguin(prepared?: Fur) {
       badge,
     });
   }
-  oval(torso, [0x849dff, 0xc9ef79], [0, 1.213, 1.022], [0.112, 0.115, 0.089]);
-  const pin = oval(torso, "#ffcc78", [0, 1.217, 1.104], [0.063, 0.063, 0.026]);
+  oval(tie, [0x849dff, 0xc9ef79], [0, 1.213, 1.022], [0.112, 0.115, 0.089]);
+  const pin = oval(tie, "#ffcc78", [0, 1.217, 1.104], [0.063, 0.063, 0.026]);
   pin.material.metalness = 0.4;
   pin.material.roughness = 0.2;
   await yieldToPage();
   return {
     trims,
+    tie,
     root,
     torso,
     head,
