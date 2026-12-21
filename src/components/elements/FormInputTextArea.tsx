@@ -1,5 +1,3 @@
-"use client";
-
 interface Props {
   name?: string;
   required?: boolean;

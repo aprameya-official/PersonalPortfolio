@@ -1,8 +1,6 @@
-"use client";
-
 import AboutMe from "./AboutMe";
 import Contacts, { type ContactCue } from "./Contacts";
-import { memo, Suspense, useState } from "react";
+import { memo, useState } from "react";
 import Landing from "./Landing";
 import Hacktoberfest from "./Hacktoberfest";
 import Projects from "./Projects";
@@ -34,34 +32,20 @@ const Story = memo(function Story({
 }) {
   return (
     <div className="portfolio-story">
-      <Suspense fallback={null}>
-        <Projects />
-        <SectionReveal id="projects" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Hacktoberfest />
-        <SectionReveal id="hacktoberfest" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Skills />
-        <SectionReveal id="skills" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <AboutMe />
-        <SectionReveal id="about" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <FunFacts />
-        <SectionReveal id="my-fun-facts" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Education />
-        <SectionReveal id="education" />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Contacts onCue={onCue} />
-        <SectionReveal id="contacts" />
-      </Suspense>
+      <Projects />
+      <SectionReveal id="projects" />
+      <Hacktoberfest />
+      <SectionReveal id="hacktoberfest" />
+      <Skills />
+      <SectionReveal id="skills" />
+      <AboutMe />
+      <SectionReveal id="about" />
+      <FunFacts />
+      <SectionReveal id="my-fun-facts" />
+      <Education />
+      <SectionReveal id="education" />
+      <Contacts onCue={onCue} />
+      <SectionReveal id="contacts" />
     </div>
   );
 });

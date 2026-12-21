@@ -1,8 +1,6 @@
-import { usePathname } from "next/navigation";
 import { penguinCue } from "@/utils/penguinCue";
 import JumpMenu from "./JumpMenu";
 import PolarSwitch from "./PolarSwitch";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import NavMobile from "./NavMobile";
 import NavDesktop from "./NavDesktop";
@@ -34,8 +32,7 @@ export const LINK_LIST = [
   },
 ];
 
-const Header = () => {
-  const pathname = usePathname();
+const Header = ({ pathname }: { pathname: string }) => {
   const [activeSection, setActiveSection] = useState("");
   const [isDark, setIsDark] = useState(false);
 
@@ -121,7 +118,7 @@ const Header = () => {
   return (
     <header className="flex flex-row items-center justify-between container sticky top-0 z-50 h-[5rem] site-header">
       <span className="reading-progress" aria-hidden="true" />
-      <Link
+      <a
         href="/#home"
         className="brand"
         aria-label="Aprameya Pattnaik, home"
@@ -139,7 +136,7 @@ const Header = () => {
         <span>
           aprameya<b>_</b>
         </span>
-      </Link>
+      </a>
       <NavDesktop activeSection={activeSection} />
       <div className="header-tools">
         <JumpMenu />

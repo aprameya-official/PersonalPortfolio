@@ -1,13 +1,13 @@
-"use client";
 import { ReactNode, useEffect } from "react";
 import Header from "./Header";
 import Footer, { SOCIALS } from "./Footer";
 import Icon from "@/components/elements/Icon";
 
 interface Props {
+  pathname: string;
   children: ReactNode;
 }
-const LayoutMain = ({ children }: Props) => {
+const LayoutMain = ({ pathname, children }: Props) => {
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     let frame = 0;
@@ -103,7 +103,7 @@ const LayoutMain = ({ children }: Props) => {
           ))}
         </div>
       </nav>
-      <Header />
+      <Header pathname={pathname} />
       <main tabIndex={-1} id="main">
         {children}
       </main>

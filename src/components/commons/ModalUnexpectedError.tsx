@@ -1,6 +1,5 @@
 import { BtnAction, Modal } from "@/components/elements";
 import { RefObject } from "react";
-import { useRouter } from "next/navigation";
 import { ModalAction } from "@/hooks/useModal";
 interface Props {
   errorMessage: string;
@@ -21,11 +20,10 @@ const ModalUnexpectedError = ({
   exitFunc,
   isSecondModal,
 }: Props) => {
-  const { push } = useRouter();
   const handleLinkTo = () => {
     modalRef.current?.closeModal();
     if (linkTo) {
-      push(linkTo);
+      window.location.assign(linkTo);
     }
   };
   return (

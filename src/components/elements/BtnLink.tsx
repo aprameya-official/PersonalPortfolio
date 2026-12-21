@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { HTMLAttributeAnchorTarget } from "react";
 
 interface Props {
@@ -11,14 +10,14 @@ interface Props {
 
 const BtnLink = ({ href, title, target, rel = "", className }: Props) => {
   return (
-    <Link
+    <a
       href={href}
       target={target}
       rel={target === "_blank" ? "noopener noreferrer" : rel}
       className={["action", className].join(" ")}
     >
       {title}
-    </Link>
+    </a>
   );
 };
 

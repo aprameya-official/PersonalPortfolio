@@ -1,7 +1,7 @@
 import sharp from "sharp";
 
-// Only the initial HTML needs these previews. Keep them out of client JS and
-// the React payload. The actual poster and avatar still load at full resolution.
+// Only the initial HTML needs these previews. Keep them out of client JS.
+// The actual poster and avatar still load at full resolution.
 async function preview(file, width) {
   const image = await sharp(`public/images/${file}.webp`)
     .resize(width)

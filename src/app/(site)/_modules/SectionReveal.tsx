@@ -1,7 +1,5 @@
-"use client";
 import { useEffect } from "react";
 
-// Each Suspense boundary starts observing only after its own content hydrates.
 export default function SectionReveal({ id }: { id: string }) {
   useEffect(() => {
     const root = document.getElementById(id);

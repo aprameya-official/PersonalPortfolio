@@ -1,4 +1,3 @@
-"use client";
 import { penguinCue } from "@/utils/penguinCue";
 import { useRef, useState } from "react";
 import Img from "@/components/elements/Img";

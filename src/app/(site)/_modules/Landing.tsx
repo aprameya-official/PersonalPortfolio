@@ -1,5 +1,4 @@
 import type { ContactCue } from "./Contacts";
-import Link from "next/link";
 import Penguin from "./Penguin";
 
 export default function Landing({ contact }: { contact: ContactCue }) {
@@ -24,18 +23,18 @@ export default function Landing({ contact }: { contact: ContactCue }) {
           behind each answer. I work in Python and TypeScript.
         </p>
         <div className="hero-actions">
-          <Link href="/#projects" className="action primary">
+          <a href="/#projects" className="action primary">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18" />
             </svg>
             View projects
-          </Link>
-          <Link href="/#contacts" className="action">
+          </a>
+          <a href="/#contacts" className="action">
             Contact me
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M5 19 19 5M6 5h13v13" />
             </svg>
-          </Link>
+          </a>
         </div>
         <a className="contributor" href="#hacktoberfest">
           <svg

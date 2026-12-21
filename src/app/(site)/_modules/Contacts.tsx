@@ -1,4 +1,3 @@
-"use client";
 import BtnSubmit from "@/components/elements/BtnSubmit";
 import FormInputText from "@/components/elements/FormInputText";
 import FormInputTextArea from "@/components/elements/FormInputTextArea";
@@ -6,7 +5,6 @@ import contactFormValidation, {
   fields,
   type ContactField,
 } from "@/utils/validations/contactFormValidation";
-import Link from "next/link";
 import { SyntheticEvent, useEffect, useState } from "react";
 
 const EMAILJS_SERVICE_ID = "service_c7qcuq5";
@@ -144,9 +142,9 @@ const Contact = ({ onCue }: { onCue: (cue: ContactCue) => void }) => {
     <section id="contacts" className=" scroll-mt-[6rem] relative">
       <div className="flex items-center max-w-[317px] w-full text-32 font-medium pb-8">
         <h2>
-          <Link href="/#contacts" scroll>
+          <a href="/#contacts">
             <span className="text-accent">#</span>contact
-          </Link>
+          </a>
         </h2>
         <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
       </div>

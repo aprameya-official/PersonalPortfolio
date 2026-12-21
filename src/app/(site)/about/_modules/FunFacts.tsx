@@ -1,4 +1,3 @@
-"use client";
 import { penguinCue } from "@/utils/penguinCue";
 import { useState, useRef } from "react";
 

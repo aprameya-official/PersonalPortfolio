@@ -66,7 +66,7 @@ export default function Skills() {
         <div className="h-px flex-1 bg-accent max-w-[255px]" />
       </div>
       <p className="text-gray max-w-[66ch] mb-7 leading-7">
-        I built this portfolio with Next.js, TypeScript and Tailwind CSS, and
+        I built this portfolio with Preact, TypeScript and Tailwind CSS, and
         animated the penguin in Three.js. Select a tool to explore the code or a
         project walkthrough.
       </p>

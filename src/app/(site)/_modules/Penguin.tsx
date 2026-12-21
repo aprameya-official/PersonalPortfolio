@@ -1,6 +1,5 @@
 import { cueLines, penguinCue, type PenguinCue } from "@/utils/penguinCue";
 import { useEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 
 import type { ContactCue } from "./Contacts";
 import { usePortfolioGuide } from "./usePortfolioGuide";
@@ -8,13 +7,7 @@ import { prepareFur } from "./prepareFur";
 import { PenguinSpeech } from "./PenguinSpeech";
 import styles from "./Guide.module.css";
 
-const posterSizes =
-  "(max-width: 450px) calc(95vw - 28px), (max-width: 1023px) 400px, 528px";
-const nap = {
-  dark: "/images/dark-nap-400.webp 400w, /images/dark-nap-640.webp 640w, /images/dark-nap-800.webp 800w, /images/dark-nap-1054.webp 1054w",
-  light:
-    "/images/nap-400.webp 400w, /images/nap-640.webp 640w, /images/nap-800.webp 800w, /images/nap-1054.webp 1054w",
-};
+import { nap, posterSizes } from "./posters";
 
 const greetings = [
   "¡Hola! Come a little closer.",
@@ -89,20 +82,33 @@ function pickReply(
   return line;
 }
 
-export default function Penguin({ contact }: { contact: ContactCue }) {
-  // Emit responsive hints in the document head, before the inline stylesheet.
-  // Only the poster matching the visitor's display and motion settings loads.
-  for (const theme of ["dark", "light"] as const) {
-    const options = {
-      as: "image",
-      imageSrcSet: nap[theme],
-      imageSizes: posterSizes,
-      media: `(prefers-color-scheme: ${theme}) and (prefers-reduced-motion: no-preference)`,
-      fetchPriority: "high",
-    } as const;
-    preload(`/images/${theme === "dark" ? "dark-" : ""}nap-640.webp`, options);
-  }
+// A frame callback can run while the compositor is still painting the hero.
+// Starting WebGL then makes the main thread wait for that same GPU queue.
+function afterFirstPaint() {
+  return new Promise<void>((resolve) => {
+    if (performance.getEntriesByName("first-contentful-paint").length) {
+      resolve();
+      return;
+    }
+    if (!window.PerformanceObserver?.supportedEntryTypes?.includes("paint")) {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+      return;
+    }
+    const finish = () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      resolve();
+    };
+    const observer = new PerformanceObserver((list) => {
+      if (list.getEntriesByName("first-contentful-paint").length) finish();
+    });
+    // Background tabs and embedded browsers may not report paint timing.
+    const timer = window.setTimeout(finish, 500);
+    observer.observe({ type: "paint", buffered: true });
+  });
+}
 
+export default function Penguin({ contact }: { contact: ContactCue }) {
   const { slot, dock, open, setOpen, stop, next, topic, crossing } =
     usePortfolioGuide(
       contact.phase === "invalid"
@@ -269,11 +275,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     const fur = prepareFur(controller.signal);
     import("./penguinScene")
       .then(async ({ mountPenguin }) => {
-        // Keep the first paint free of synchronous GPU startup. A frame
-        // callback runs before paint, so resume in the following task.
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => setTimeout(resolve, 0));
-        });
+        await afterFirstPaint();
         if (
           !controller.signal.aborted &&
           canvas.current &&

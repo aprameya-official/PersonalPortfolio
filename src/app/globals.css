@@ -2,30 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: GeistSans;
+  src: url("/fonts/Geist-ui.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: GeistMono;
+  src: url("/fonts/GeistMono-ui.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Geist fallback";
+  src: local(Arial);
+  ascent-override: 94.56%;
+  descent-override: 27.76%;
+  line-gap-override: 0%;
+  size-adjust: 106.28%;
+}
+
 /* Only fetch the full Latin faces for characters outside the UI subsets. */
 @font-face {
   font-family: "Geist Extended";
-  src: url("../../public/fonts/Geist-latin.woff2") format("woff2");
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+00A0-024F, U+02B0-036F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
 }
 @font-face {
   font-family: "Geist Mono Extended";
-  src: url("../../public/fonts/GeistMono-latin.woff2") format("woff2");
+  src: url("/fonts/GeistMono-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+00A0-024F, U+02B0-036F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
 }
 @font-face {
   font-family: "Manrope Variable";
-  src: url("../../public/fonts/Manrope-ui.woff2") format("woff2");
+  src: url("/fonts/Manrope-ui.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
   unicode-range: U+0020-007E, U+00A0-00A1, U+00A9, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2191, U+2193;
 }
 
 :root {
+  --font-geist-sans: GeistSans, "Geist fallback", "Geist Extended", sans-serif;
+  --font-geist-mono: GeistMono, "Geist Mono Extended", ui-monospace, monospace;
   color-scheme: light;
   --surface: 246 248 252;
   --muted-rgb: 65 78 102;

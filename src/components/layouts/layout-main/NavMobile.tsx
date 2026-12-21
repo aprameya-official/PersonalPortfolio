@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { LINK_LIST } from "./Header";
 
 export default function NavMobile({
@@ -74,7 +73,7 @@ export default function NavMobile({
         <ul>
           {LINK_LIST.map(({ title, linkTo }) => (
             <li key={linkTo}>
-              <Link
+              <a
                 href={linkTo}
                 aria-current={
                   activeSection === linkTo.slice(2) ? "location" : undefined
@@ -84,7 +83,7 @@ export default function NavMobile({
                 <span aria-hidden>#</span>
                 {title}
                 <span aria-hidden>↗</span>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>

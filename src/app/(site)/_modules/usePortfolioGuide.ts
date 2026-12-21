@@ -110,8 +110,7 @@ export function usePortfolioGuide(correction?: string) {
     let selected: HTMLElement | null = null;
     const story = sections[0].parentElement;
     if (!story) return;
-    // Next can calculate a hash destination before :target is applied.
-    // Resolve skipped sections before the router reads their positions.
+    // Resolve skipped sections before the browser navigates to the hash.
     const prepareJump = (event: MouseEvent) => {
       if (
         event.target instanceof Element &&

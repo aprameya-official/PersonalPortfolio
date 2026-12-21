@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LINK_LIST } from "./Header";
 
 const NavDesktop = ({ activeSection }: { activeSection: string }) => {
@@ -7,7 +6,7 @@ const NavDesktop = ({ activeSection }: { activeSection: string }) => {
       <ul className="flex items-center">
         {LINK_LIST.map((x, i) => (
           <li key={i}>
-            <Link
+            <a
               href={x.linkTo}
               aria-current={
                 activeSection === x.linkTo.slice(2) ? "location" : undefined
@@ -16,7 +15,7 @@ const NavDesktop = ({ activeSection }: { activeSection: string }) => {
             >
               <span aria-hidden>#</span>
               {x.title}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

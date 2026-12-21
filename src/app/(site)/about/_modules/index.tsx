@@ -1,4 +1,3 @@
-import Link from "next/link";
 import FunFacts from "./FunFacts";
 import AboutMe from "./AboutMe";
 import SectionReveal from "../../_modules/SectionReveal";
@@ -71,9 +70,9 @@ export default function Content() {
             </p>
           </article>
         </div>
-        <Link href="/projects" className="action compact mt-6">
+        <a href="/projects" className="action compact mt-6">
           Explore my projects →
-        </Link>
+        </a>
       </section>
       <div id="beyond-code">
         <FunFacts />

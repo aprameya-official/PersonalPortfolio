@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Aprameya Pattnaik</title>
+    <meta name="author" content="Aprameya Pattnaik">
+    <meta name="keywords" content="Portfolio,Preact,TypeScript,Software Developer,Web Developer,Aprameya Pattnaik">
+    <link rel="icon" href="/icons/ap.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="57x57" href="/icons/favicon/apple-icon-57x57.png" >
+    <link rel="apple-touch-icon" sizes="60x60" href="/icons/favicon/apple-icon-60x60.png" >
+    <link rel="apple-touch-icon" sizes="72x72" href="/icons/favicon/apple-icon-72x72.png" >
+    <link rel="apple-touch-icon" sizes="76x76" href="/icons/favicon/apple-icon-76x76.png" >
+    <link rel="apple-touch-icon" sizes="114x114" href="/icons/favicon/apple-icon-114x114.png" >
+    <link rel="apple-touch-icon" sizes="120x120" href="/icons/favicon/apple-icon-120x120.png" >
+    <link rel="apple-touch-icon" sizes="144x144" href="/icons/favicon/apple-icon-144x144.png" >
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/favicon/apple-icon-152x152.png" >
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/favicon/apple-icon-180x180.png" >
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/favicon/android-icon-192x192.png" >
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon/favicon-32x32.png" >
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon/favicon-96x96.png" >
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon/favicon-16x16.png" >
+    <link rel="manifest" href="/icons/favicon/manifest.json" >
+    <meta name="msapplication-TileColor" content="#ffffff" >
+    <meta name="msapplication-TileImage" content="/icons/favicon/ms-icon-144x144.png" >
+    <!--preview-->
+    <script id="theme-bootstrap">
+      (function() {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+        // Enable SVG backdrop displacement only in engines that render it.
+        if ('chrome' in window && window.CSS && CSS.supports('backdrop-filter', 'url(#glass-pill)')) {
+          document.documentElement.classList.add('glass-optics');
+        }
+        // A cached poster can finish before hydration. Watch its
+        // native load event so a partial image never replaces the preview.
+        if (document.getElementById('first-frame')) {
+          var root = document.documentElement;
+          root.classList.add('has-first-frame', 'poster-pending');
+          document.addEventListener('load', function reveal(event) {
+            var img = event.target;
+            if (!(img instanceof HTMLImageElement) || !img.classList.contains('penguin-fallback')) return;
+            if (img.currentSrc.includes('/dark-') !== root.classList.contains('dark')) return;
+            root.classList.remove('poster-pending');
+            document.removeEventListener('load', reveal, true);
+          }, true);
+        }
+        var color = document.createElement('meta');
+        color.name = 'theme-color';
+        color.content = document.documentElement.classList.contains('dark') ? '#10141b' : '#f6f8fc';
+        document.head.appendChild(color);
+      })();
+    </script>
+  </head>
+  <body class="antialiased overflow-x-hidden">
+    <!--glass-->
+    <div id="portfolio" class="bg-primary min-h-screen"><!--portfolio--></div>
+    <script type="module" src="/src/client.tsx"></script>
+    <!--critical-->
+    <script>
+      // Queue the page view now. Keep analytics off the initial rendering path.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-BHL50EQXC8');
+      window.addEventListener('load', function () {
+        function loadAnalytics() {
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.fetchPriority = 'low';
+          tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-BHL50EQXC8';
+          document.head.appendChild(tag);
+        }
+        if (window.requestIdleCallback) requestIdleCallback(loadAnalytics, {timeout: 3000});
+        else setTimeout(loadAnalytics, 0);
+      }, {once: true});
+    </script>
+  </body>
+</html>

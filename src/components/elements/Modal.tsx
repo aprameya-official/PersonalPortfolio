@@ -1,4 +1,3 @@
-"use client";
 import {
   useState,
   forwardRef,
@@ -9,7 +8,6 @@ import {
 import ReactDOM from "react-dom";
 import FocusTrap from "focus-trap-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { usePathname } from "next/navigation";
 import useOnClickOutside from "@/hooks/useOnClickOutside";
 import Img from "./Img";
 
@@ -40,7 +38,6 @@ const Modal = forwardRef(
   ) => {
     const modalContentRef = useRef<HTMLDivElement>(null);
     const [display, setdisplay] = useState(true);
-    const pathname = usePathname();
 
     const open = () => setdisplay(true);
 
@@ -69,7 +66,7 @@ const Modal = forwardRef(
         }
         window.removeEventListener("keyup", handleOnKeyUp);
       };
-    }, [display, isSecondModal, pathname]);
+    }, [display, isSecondModal]);
 
     useOnClickOutside(modalContentRef, () => {
       if (!isNoOutsideClick && !isNoCloseBtn && display) {

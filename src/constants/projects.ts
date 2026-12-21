@@ -55,7 +55,7 @@ export const PROJECTS = [
     desc: "My Three.js penguin follows you through the site. Select a skill on the home page to see how I used it and open the relevant code on GitHub.",
     link: "https://aprameya-portfolio.vercel.app/",
     github: "https://github.com/aprameya-official/PersonalPortfolio",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js"],
+    stack: ["Preact", "TypeScript", "Tailwind CSS", "Three.js"],
     img_src: "/images/projects/portfolio.webp",
   },
 ];

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export default function NotFound() {
   return (
     <main className="portfolio-surface grid min-h-svh place-items-center p-5">
@@ -17,9 +15,9 @@ export default function NotFound() {
           This link may be out of date. You can find my projects and contact
           details on the home page.
         </p>
-        <Link href="/" className="action primary">
+        <a href="/" className="action primary">
           Back to my portfolio →
-        </Link>
+        </a>
       </div>
     </main>
   );

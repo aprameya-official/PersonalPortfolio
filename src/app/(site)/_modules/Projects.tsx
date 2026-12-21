@@ -1,6 +1,5 @@
 import ProjectCard from "@/components/modules/ProjectCard";
 import { PROJECTS } from "@/constants/projects";
-import Link from "next/link";
 
 const Project = () => {
   return (
@@ -9,19 +8,18 @@ const Project = () => {
         <div className="flex items-center justify-between pb-4 gap-4">
           <div className="flex items-center max-w-[700px] w-full text-32 font-medium">
             <h2>
-              <Link href="/#projects" scroll>
+              <a href="/#projects">
                 <span className="text-accent">#</span>projects
-              </Link>
+              </a>
             </h2>
             <div className="h-[1px] w-full flex-1 bg-accent ml-3"></div>
           </div>
-          <Link
+          <a
             className="section-link whitespace-nowrap"
             href="/projects"
-            prefetch={false}
           >
             All projects <span aria-hidden>→</span>
-          </Link>
+          </a>
         </div>
 
         <p className="text-gray mb-7 max-w-[62ch] leading-7">
