@@ -32,6 +32,7 @@ export const PROJECTS = [
     guide: "Switch to BIO tags to see where each Odia entity starts and ends.",
     desc: "I reviewed prior research and documented our team’s Odia clinical NER study. XLM-RoBERTa-large scored 0.89 F1. Explore the results or label sample text with dictionary suggestions in the annotation lab.",
     link: "https://odia-clinical-ner.vercel.app/",
+    github: "https://github.com/aprameya-official/PersonalPortfolio/tree/main/projects/odia-clinical-ner",
     stack: ["Python", "PyTorch", "Hugging Face Transformers"],
     img_src: "/images/projects/OdiaNER.webp",
   },
