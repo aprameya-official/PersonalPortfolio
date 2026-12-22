@@ -3,21 +3,18 @@ export const education = [
     school: "Siksha ‘O’ Anusandhan University",
     period: "Aug 2021 – May 2025",
     program: "B.Tech in Computer Science Engineering · ITER, Bhubaneswar",
-    grade: "7.8 CGPA",
     url: "https://www.soa.ac.in/iter/",
   },
   {
     school: "SBD International School",
     period: "Jun 2019 – Aug 2021",
     program: "Senior secondary · Class XII · Bhadrak",
-    grade: "76%",
     url: "https://www.sbdisbhadrak.com/index.php/",
   },
   {
     school: "St Xavier’s High School",
     period: "2018 – 2019",
     program: "Secondary · Class X · Bhadrak",
-    grade: "85%",
     url: "https://saras.cbse.gov.in/SARAS/AffiliatedList/AfflicationDetails/1530095",
   },
 ];

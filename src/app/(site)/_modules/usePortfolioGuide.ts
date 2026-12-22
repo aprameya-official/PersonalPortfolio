@@ -25,6 +25,17 @@ const stops = [
     ],
   },
   {
+    id: "experience",
+    title: "Experience",
+    note: "From spotting phishing emails to building AI agents.",
+    action: "Wave hello",
+    replies: [
+      "Hello from the team!",
+      "I’m the one with the bow tie.",
+      "I’m still learning to type with flippers.",
+    ],
+  },
+  {
     id: "skills",
     title: "Skills",
     note: "Pick a tool. I’ll show you where I used it.",
@@ -48,7 +59,7 @@ const stops = [
   },
   {
     id: "my-fun-facts",
-    title: "Outside work",
+    title: "After hours",
     note: "I’m on the decks. Tap a record for a scratch.",
     action: "Scratch the record",
     replies: [

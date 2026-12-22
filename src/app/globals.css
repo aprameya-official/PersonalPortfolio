@@ -290,7 +290,7 @@ body {
 .nav-link {
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 9px;
   height: 42px;
   border-radius: 999px;
   position: relative;
@@ -1533,6 +1533,7 @@ body {
   background: transparent;
 }
 .jump-key kbd {
+  white-space: nowrap;
   font-size: 12px;
   color: inherit;
 }
@@ -1714,6 +1715,7 @@ body:has(dialog[open]) {
 .shell-page > section:first-child {
   --command: "cat ~/README.md";
 }
+#experience,
 #my-journey {
   --command: "history";
 }

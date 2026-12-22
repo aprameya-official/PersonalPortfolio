@@ -746,6 +746,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                 (
                   {
                     projects: "✦",
+                    experience: "✦",
                     skills: "</>",
                     about: "♥",
                     "my-fun-facts": "♫",

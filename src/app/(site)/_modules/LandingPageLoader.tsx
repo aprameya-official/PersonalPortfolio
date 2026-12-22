@@ -72,7 +72,7 @@ const LandingPageLoader = () => {
       </span>
       <div className="text-center pt-4 pb-24">
         <h1 className="font-semibold text-primary dark:text-primary">Aprameya Pattnaik</h1>
-        <p className="text-xs text-accent">Software Developer at Politikos</p>
+        <p className="text-xs text-accent">Software Developer</p>
       </div>
     </motion.div>
   );
