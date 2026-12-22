@@ -79,7 +79,7 @@ export default function ProjectCard({
         width="1440"
         height="810"
         previewSizes="(min-width: 530px) 310px, calc(100vw - 30px)"
-        alt={title + " preview"}
+        alt={project.previewAlt ?? title + " preview"}
         className="project-preview w-full h-auto rounded-2xl aspect-video object-cover object-top"
       />
       </a>

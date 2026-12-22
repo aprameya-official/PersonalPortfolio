@@ -15,7 +15,11 @@ function at(repo: string, revision: string) {
   });
 }
 const ats = at("ATS-Precision", "84224cbd5d1816d6827c73d5570eeb76ef901871");
-const bookmarks = at(
+const bookmarks = at("SmartBookmarkApp", "1d27063679d5c99d88ca4ce1ef4abbb4e5cdd7d3");
+const odia = at("Odia-Clinical-NER", "d6720e41861ffb0ae01f7d95e4a6c3f2707942fb");
+const wardline = at("HospitalManagement", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
+// Preserve the original references for the earlier account-based implementation.
+const legacyBookmarks = at(
   "SmartBookmarkApp",
   "5594242ffaa56c5d1859c77a262e9952695b3a21",
 );
@@ -45,27 +49,28 @@ export const skillSources: Record<Skill, Source> = {
   "AI agents": showcase,
   RAG: showcase,
   "Vector search": showcase,
+  "Sequence tagging": odia("src/tagger.mjs", 73, 100),
   Gemini: showcase,
   MCP: showcase,
   OpenAI: showcase,
   Claude: showcase,
   Python: ats("backend/server.py", 81, 101),
-  TypeScript: bookmarks("src/lib/types.ts", 1, 7),
+  TypeScript: bookmarks("src/lib/bookmarks.ts", 1, 10),
   JavaScript: textCraft(editor, 368, 373),
   Java: at("Java-DSA-Leetcode", "40951a3cd23306a02ecd2f0006ee142cd8d41935")(
     "217-contains-duplicate/contains-duplicate.java",
     2,
     11,
   ),
-  SQL: bookmarks(schema, 29, 31),
+  SQL: bookmarks("server/domain.mjs", 2, 8),
   "C++": at("CPP", "80616a7c9c69411ca43b3eaa6e018a48b410459a")(
     "HOMEWORK/WEEK-3-DONE/day17/day17-q6.cpp",
     10,
     23,
   ),
   React: textCraft(editor, 629, 646),
-  "Next.js": bookmarks("src/app/page.tsx", 5, 19),
-  "Tailwind CSS": bookmarks("src/components/BookmarkForm.tsx", 61, 80),
+  "Next.js": bookmarks("src/app/page.tsx", 1, 5),
+  "Tailwind CSS": bookmarks("src/components/LocalLibrary.tsx", 182, 186),
   HTML5: hospital(form, 171, 174),
   "Three.js": at(
     "PersonalPortfolio",
@@ -80,13 +85,15 @@ export const skillSources: Record<Skill, Source> = {
     71,
   ),
   "REST APIs": textCraft(editor, 609, 618),
-  PostgreSQL: bookmarks(schema, 5, 11),
-  Supabase: bookmarks("src/components/BookmarkList.tsx", 19, 42),
-  localStorage: bookmarks("src/components/LocalLibrary.tsx", 44, 51),
+  SQLite: odia("server/domain.mjs", 37, 61),
+  "Vercel Blob": wardline("wardline/server/workspace.mjs", 111, 122),
+  PostgreSQL: legacyBookmarks(schema, 5, 11),
+  Supabase: legacyBookmarks("src/components/BookmarkList.tsx", 19, 42),
+  localStorage: bookmarks("src/components/LocalLibrary.tsx", 16, 20),
   MySQL: hospital("pom.xml", 44, 48),
   Prisma: showcase,
   "Spring Data JPA": hospital(java + "service/AppointmentService.java", 25, 32),
-  "Google Cloud": { ...bookmarks("README.md", 54, 64), label: "Setup" },
+  "Google Cloud": { ...legacyBookmarks("README.md", 54, 64), label: "Setup" },
   Docker: showcase,
   "Cloudflare R2": showcase,
   Vercel: ats("vercel.json", 12, 25),
@@ -101,8 +108,8 @@ export const skillSources: Record<Skill, Source> = {
   GitHub: portfolio("src/components/modules/ProjectCard.tsx", 43, 46),
   Playwright: showcase,
   "API testing": ats("backend_test.py", 70, 75),
-  OAuth: bookmarks("src/app/auth/callback/route.ts", 4, 15),
+  OAuth: legacyBookmarks("src/app/auth/callback/route.ts", 4, 15),
   "Spring Security": hospital(java + "config/SecurityConfig.java", 38, 48),
-  "Cloud security": bookmarks(schema, 13, 24),
+  "Cloud security": bookmarks("server/workspace.mjs", 55, 81),
   "Security monitoring": showcase,
 };

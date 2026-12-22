@@ -19,6 +19,11 @@ export const stack = [
         "I use vector search to match a design brief to similar layouts.",
       ],
       [
+        "Sequence tagging",
+        "@book",
+        "My Odia model predicts where each label starts and ends, then combines its suggestions with vocabulary matches.",
+      ],
+      [
         "Gemini",
         "google-gemini-icon",
         "Gemini turns design prompts into vectors I can compare.",
@@ -51,7 +56,7 @@ export const stack = [
       [
         "TypeScript",
         "typescript-icon",
-        "I defined types for each bookmark’s title, URL, owner and date.",
+        "I typed each bookmark’s title, URL and optional favorite flag.",
       ],
       [
         "JavaScript",
@@ -62,7 +67,7 @@ export const stack = [
       [
         "SQL",
         "@database",
-        "I indexed bookmark owners and creation dates separately.",
+        "I use a unique URL column to prevent duplicate bookmarks.",
       ],
       [
         "C++",
@@ -82,12 +87,12 @@ export const stack = [
       [
         "Next.js",
         "nextjs-icon",
-        "My Next.js page loads a local demo if Supabase isn’t set up.",
+        "SmartBookmark opens straight into the library, without a login screen.",
       ],
       [
         "Tailwind CSS",
         "tailwindcss-icon",
-        "On wider screens, my bookmark fields sit side by side.",
+        "I use Tailwind’s sr-only class for the bookmark file picker.",
       ],
       [
         "HTML5",
@@ -135,24 +140,29 @@ export const stack = [
     "Data",
     [
       [
+        "SQLite",
+        "@database",
+        "I store Odia notes and labels in separate tables so each label points to its document.",
+      ],
+      [
         "PostgreSQL",
         "postgresql",
-        "I set up PostgreSQL to remove bookmarks with their owner’s account.",
+        "An earlier version of SmartBookmark used PostgreSQL to remove links when an account closed.",
       ],
       [
         "Supabase",
         "supabase-icon",
-        "I check for duplicate IDs as bookmarks arrive from Supabase.",
+        "I used Supabase Realtime in an earlier version of SmartBookmark.",
       ],
       [
         "localStorage",
         "@database",
-        "Your demo bookmarks stay in this browser as JSON.",
+        "SmartBookmark reads older device-only bookmarks so you can import them.",
       ],
       [
         "MySQL",
         "mysql-icon",
-        "I used Maven to add the MySQL driver to Hospital Management.",
+        "My original Java hospital project uses MySQL. The live Wardline demo uses SQLite.",
       ],
       [
         "Prisma",
@@ -170,9 +180,14 @@ export const stack = [
     "Cloud & delivery",
     [
       [
+        "Vercel Blob",
+        "vercel-icon",
+        "I keep each visitor’s schedule in a private file that expires 30 days after the last save.",
+      ],
+      [
         "Google Cloud",
         "google-cloud",
-        "I configured the Google sign-in redirect for SmartBookmark.",
+        "I configured Google sign-in for an earlier version of SmartBookmark.",
       ],
       [
         "Docker",
@@ -229,7 +244,7 @@ export const stack = [
   [
     "Security",
     [
-      ["OAuth", "oauth", "I exchange a sign-in code for a Supabase session."],
+      ["OAuth", "oauth", "I handled OAuth callbacks in SmartBookmark’s earlier sign-in flow."],
       [
         "Spring Security",
         "spring-security",
@@ -238,7 +253,7 @@ export const stack = [
       [
         "Cloud security",
         "@shield",
-        "Only the owner can delete a saved bookmark.",
+        "I use a secure cookie to keep each visitor’s bookmark library separate.",
       ],
       [
         "Security monitoring",

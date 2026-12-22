@@ -2,7 +2,7 @@ import Content from "./_modules";
 
 const TITLE = "Projects - Aprameya Pattnaik";
 const DESC =
-  "Explore Aprameya Pattnaik’s projects, including Wardline for hospital appointments, Odia clinical NER research and developer tools with live demos.";
+  "Try Aprameya Pattnaik’s live projects, including Wardline for hospital scheduling, the Odia Clinical NER annotation lab and SmartBookmark.";
 
 export const metadata = { title: TITLE, description: DESC };
 export default Content;
