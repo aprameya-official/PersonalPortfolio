@@ -27,9 +27,9 @@ export default function Content() {
           <article>
             <h3>Keeping the writer in control</h3>
             <p>
-              A small edit can change the meaning of a sentence. In TextCraft
-              Pro, I kept the original beside all three suggestions so writers
-              can compare them before accepting a change.
+              A small edit can change the meaning of a sentence. In TextCraftPro,
+              I keep the original above the suggested rewrites so writers can
+              compare them before choosing a revision.
             </p>
           </article>
         </div>

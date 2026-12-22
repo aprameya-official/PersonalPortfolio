@@ -51,7 +51,7 @@ export const stack = [
       [
         "Python",
         "python",
-        "In ATS Precision, my Python code reads PDF and Word résumés.",
+        "I extract résumé text from PDFs and DOCX files, including Word tables.",
       ],
       [
         "TypeScript",
@@ -61,7 +61,7 @@ export const stack = [
       [
         "JavaScript",
         "javascript",
-        "TextCraft Pro keeps your last 50 analyses.",
+        "TextCraftPro keeps up to 50 recent analyses in this browser.",
       ],
       ["Java", "java", "I used a HashSet to find duplicates in LeetCode 217."],
       [
@@ -82,7 +82,7 @@ export const stack = [
       [
         "React",
         "react",
-        "Accept an edit in TextCraft Pro and React updates your draft.",
+        "In TextCraftPro, I keep the previous draft so you can undo an edit.",
       ],
       [
         "Next.js",
@@ -122,7 +122,7 @@ export const stack = [
       [
         "Node.js",
         "nodejs-icon",
-        "In ATS Precision, a Node script backs up files before edits.",
+        "My ATS Precision development script backs up files before edits.",
       ],
       [
         "Spring Boot",
@@ -132,7 +132,7 @@ export const stack = [
       [
         "REST APIs",
         "@api",
-        "In TextCraft Pro, one API call returns three suggested edits.",
+        "TextCraftPro requests three alternatives for the selected text.",
       ],
     ],
   ],
@@ -237,7 +237,7 @@ export const stack = [
       [
         "API testing",
         "@test",
-        "I test that ATS Precision rejects plain text uploads.",
+        "I test that ATS Precision reads a Word table and exports the edited text.",
       ],
     ],
   ],

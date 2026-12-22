@@ -10,13 +10,13 @@ export const PROJECTS = [
   },
   {
     title: "ATS Precision",
-    guide:
-      "I’d start with a role you’re considering and check one section at a time.",
-    desc: "Compare a PDF or Word résumé with a job description. Review missing keywords by section and export your revised résumé as a Word document.",
+    guide: "Choose a sample job, then switch from Overview to Keywords.",
+    desc: "Compare your résumé with a job description to spot missing terms. Get optional AI feedback by section, edit your draft and export it as a Word document.",
     link: "https://ats-precision.vercel.app/",
     github: "https://github.com/aprameya-official/ATS-Precision",
-    stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
-    img_src: "/images/projects/ATS-Precision.webp",
+    stack: ["React", "Python", "FastAPI", "python-docx", "Vercel AI Gateway"],
+    previewAlt: "ATS Precision sample report for a product designer with a keyword match gauge and section scores",
+    img_src: "/images/projects/ATS-Precision-report.webp",
   },
   {
     title: "Hospital Management",
@@ -42,13 +42,13 @@ export const PROJECTS = [
   },
   {
     title: "TextCraftPro",
-    guide:
-      "Pick a sentence that sounds too formal. Which edit sounds like you?",
-    desc: "Select a sentence to see three ways to rewrite it. The original stays visible so you can compare tone and meaning before applying an edit.",
+    guide: "Open the sample draft, apply a quick edit and try Undo.",
+    desc: "Shorten wordy phrases in your browser or compare AI rewrites with the original sentence. Apply just the change you want, undo it or save the draft as a text file.",
     link: "https://textcraftpro-pi.vercel.app/",
     github: "https://github.com/aprameya-official/TextCraftPro",
-    stack: ["React", "Python", "FastAPI", "Vercel AI Gateway"],
-    img_src: "/images/projects/TextCraftPro.webp",
+    stack: ["React", "Tailwind CSS", "Python", "FastAPI", "Vercel AI Gateway"],
+    previewAlt: "TextCraftPro showing a passive sentence rewritten in the active voice and a chart of sentence lengths",
+    img_src: "/images/projects/TextCraftPro-writing.webp",
   },
   {
     title: "SmartBookmark",
