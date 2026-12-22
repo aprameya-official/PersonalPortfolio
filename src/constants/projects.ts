@@ -19,6 +19,23 @@ export const PROJECTS = [
     img_src: "/images/projects/ATS-Precision.webp",
   },
   {
+    title: "Hospital Management",
+    guide: "Try booking the same doctor twice at the same time in Wardline.",
+    desc: "I built a Spring Boot app to manage patients, doctors and appointments. Wardline, the browser demo, lets you book visits and check in fictional patients without connecting to a hospital database.",
+    link: "https://wardline-aprameya.vercel.app/",
+    github: "https://github.com/aprameya-official/HospitalManagement",
+    stack: ["Java 17", "Spring Boot", "Thymeleaf", "MySQL"],
+    img_src: "/images/projects/Wardline.webp",
+  },
+  {
+    title: "Odia Clinical NER",
+    guide: "Switch to BIO tags to see where each Odia entity starts and ends.",
+    desc: "I reviewed prior research and documented our team’s Odia clinical NER study. XLM-RoBERTa-large scored 0.89 F1. Explore the results or label sample text with dictionary suggestions in the annotation lab.",
+    link: "https://odia-clinical-ner.vercel.app/",
+    stack: ["Python", "PyTorch", "Hugging Face Transformers"],
+    img_src: "/images/projects/OdiaNER.webp",
+  },
+  {
     title: "TextCraft Pro",
     guide:
       "Pick a sentence that sounds too formal. Which edit sounds like you?",
@@ -39,16 +56,10 @@ export const PROJECTS = [
   },
   {
     title: "VitaSync",
+    guide: "The daily view adds up the nutrients in each logged meal.",
     desc: "My team built a meal log that tracks protein, carbohydrates and fat. Daily totals help people see how their nutrition changes over time.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Gemini"],
     img_src: "/images/projects/vitasync.webp",
-  },
-  {
-    title: "Hospital Management",
-    desc: "Patients can book appointments, doctors can review their schedules and administrators can update patient records. Each role has its own dashboard.",
-    github: "https://github.com/aprameya-official/HospitalManagement",
-    stack: ["Java", "Spring Boot", "Spring Security", "Thymeleaf", "MySQL"],
-    img_src: "/images/projects/HMS.webp",
   },
   {
     title: "Personal Portfolio",

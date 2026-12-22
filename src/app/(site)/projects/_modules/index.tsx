@@ -14,9 +14,8 @@ export default function Content() {
         <span className="text-accent">/</span>projects
       </h1>
       <p className="mb-8 max-w-[62ch] text-gray leading-7">
-        I build tools for writing, searching and developing software. This
-        collection also includes my work on nutrition tracking and hospital
-        appointments.
+        Try my web apps, explore the Odia clinical NER study, or see how I
+        built the original Hospital Management project in Java.
       </p>
       <div className="project-grid">
         {PROJECTS.map((project) => (
