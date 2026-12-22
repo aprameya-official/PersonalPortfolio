@@ -292,17 +292,19 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
       window.removeEventListener("scroll", onScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    const scene = import("./penguinScene");
-    const fur = prepareFur(controller.signal, scene);
-    scene
-      .then(async ({ mountPenguin }) => {
-        await afterFirstPaint();
+    // Check the actual canvas before downloading Three.js or generating fur.
+    afterFirstPaint()
+      .then(async () => {
         if (
           !controller.signal.aborted &&
           canvas.current &&
           button.current &&
           canvas.current.getContext("webgl2", { alpha: true, antialias: true })
         ) {
+          const scene = import("./penguinScene");
+          const fur = prepareFur(controller.signal, scene);
+          const { mountPenguin } = await scene;
+          if (controller.signal.aborted) return;
           dispose = await mountPenguin(
             canvas.current,
             button.current,

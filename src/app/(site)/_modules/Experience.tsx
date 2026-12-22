@@ -11,9 +11,9 @@ type Milestone = {
 const politikos: Milestone = {
   date: "Aug 2026 – Present",
   title: "Software Developer",
-  organisation: "Politikos · Full-time",
+  organisation: "Politikos",
   detail:
-    "I work with clients and engineers to identify tasks an AI agent can handle. I use retrieval-augmented generation (RAG) to find relevant company information before the agent answers a question.",
+    "I work with teams across Politikos to build and integrate AI agents tailored to each client’s needs. I’ve also implemented retrieval-augmented generation (RAG) to make clients’ day-to-day operations more efficient.",
 };
 
 const mastercard: Milestone = {
@@ -21,7 +21,7 @@ const mastercard: Milestone = {
   title: "Cybersecurity Virtual Experience Program",
   organisation: "Mastercard · Forage job simulation",
   detail:
-    "I reported phishing threats, identified which teams needed help recognising them and developed security training for those teams.",
+    "In this simulation, I helped identify and report phishing threats. I identified teams that needed more security training and introduced courses and procedures for them.",
   certificate: mastercardCertificate,
 };
 
