@@ -7,6 +7,7 @@ import Projects from "./Projects";
 import Skills from "./Skills";
 import FunFacts from "../about/_modules/FunFacts";
 
+import Experience from "./Experience";
 import Education from "./Education";
 
 import SectionReveal from "./SectionReveal";
@@ -36,6 +37,8 @@ const Story = memo(function Story({
       <SectionReveal id="projects" />
       <Hacktoberfest />
       <SectionReveal id="hacktoberfest" />
+      <Experience />
+      <SectionReveal id="experience" />
       <Skills />
       <SectionReveal id="skills" />
       <AboutMe />

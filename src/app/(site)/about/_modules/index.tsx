@@ -1,29 +1,7 @@
 import FunFacts from "./FunFacts";
 import AboutMe from "./AboutMe";
 import SectionReveal from "../../_modules/SectionReveal";
-
-const milestones = [
-  [
-    "Aug 2026 – Present",
-    "Software Developer · Politikos · Full-time",
-    "I develop AI agents for specific client requirements and implement RAG systems to improve day-to-day operations.",
-  ],
-  [
-    "2021 – 2025",
-    "B.Tech · Computer Science Engineering",
-    "I graduated from Siksha ‘O’ Anusandhan University in Bhubaneswar, where I explored cloud infrastructure and cybersecurity alongside my degree.",
-  ],
-  [
-    "Jul – Aug 2024",
-    "Mastercard Cybersecurity Virtual Experience Program · Forage",
-    "In this simulation, I reported phishing threats, identified gaps in security awareness and put training in place for the teams that needed it most.",
-  ],
-  [
-    "2020 & 2021",
-    "Hacktoberfest",
-    "I completed Hacktoberfest twice, first while I was still at school in Bhadrak. It was my introduction to open-source development.",
-  ],
-];
+import Experience from "../../_modules/Experience";
 
 export default function Content() {
   return (
@@ -32,22 +10,7 @@ export default function Content() {
       className="shell-page container pt-4 pb-16 flex flex-col gap-24"
     >
       <AboutMe />
-      <section id="my-journey" className="scroll-mt-28">
-        <h2 className="text-32 font-medium">
-          <span className="text-accent">#</span>experience
-        </h2>
-        <ol className="timeline">
-          {milestones.map(([date, title, detail]) => (
-            <li key={date}>
-              <span className="code-label text-accent">{date}</span>
-              <div>
-                <h3>{title}</h3>
-                <p>{detail}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <Experience extended />
       <section id="what-drives-me" className="scroll-mt-28">
         <h2 className="text-32 font-medium">
           <span className="text-accent">#</span>design-decisions

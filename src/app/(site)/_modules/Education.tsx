@@ -17,15 +17,14 @@ export default function Education() {
         </a>
       </div>
       <ol className="ml-1 border-l border-gray">
-        {education.map(({ school, period, program, grade, url }) => (
+        {education.map(({ school, period, program, url }) => (
           <li key={school} className="relative pl-6 pb-7 last:pb-0">
             <span
               aria-hidden
               className="absolute -left-[5px] top-[6px] h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-primary"
             />
-            <div className="flex flex-wrap gap-x-4 justify-between text-[13px] code-label leading-5 text-accent">
-              <span>{period}</span>
-              <span>{grade}</span>
+            <div className="text-[13px] code-label leading-5 text-accent">
+              {period}
             </div>
             <h3 className="font-semibold text-lg leading-snug my-1">
               <a

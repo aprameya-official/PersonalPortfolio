@@ -694,6 +694,7 @@ export async function mountPenguin(
     const bounce =
       action === "project" ||
       action === "cricket" ||
+      action === "music" ||
       action === "coffee" ||
       action === "home"
         ? weight
@@ -701,7 +702,7 @@ export async function mountPenguin(
     const wiggle = bounce ? bounce * Math.sin(12 * eventAge) : 0;
     const stretchUp = action === "mountains" ? weight : sunshine;
     const wave =
-      Number(home && !crossing) *
+      Number((home || chapter === "experience") && !crossing) *
       reaction *
       (1 - weight) *
       Number(!still || now - greeting < 1900);

@@ -23,8 +23,9 @@ export default function Bio({ extended = false }: { extended?: boolean }) {
       ) : (
         <>
           <p>
-            My interest in software started in childhood. I wanted to know what
-            happened between clicking a button and seeing the result on screen.
+            As a kid, I wanted to know how my favourite apps worked under the
+            hood. I’m still curious about what keeps them fast and reliable
+            when millions of people use them at once.
           </p>
           <p>
             I studied Computer Science Engineering at Siksha ‘O’ Anusandhan
