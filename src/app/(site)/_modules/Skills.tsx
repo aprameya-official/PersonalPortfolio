@@ -104,7 +104,7 @@ export default function Skills() {
         className="action compact mt-5"
         target="_blank"
         rel="noopener noreferrer"
-        href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/skills/"
+        href="https://www.linkedin.com/in/aprameyapattnaik/details/skills/"
       >
         View skills on LinkedIn ↗
       </a>

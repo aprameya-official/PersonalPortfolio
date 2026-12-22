@@ -54,7 +54,7 @@ export default function Education() {
             className="text-sm text-accent hover:underline"
             target="_blank"
             rel="noopener noreferrer"
-            href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/certifications/"
+            href="https://www.linkedin.com/in/aprameyapattnaik/details/certifications/"
           >
             View on LinkedIn ↗
           </a>

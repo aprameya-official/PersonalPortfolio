@@ -13,7 +13,7 @@ const politikos: Milestone = {
   title: "Software Developer",
   organisation: "Politikos",
   detail:
-    "I work with teams across Politikos to build and integrate AI agents tailored to each client’s needs. I’ve also implemented retrieval-augmented generation (RAG) to make clients’ day-to-day operations more efficient.",
+    "I develop Python-based AI agents and retrieval-augmented generation (RAG) systems for client workflows. I work with cross-functional teams on Next.js web applications, API testing and AWS deployments.",
 };
 
 const mastercard: Milestone = {
@@ -21,7 +21,7 @@ const mastercard: Milestone = {
   title: "Cybersecurity Virtual Experience Program",
   organisation: "Mastercard · Forage job simulation",
   detail:
-    "In this simulation, I helped identify and report phishing threats. I identified teams that needed more security training and introduced courses and procedures for them.",
+    "I completed Mastercard’s Cybersecurity Job Simulation on Forage. I designed a mock phishing email and analysed simulated campaign results to identify teams that would benefit from targeted security awareness training.",
   certificate: mastercardCertificate,
 };
 
@@ -39,7 +39,7 @@ const milestones: Milestone[] = [
     date: "2020 & 2021",
     title: "Hacktoberfest",
     detail:
-      "I completed Hacktoberfest twice, first while I was still at school in Bhadrak. It was my introduction to open-source development.",
+      "I contributed to Hacktoberfest in 2020 and 2021.",
   },
 ];
 
@@ -55,7 +55,7 @@ export default function Experience({ extended = false }: { extended?: boolean })
         </h2>
         <a
           className="text-sm text-accent hover:underline"
-          href="https://www.linkedin.com/in/aprameya-pattnaik-a27943174/details/experience/"
+          href="https://www.linkedin.com/in/aprameyapattnaik/details/experience/"
           target="_blank"
           rel="noopener noreferrer"
         >

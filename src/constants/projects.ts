@@ -39,7 +39,7 @@ export const PROJECTS = [
     img_src: "/images/projects/OdiaNER.webp",
   },
   {
-    title: "TextCraft Pro",
+    title: "TextCraftPro",
     guide:
       "Pick a sentence that sounds too formal. Which edit sounds like you?",
     desc: "Select a sentence to see three ways to rewrite it. The original stays visible so you can compare tone and meaning before applying an edit.",
@@ -51,10 +51,10 @@ export const PROJECTS = [
   {
     title: "SmartBookmark",
     guide: "Forgot the title? Try a domain like github.com.",
-    desc: "Save links across tabs and search by title or web address. The demo stores bookmarks in your browser, so you can try it without creating an account.",
+    desc: "The full app syncs private bookmarks across tabs with Supabase Realtime. Try the demo without signing in. It stores links in your browser.",
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "localStorage"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
     img_src: "/images/projects/SmartBookmark.webp",
   },
   {
