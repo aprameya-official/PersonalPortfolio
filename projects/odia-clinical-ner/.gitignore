@@ -1,8 +1,0 @@
-node_modules/
-dist/
-.vercel/
-.env*
-.ipynb_checkpoints/
-Odia_BIO.txt
-ner_model/
-logs/
