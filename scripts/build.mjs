@@ -17,11 +17,8 @@ await build({
 const { render, paths } = await import("../.prerender/render.mjs");
 const template = await readFile("out/index.html", "utf8");
 const { output } = Array.isArray(client) ? client[0] : client;
-const scene = output.find(
-  (entry) => entry.type === "chunk" && entry.facadeModuleId?.endsWith("/penguinScene.ts"),
-);
 const sheet = output.find((entry) => entry.fileName.endsWith(".css"));
-if (!scene || !sheet) throw new Error("Missing portfolio styles or 3D scene");
+if (!sheet) throw new Error("Missing portfolio styles");
 
 const css = await readFile("out/" + sheet.fileName, "utf8");
 const [preview] = await Promise.all([firstFrame(), writePosters()]);
@@ -33,9 +30,6 @@ for (const path of paths) {
     .replace("<!--glass-->", () => glass)
     .replace("<!--portfolio-->", () => markup)
     .replace("<!--preview-->", () => home ? preview : "")
-    .replace("<!--critical-->", () => home
-      ? `<link rel="modulepreload" href="/${scene.fileName}">`
-      : "")
     .replace(/<link rel="stylesheet"[^>]*>/, (link) =>
       home ? `<style>${css}</style>` : link,
     );

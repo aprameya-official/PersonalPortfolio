@@ -10,9 +10,8 @@ export default function Bio({ extended = false }: { extended?: boolean }) {
             integrate those agents into the client’s applications.
           </p>
           <p>
-            I also implement retrieval-augmented generation (RAG) systems.
-            These systems give a language model relevant information from
-            the business to use when generating a response.
+            I’ve also used retrieval-augmented generation (RAG) to make
+            clients’ day-to-day work more efficient.
           </p>
           <p>
             I’m particularly interested in how to set safe limits on what an

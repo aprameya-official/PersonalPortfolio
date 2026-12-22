@@ -117,7 +117,7 @@ async function plush(
   part: Coat,
   size: Point,
   center: Point,
-  prepared?: Fur,
+  coats: Map<Coat, T.BufferGeometry>,
 ) {
   const group = new T.Group();
   parent.add(group);
@@ -151,11 +151,7 @@ async function plush(
 
   await yieldToPage();
   const fur = new T.BufferGeometry();
-  const { points, normals, shades } =
-    prepared?.[part] ?? (await makeStrands(part, yieldToPage));
-  fur.setAttribute("position", new T.BufferAttribute(points, 3));
-  fur.setAttribute("normal", new T.BufferAttribute(normals, 3));
-  fur.setAttribute("color", new T.BufferAttribute(shades, 3));
+  coats.set(part, fur);
   // All strands fit inside this local sphere, including the sculpt and tips.
   // Avoid a second pass over the entire coat on the first render.
   fur.boundingSphere = new T.Sphere(
@@ -167,7 +163,13 @@ async function plush(
   return group;
 }
 
-export async function createPenguin(prepared?: Fur) {
+export async function createPenguin(
+  worker?: Promise<Fur | undefined>,
+  signal?: AbortSignal,
+) {
+  // Sculpt the model while the worker generates the strands. Cloned limbs
+  // share the same geometry, so each coat only needs to be filled once.
+  const coats = new Map<Coat, T.BufferGeometry>();
   // Share the unit sphere within this model. Only the bow changes its vertices.
   const sphere = new T.SphereGeometry(1, 36, 24);
   const trims: [T.Color, number, number][] = [];
@@ -194,9 +196,9 @@ export async function createPenguin(prepared?: Fur) {
   root.add(torso);
   torso.add(head);
   head.position.set(0, 2.095, 0.076);
-  await plush(torso, "body", [1.105, 1.035, 0.926], [0, 1.0, 0], prepared);
+  await plush(torso, "body", [1.105, 1.035, 0.926], [0, 1.0, 0], coats);
   await yieldToPage();
-  await plush(head, "head", [1.22, 1.069, 1.01], [0, 0, 0], prepared);
+  await plush(head, "head", [1.22, 1.069, 1.01], [0, 0, 0], coats);
   await yieldToPage();
   const mountCup = headphones(head, trims);
   const bill = oval(head, "#ffb43c", [0, -0.201, 1.066], [0.172, 0.09, 0.153]);
@@ -273,12 +275,12 @@ export async function createPenguin(prepared?: Fur) {
   torso.add(tie);
   const sides = [];
   const soleForm = paw.clone();
-  await plush(soleForm, "paw", [0.32, 0.355, 0.242], [0, 0, 0], prepared);
+  await plush(soleForm, "paw", [0.32, 0.355, 0.242], [0, 0, 0], coats);
   const handForm = paw.clone();
-  await plush(handForm, "wing", [0.32, 0.355, 0.242], [0, 0, 0], prepared);
+  await plush(handForm, "wing", [0.32, 0.355, 0.242], [0, 0, 0], coats);
   handForm.position.y = -0.622;
   const shank = new T.Group();
-  await plush(shank, "leg", [0.226, 1, 0.214], [0, 0, 0], prepared);
+  await plush(shank, "leg", [0.226, 1, 0.214], [0, 0, 0], coats);
   for (const sign of [-1, 1]) {
     await yieldToPage();
     const eye = new T.Group(),
@@ -394,6 +396,15 @@ export async function createPenguin(prepared?: Fur) {
   pin.material.metalness = 0.4;
   pin.material.roughness = 0.2;
   await yieldToPage();
+  const prepared = await worker;
+  for (const [part, fur] of coats) {
+    signal?.throwIfAborted();
+    const { points, normals, shades } =
+      prepared?.[part] ?? (await makeStrands(part, yieldToPage));
+    fur.setAttribute("position", new T.BufferAttribute(points, 3));
+    fur.setAttribute("normal", new T.BufferAttribute(normals, 3));
+    fur.setAttribute("color", new T.BufferAttribute(shades, 3));
+  }
   return {
     trims,
     tie,

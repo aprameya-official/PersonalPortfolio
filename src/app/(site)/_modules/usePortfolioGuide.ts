@@ -1,4 +1,4 @@
-import { guideFrame } from "./guideFrame";
+import { guideFrame, type GuideFrame } from "./guideFrame";
 import { useEffect, useRef, useState } from "react";
 
 const stops = [
@@ -142,6 +142,7 @@ export function usePortfolioGuide(correction?: string) {
         event.target.closest('a[href*="#"]')
       ) {
         story.setAttribute("data-measuring", "");
+        invalidate();
       }
     };
     document.addEventListener("click", prepareJump, true);
@@ -267,6 +268,24 @@ export function usePortfolioGuide(correction?: string) {
     let revealField = false;
     function viewportChanged() {
       revealField = true;
+      invalidate();
+    }
+    // Cache document coordinates, not viewport rectangles. A section can
+    // resize as content-visibility reveals it, moving every later stop.
+    function measure(scroll: number) {
+      const rects = sections.map((section) => section.getBoundingClientRect());
+      return {
+        rects,
+        top: rects.map((rect) => rect.top + scroll),
+        destination: Math.max(
+          0,
+          document.documentElement.scrollHeight - innerHeight,
+        ),
+      };
+    }
+    let geometry: ReturnType<typeof measure> | undefined;
+    function invalidate() {
+      geometry = undefined;
       queue();
     }
     // Keep one canvas mounted from the hero through the final section.
@@ -305,13 +324,9 @@ export function usePortfolioGuide(correction?: string) {
       const homeWidth =
         tucked === tuck && tuck > 0 ? w : origin.width - tucked / 0.8;
       const lane = innerHeight * 0.55;
-      const destination = Math.max(
-        0,
-        document.documentElement.scrollHeight - innerHeight,
-      );
-      const rects = sections.map((s) => s.getBoundingClientRect());
-      const top = rects.map((r) => r.top + scrollY);
-      const crossing = top.map((y, i) => {
+      geometry ??= measure(scroll);
+      const { rects, top, destination } = geometry;
+      function progressAt(y: number, i: number) {
         const end = Math.min(
           destination,
           y - (narrow ? topInset + 32 + h : Math.min(276, innerHeight * 0.34)),
@@ -328,10 +343,17 @@ export function usePortfolioGuide(correction?: string) {
           i === 0 ? end : (y - top[i - 1]) * 0.78,
         );
         return clamp((scroll - end + length) / Math.max(1, length));
-      });
-      // Scroll position is the playhead. Each section has a plateau
-      // where visitors can read and interact without triggering a crossing.
-      const next = crossing.findIndex((progress) => progress < 1);
+      }
+      // Only the first unfinished crossing affects the guide.
+      let progress = 0;
+      let next = -1;
+      for (let i = 0; i < top.length; i++) {
+        progress = progressAt(top[i], i);
+        if (progress < 1) {
+          next = i;
+          break;
+        }
+      }
       if (delta) {
         // A focused skill keeps keyboard focus, but cannot pin the guide
         // or reopen a stale explanation once the page moves.
@@ -377,15 +399,14 @@ export function usePortfolioGuide(correction?: string) {
               ? stops.length - 1
               : next -
                 1 +
-                (reduce.matches ? Math.round(crossing[next]) : crossing[next]);
+                (reduce.matches ? Math.round(progress) : progress);
       if (
         narrow &&
         !explaining &&
         !reduce.matches &&
         next >= 0 &&
-        crossing[next] > 0
+        progress > 0
       ) {
-        const progress = crossing[next];
         const landing = next === 0 || progress >= 0.5 ? next : next - 1;
         if (settledAt === landing) {
           target = landing;
@@ -434,6 +455,9 @@ export function usePortfolioGuide(correction?: string) {
       const nearest = Math.round(route);
       // Stow over the first part of a crossing, walk with free paws in
       // the middle, then reach for the destination prop. Reversible.
+      const previousSkill = layout.skill;
+      const previousAimX = layout.aimX;
+      const previousAimY = layout.aimY;
       layout.skill = selected?.dataset.topic ?? "";
       layout.nearest = stops[nearest]?.id ?? "";
       layout.proximity =
@@ -458,7 +482,7 @@ export function usePortfolioGuide(correction?: string) {
             ? r.left - w - 14
             : r.right + 14;
         const y = narrow
-          ? scrollY + topInset
+          ? scroll + topInset
           : Math.min(
               top[n] + r.height - h - 2,
               Math.max(top[n] + 115, scroll + lane - h * 0.34),
@@ -466,7 +490,7 @@ export function usePortfolioGuide(correction?: string) {
         return { x, y, width: w };
       };
       const from = place(chapter),
-        to = place(inTransit ? i : chapter);
+        to = inTransit ? place(i) : from;
       const f = route - chapter;
       const docking = narrow && i === 0 && inTransit;
       const ramp = docking ? f : ease(clamp(f / 0.25));
@@ -484,7 +508,7 @@ export function usePortfolioGuide(correction?: string) {
         (1 - edge);
       const center = mix(from.x + from.width / 2, to.x + to.width / 2, along);
       const x = center - width / 2;
-      const bridge = narrow ? scrollY + topInset : top[i] - h * 0.96 - 17;
+      const bridge = narrow ? scroll + topInset : top[i] - h * 0.96 - 17;
       let y = inTransit ? mix(mix(from.y, bridge, ramp), to.y, land) : from.y;
       if (docking) y = Math.max(bridge, y);
       if (explaining) {
@@ -501,11 +525,10 @@ export function usePortfolioGuide(correction?: string) {
           (Math.max(guideTop, explaining.top) +
             Math.min(screenBottom, explaining.bottom)) /
           2;
-        pet.dataset.aimX = String(targetX - center);
-        pet.dataset.aimY = String(targetY - (y - scroll + width * 0.52));
+        layout.aimX = targetX - center;
+        layout.aimY = targetY - (y - scroll + width * 0.52);
       } else {
-        delete pet.dataset.aimX;
-        delete pet.dataset.aimY;
+        layout.aimX = layout.aimY = undefined;
       }
       // Smooth the vertical move onto and off the bridge in viewport
       // coordinates. The mobile lane stays pinned under the header.
@@ -523,17 +546,18 @@ export function usePortfolioGuide(correction?: string) {
       const walking = !snap && inTransit && route !== previous;
       pet.toggleAttribute("data-walking", walking);
       pet.toggleAttribute("data-snap", snap);
-      pet.dataset.heading = String(
-        walking
-          ? Math.sign(
-              (to.x + to.width / 2 - from.x - from.width / 2) *
-                (route - previous),
-            )
-          : 0,
-      );
+      layout.heading = walking
+        ? Math.sign(
+            (to.x + to.width / 2 - from.x - from.width / 2) * (route - previous),
+          )
+        : 0;
       // Clear the walking state on the frame after settling mid-crossing.
       if (walking && position === target) queue();
-      pet.dataset.unit = String(width);
+      layout.unit = width;
+      layout.pathX = center;
+      layout.pathY = y + width * 0.8;
+      layout.anchorLeft = origin.left;
+      layout.anchorTop = origin.top;
 
       const current = inTransit ? i : chapter;
 
@@ -586,10 +610,16 @@ export function usePortfolioGuide(correction?: string) {
         // tick moves the parent first and the guide snaps back a frame later.
         pet.style.transform = `translate3d(${x}px,${y - scroll}px,0) scale(${scale})`;
       }
-      if (reduce.matches)
+      // A still pose moves via CSS. Only redraw the canvas for a new
+      // target within a stop. Changing stops already triggers guide-stop.
+      if (
+        reduce.matches &&
+        !changed &&
+        (previousSkill !== layout.skill ||
+          previousAimX !== layout.aimX ||
+          previousAimY !== layout.aimY)
+      )
         pet.querySelector("button")?.dispatchEvent(new Event("guide-aim"));
-      pet.dataset.pathX = String(x + width * 0.5);
-      pet.dataset.pathY = String(y + width * 0.8);
       pet.toggleAttribute(
         "data-trail",
         inTransit && !docking && f > 0.16 && f < 0.84,
@@ -598,10 +628,18 @@ export function usePortfolioGuide(correction?: string) {
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
     }
-    const layout = {
+    const layout: GuideFrame = {
       nearest: "",
       skill: "",
       proximity: 0,
+      pathX: NaN,
+      pathY: NaN,
+      unit: 0,
+      heading: 0,
+      aimX: undefined,
+      aimY: undefined,
+      anchorLeft: 0,
+      anchorTop: 0,
       flush(now: number) {
         if (frame && previousFrame < now) {
           cancelAnimationFrame(frame);
@@ -611,13 +649,15 @@ export function usePortfolioGuide(correction?: string) {
     };
     guideFrame.set(pet, layout);
     redraw.current = queue;
-    const observer = new ResizeObserver(queue);
+    const observer = new ResizeObserver(invalidate);
     observer.observe(document.body);
     observer.observe(anchor);
+    observer.observe(story);
     sections.forEach((s) => observer.observe(s));
     queue();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", viewportChanged);
+    window.addEventListener("hashchange", invalidate);
     visual?.addEventListener("resize", viewportChanged);
     visual?.addEventListener("scroll", queue);
     story.addEventListener("focusin", viewportChanged);
@@ -641,6 +681,7 @@ export function usePortfolioGuide(correction?: string) {
       observer.disconnect();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", viewportChanged);
+      window.removeEventListener("hashchange", invalidate);
       visual?.removeEventListener("resize", viewportChanged);
       visual?.removeEventListener("scroll", queue);
       story.removeEventListener("focusin", viewportChanged);

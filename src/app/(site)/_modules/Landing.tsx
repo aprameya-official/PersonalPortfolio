@@ -18,8 +18,8 @@ export default function Landing({ contact }: { contact: ContactCue }) {
         <h2>Software Developer</h2>
         <p>
           I build web apps and AI agents with Python, FastAPI, TypeScript and
-          Next.js. I focus on keeping interfaces fast and helping people find
-          answers in their own data.
+          Next.js. I care about how quickly an app responds and how easy it
+          feels to use.
         </p>
         <div className="hero-actions">
           <a href="/#projects" className="action primary">

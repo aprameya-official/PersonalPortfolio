@@ -25,9 +25,7 @@ export async function mountPenguin(
 ) {
   await yieldToPage();
   signal.throwIfAborted();
-  const prepared = await fur;
-  signal.throwIfAborted();
-  const model = await createPenguin(prepared);
+  const model = await createPenguin(fur, signal);
   signal.throwIfAborted();
   await yieldToPage();
   signal.throwIfAborted();
@@ -372,6 +370,7 @@ export async function mountPenguin(
     const still = motion.matches;
     if ((!still || danceStart !== null) && !covered)
       frame = requestAnimationFrame(draw);
+    const scroll = scrollY;
     const layout = pose && guideFrame.get(pose);
     if (!still && !refreshCanvas) layout?.flush(now);
     const crossing = !!pose?.hasAttribute("data-crossing");
@@ -384,7 +383,7 @@ export async function mountPenguin(
         danceStart !== null ||
         walking ||
         handoff.moving ||
-        scrollY !== lastScroll ||
+        scroll !== lastScroll ||
         travel > 0.05 ||
         Math.abs(heading) > 0.01 ||
         (intro && time >= 2.45) ||
@@ -421,14 +420,14 @@ export async function mountPenguin(
       cancelDance();
       onDanceEnd();
     }
-    const x = Number(pose?.dataset.pathX);
-    const unit = Number(pose?.dataset.unit) || button.clientWidth;
+    const x = layout?.pathX ?? NaN;
+    const unit = layout?.unit || button.clientWidth;
     if (intro) {
       if (
         still ||
         !home ||
         crossing ||
-        scrollY > 8 ||
+        scroll > 8 ||
         !button.hasAttribute("data-asleep")
       )
         wake(false);
@@ -454,7 +453,7 @@ export async function mountPenguin(
       button.setAttribute("data-exhale", "");
     // Sample the entire path, including diagonal bridges and the last
     // easing frames after the scroll event stream stops.
-    const y = Number(pose?.dataset.pathY);
+    const y = layout?.pathY ?? NaN;
     const reset =
       still ||
       home ||
@@ -474,12 +473,12 @@ export async function mountPenguin(
         );
     pathY = y;
     pathX = x;
-    const direction = Number(pose?.dataset.heading) || 0;
+    const direction = layout?.heading || 0;
     // The gaze leads the shoulders into a turn. Feet settle before
     // the head turns back to the visitor on a pause.
-    if (scrollY !== lastScroll || walking || distance > 0.0001) lastMove = t;
-    if (scrollY !== lastScroll || walking) touch = undefined;
-    lastScroll = scrollY;
+    if (scroll !== lastScroll || walking || distance > 0.0001) lastMove = t;
+    if (scroll !== lastScroll || walking) touch = undefined;
+    lastScroll = scroll;
     const idleTime = t - lastMove;
     // Let the gaze and shoulders turn back as horizontal speed settles,
     // even when the guide is still easing through the last few subpixels.
@@ -545,9 +544,9 @@ export async function mountPenguin(
     // Preview each section only on its first visit. A pat can interrupt the action, and
     // selecting the prop or the caption replays it from the beginning.
     const explaining =
-      !crossing && !affection && !pressed && pose?.dataset.aimX !== undefined;
-    const dxCard = Number(pose?.dataset.aimX) || 0;
-    const dyCard = Number(pose?.dataset.aimY) || 0;
+      !crossing && !affection && !pressed && layout?.aimX !== undefined;
+    const dxCard = layout?.aimX || 0;
+    const dyCard = layout?.aimY || 0;
     const pointingSide = Math.sign(dxCard) || facing;
     const angle = Math.atan2(dyCard, Math.max(1, Math.abs(dxCard)));
     point = still
@@ -841,15 +840,14 @@ export async function mountPenguin(
           Math.atan2(dyCard + unit * 0.14, Math.abs(dxCard)) * 1.6,
         ),
       );
-    } else if (pointer && attention) {
-      const rect = canvas.getBoundingClientRect();
-      targetX = Math.tanh(
-        (pointer.x - rect.left - rect.width * 0.5) /
-          Math.max(96, rect.width * 0.4),
-      );
+    } else if (pointer && attention && Number.isFinite(x + y)) {
+      // The guide already computed the transformed 5:4 canvas bounds.
+      // Reading them back from the DOM here would force layout mid-frame.
+      const height = unit * 0.8;
+      const top = y - scroll - height;
+      targetX = Math.tanh((pointer.x - x) / Math.max(96, unit * 0.4));
       targetY = Math.tanh(
-        (pointer.y - rect.top - rect.height * 0.39) /
-          Math.max(86, rect.height * 0.42),
+        (pointer.y - top - height * 0.39) / Math.max(86, height * 0.42),
       );
     }
     const glanceX = 0.86 * listen + side * (preen + toes * 0.48);
@@ -925,19 +923,17 @@ export async function mountPenguin(
       print.setAttribute("aria-hidden", "true");
       print.className = "paw-print";
       const mobile = pose.parentElement?.hasAttribute("data-guiding");
-      const bounds = mobile
-        ? null
-        : pose.parentElement?.getBoundingClientRect();
       if (mobile) {
         print.style.position = "fixed";
         print.style.zIndex = "29";
         print.style.scale = "0.7";
       }
-      print.style.left = landing.groundX - (bounds?.left ?? 0) + "px";
+      print.style.left =
+        landing.groundX - (mobile ? 0 : layout?.anchorLeft ?? 0) + "px";
       print.style.top =
         y -
-        scrollY -
-        (bounds?.top ?? 0) -
+        scroll -
+        (mobile ? 0 : layout?.anchorTop ?? 0) -
         unit * 0.059 +
         (landing === gait.feet[0] ? 4 : -4) +
         "px";
