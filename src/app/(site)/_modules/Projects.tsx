@@ -23,11 +23,11 @@ const Project = () => {
         </div>
 
         <p className="text-gray mb-7 max-w-[62ch] leading-7">
-          Four tools I built for everyday tasks, from prototyping an app to
-          finding a bookmark you saved weeks ago.
+          Explore my developer tools, hospital scheduling demo and work on
+          clinical language research in Odia.
         </p>
         <div className="project-grid">
-          {PROJECTS.slice(0, 4).map((project) => (
+          {PROJECTS.slice(0, 7).map((project) => (
             <ProjectCard key={project.title} project={project} />
           ))}
         </div>

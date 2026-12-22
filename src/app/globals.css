@@ -791,6 +791,15 @@ body {
   .project-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* The portfolio closes the full gallery with a wide, two-column card. */
+  #gallery .project-entry:last-child:nth-child(3n + 2) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 28px;
+    align-items: center;
+  }
+  #gallery .project-entry:last-child:nth-child(3n + 2) > div { padding-top: 0; }
   .project-entry:not(:first-child) .project-stack {
     min-height: 3.6em;
   }
@@ -1374,19 +1383,19 @@ body {
   contain-intrinsic-block-size: auto var(--section-height, 580px);
 }
 /* Keep the scrollbar and guide route stable before distant chapters render.
-   On phones the three previews stack instead of sharing a row. */
-.portfolio-story #projects { --section-height: 960px; }
+   On phones the project cards stack instead of sharing two rows. */
+.portfolio-story #projects { --section-height: 1560px; }
 .portfolio-story #skills { --section-height: 1080px; }
 .portfolio-story #education { --section-height: 1440px; }
 .portfolio-story #my-fun-facts { --section-height: 390px; }
 @media (max-width: 1023px) {
-  .portfolio-story #projects { --section-height: 1200px; }
+  .portfolio-story #projects { --section-height: 1850px; }
 }
 @media (max-width: 767px) {
-  .portfolio-story #projects { --section-height: 1500px; }
+  .portfolio-story #projects { --section-height: 2580px; }
 }
 @media (max-width: 529px) {
-  .portfolio-story #projects { --section-height: 2050px; }
+  .portfolio-story #projects { --section-height: 3650px; }
   .portfolio-story #skills { --section-height: 1540px; }
   .portfolio-story #about { --section-height: 910px; }
   .portfolio-story #education { --section-height: 1710px; }
