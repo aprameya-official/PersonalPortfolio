@@ -21,7 +21,7 @@ export const PROJECTS = [
   {
     title: "Hospital Management",
     collegeProject: true,
-    guide: "Try booking the same doctor twice at the same time in Wardline.",
+    guide: "Try an overlapping appointment to see open times for both people.",
     desc: "I built a Spring Boot app for patient records and appointments. Try booking a visit, checking in a patient or resolving a scheduling conflict in the Wardline demo.",
     link: "https://wardline-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/HospitalManagement",
@@ -50,19 +50,12 @@ export const PROJECTS = [
   },
   {
     title: "SmartBookmark",
-    guide: "Forgot the title? Try a domain like github.com.",
+    guide: "Mark useful links as favorites or search by domain.",
     desc: "The full app syncs private bookmarks across tabs with Supabase Realtime. Try the demo without signing in. It stores links in your browser.",
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
     img_src: "/images/projects/SmartBookmark.webp",
-  },
-  {
-    title: "VitaSync",
-    guide: "The daily view adds up the nutrients in each logged meal.",
-    desc: "My team built a meal log that tracks protein, carbohydrates and fat. Daily totals help people see how their nutrition changes over time.",
-    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Gemini"],
-    img_src: "/images/projects/vitasync.webp",
   },
   {
     title: "Personal Portfolio",

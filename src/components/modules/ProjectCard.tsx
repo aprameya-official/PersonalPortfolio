@@ -72,6 +72,8 @@ export default function ProjectCard({
       data-guide={project.guide}
       className="flex min-w-0 flex-col project-entry"
     >
+      <a href={link} target="_blank" rel="noopener noreferrer"
+        className="project-thumbnail" aria-label={"Open " + title}>
       <Img
         src={img_src}
         width="1440"
@@ -80,6 +82,7 @@ export default function ProjectCard({
         alt={title + " preview"}
         className="project-preview w-full h-auto rounded-2xl aspect-video object-cover object-top"
       />
+      </a>
       <div className="flex flex-1 flex-col gap-3 pt-3">
         <Heading className="project-title text-24 font-medium">{title}</Heading>
         {stack && (
