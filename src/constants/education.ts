@@ -19,6 +19,9 @@ export const education = [
   },
 ];
 
+export const mastercardCertificate =
+  "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mastercard/vcKAB5yYAgvemepGQ_Mastercard_ybrs9qexTYFbY6XeH_1721672323404_completion_certificate.pdf";
+
 export const credentials = [
   {
     topic: "Google Cybersecurity",
@@ -51,7 +54,7 @@ export const credentials = [
     title: "Mastercard’s Cybersecurity",
     issuer: "Forage",
     date: "Jul 2024",
-    url: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mastercard/vcKAB5yYAgvemepGQ_Mastercard_ybrs9qexTYFbY6XeH_1721672323404_completion_certificate.pdf",
+    url: mastercardCertificate,
   },
   {
     topic: "Manage Security Risks",

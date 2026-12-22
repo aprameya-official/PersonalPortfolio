@@ -1,19 +1,32 @@
-const politikos = {
-  date: "Aug 2026 – Present",
-  title: "Software Developer · Politikos · Full-time",
-  detail:
-    "I work with business and engineering teams to build AI agents around clients’ day-to-day tasks. I use retrieval-augmented generation (RAG) so agents can draw on each client’s own information when answering questions.",
+import { mastercardCertificate } from "@/constants/education";
+
+type Milestone = {
+  date: string;
+  title: string;
+  organisation?: string;
+  detail: string;
+  certificate?: string;
 };
 
-const mastercard = {
-  date: "Jul – Aug 2024",
-  title: "Mastercard Cybersecurity Virtual Experience Program · Forage",
+const politikos: Milestone = {
+  date: "Aug 2026 – Present",
+  title: "Software Developer",
+  organisation: "Politikos · Full-time",
   detail:
-    "In this simulation, I identified and reported phishing threats, assessed which teams needed more support and developed security training for them.",
+    "I work with clients and engineers to identify tasks an AI agent can handle. I use retrieval-augmented generation (RAG) to find relevant company information before the agent answers a question.",
+};
+
+const mastercard: Milestone = {
+  date: "Jul – Aug 2024",
+  title: "Cybersecurity Virtual Experience Program",
+  organisation: "Mastercard · Forage job simulation",
+  detail:
+    "I reported phishing threats, identified which teams needed help recognising them and developed security training for those teams.",
+  certificate: mastercardCertificate,
 };
 
 const roles = [politikos, mastercard];
-const milestones = [
+const milestones: Milestone[] = [
   politikos,
   {
     date: "2021 – 2025",
@@ -50,15 +63,37 @@ export default function Experience({ extended = false }: { extended?: boolean })
         </a>
       </div>
       <ol className="timeline">
-        {(extended ? milestones : roles).map(({ date, title, detail }) => (
-          <li key={date}>
-            <span className="code-label text-accent">{date}</span>
-            <div>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </div>
-          </li>
-        ))}
+        {(extended ? milestones : roles).map(
+          ({ date, title, organisation, detail, certificate }) => (
+            <li key={date}>
+              <span className="code-label text-accent">{date}</span>
+              <div>
+                <h3
+                  tabIndex={-1}
+                  data-search={organisation && title + " · " + organisation}
+                >
+                  {title}
+                </h3>
+                {organisation && (
+                  <span className="block mt-1 text-sm font-medium">
+                    {organisation}
+                  </span>
+                )}
+                <p>{detail}</p>
+                {certificate && (
+                  <a
+                    className="inline-block mt-3 text-sm text-accent hover:underline"
+                    href={certificate}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View certificate (PDF) ↗
+                  </a>
+                )}
+              </div>
+            </li>
+          ),
+        )}
       </ol>
     </section>
   );

@@ -531,7 +531,9 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
               ? open
                 ? stop.action
                 : "Show my introduction"
-              : "Say hello to me"
+              : asleep
+                ? "Say hello to me"
+                : "Say hello to me — " + line
           }
           onClick={(event) => {
             setAsleep(false);

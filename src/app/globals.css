@@ -1608,19 +1608,51 @@ body:has(dialog[open]) {
   color: rgb(var(--muted-rgb));
   font-size: 11px;
 }
-.life-controls button[aria-current]:is(:hover, :focus-visible) {
-  color: rgb(var(--accent-rgb));
-  background: rgb(var(--accent-rgb) / 0.1);
-}
 .life-slider {
-  margin-top: 24px;
-  padding-block: 24px;
   touch-action: pan-y pinch-zoom;
-  overflow: hidden;
+  scroll-margin-top: inherit;
+}
+.life-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  scroll-margin-top: inherit;
+}
+.life-controls h2 {
+  margin-right: auto;
+  scroll-margin-top: inherit;
+}
+.life-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(8px, 3vw, 28px);
+  margin: 20px 0 32px;
+  border-bottom: 1px solid var(--line);
+}
+.life-topics button {
+  min-height: 44px;
+  padding: 0 3px;
+  font-size: clamp(13px, 3.7vw, 15px);
+  font-weight: 600;
+  color: rgb(var(--muted-rgb));
+  border-bottom: 2px solid transparent;
+}
+.life-topics button:is(:hover, :focus-visible, [aria-current="true"]) {
+  color: rgb(var(--accent-rgb));
+  border-color: currentColor;
+}
+@media (max-width: 480px) {
+  .life-topics {
+    justify-content: space-between;
+    column-gap: 6px;
+  }
+  .life-topics button { padding-inline: 1px; }
 }
 .life-entry {
   position: relative;
   min-height: 175px;
+  overflow-wrap: anywhere;
 }
 .life-entry > span {
   position: absolute;
@@ -1643,31 +1675,6 @@ body:has(dialog[open]) {
   color: rgb(var(--muted-rgb));
   line-height: 1.65;
   max-width: 455px;
-}
-.life-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 20px;
-}
-.life-controls button[aria-current] {
-  border: 0;
-  background: transparent;
-  min-width: 32px;
-}
-.life-controls button[aria-current]::before {
-  content: "";
-  background: rgb(var(--muted-rgb) / 0.3);
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-}
-.life-controls button[aria-current="true"]::before {
-  width: 26px;
-  background: rgb(var(--accent-rgb));
-}
-.life-controls button:nth-last-child(2) {
-  margin-left: auto;
 }
 .reading-progress {
   display: none;
@@ -1976,10 +1983,6 @@ html.has-first-frame .sleep-notes > i,
     line-height: 1.65;
   }
   .project-entry p.project-stack, .project-entry p.code-label { font-size: 12px; }
-  .life-entry > span { font-size: 75px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .life-controls button[aria-current]::before {
-    transition: width 260ms ease, background-color 260ms ease;
-  }
+  .life-entry { min-height: 210px; }
+  .life-entry > span { font-size: 64px; top: -12px; }
 }

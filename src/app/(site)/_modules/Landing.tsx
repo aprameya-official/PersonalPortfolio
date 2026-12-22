@@ -17,9 +17,9 @@ export default function Landing({ contact }: { contact: ContactCue }) {
         </h1>
         <h2>Software Developer</h2>
         <p>
-          I work with business and engineering teams to build AI agents and
-          retrieval-augmented generation (RAG) systems tailored to each
-          client’s workflows.
+          I build web apps and AI agents with Python, FastAPI, TypeScript and
+          Next.js. I focus on keeping interfaces fast and helping people find
+          answers in their own data.
         </p>
         <div className="hero-actions">
           <a href="/#projects" className="action primary">

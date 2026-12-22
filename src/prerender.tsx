@@ -7,7 +7,7 @@ import { metadata as projects } from "./app/(site)/projects/page";
 
 const pages = {
   "/": {
-    title: "Aprameya Pattnaik",
+    title: "Aprameya Pattnaik · Software Developer",
     description:
       "Aprameya Pattnaik is a software developer at Politikos. He builds AI agents and retrieval-augmented generation (RAG) systems for client operations.",
   },

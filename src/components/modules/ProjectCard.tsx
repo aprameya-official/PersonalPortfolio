@@ -67,6 +67,7 @@ export default function ProjectCard({
   return (
     <article
       data-project={title}
+      tabIndex={-1}
       data-topic={title}
       data-guide={project.guide}
       className="flex min-w-0 flex-col project-entry"

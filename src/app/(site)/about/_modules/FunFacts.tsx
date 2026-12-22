@@ -64,9 +64,6 @@ export default function FunFacts() {
       aria-label="After hours"
       aria-roledescription="carousel"
     >
-      <h2 className="code-label text-32 font-medium">
-        <span className="text-accent">#</span>after-hours
-      </h2>
       <div
         className="life-slider"
         onTouchStart={(e) => {
@@ -76,10 +73,25 @@ export default function FunFacts() {
           start.current = null;
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+          if (!(e.target instanceof HTMLButtonElement)) return;
+          if (!e.target.hasAttribute("aria-current")) {
+            if (!step) return;
             e.preventDefault();
-            move(e.key === "ArrowRight" ? 1 : -1);
+            move(step);
+            return;
           }
+          if (!step && e.key !== "Home" && e.key !== "End") return;
+          e.preventDefault();
+          const topics = Array.from(
+            e.currentTarget.querySelectorAll<HTMLButtonElement>(".life-topics button"),
+          );
+          const current = topics.indexOf(e.target);
+          const next = step
+            ? (current + step + topics.length) % topics.length
+            : e.key === "Home" ? 0 : topics.length - 1;
+          choose(next);
+          topics[next].focus({ preventScroll: true });
         }}
         onTouchEnd={(e) => {
           if (start.current === null) return;
@@ -90,26 +102,12 @@ export default function FunFacts() {
           start.current = null;
         }}
       >
-        <div aria-live="polite" aria-atomic="true">
-          <div key={index} className="life-entry">
-            <span aria-hidden>{symbol}</span>
-            <small className="code-label">
-              {formatNumber(index + 1)} / {formatNumber(entries.length)} · {label}
-            </small>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </div>
-        </div>
         <div className="life-controls">
-          {entries.map(({ label }, i) => (
-            <button
-              type="button"
-              key={label}
-              aria-label={label}
-              aria-current={i === index}
-              onClick={() => choose(i)}
-            />
-          ))}
+          <h2 id="after-hours" className="code-label text-32 font-medium">
+            <a href="#my-fun-facts">
+              <span className="text-accent">#</span>after-hours
+            </a>
+          </h2>
           <button
             type="button"
             aria-label="Previous story"
@@ -120,6 +118,28 @@ export default function FunFacts() {
           <button type="button" aria-label="Next story" onClick={() => move(1)}>
             →
           </button>
+        </div>
+        <div className="life-topics" role="group" aria-label="Choose a story">
+          {entries.map(({ label }, i) => (
+            <button
+              type="button"
+              key={label}
+              aria-current={i === index}
+              onClick={() => choose(i)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div key={index} className="life-entry">
+            <span aria-hidden>{symbol}</span>
+            <small className="code-label">
+              {formatNumber(index + 1)} / {formatNumber(entries.length)} · {label}
+            </small>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </div>
         </div>
       </div>
     </section>

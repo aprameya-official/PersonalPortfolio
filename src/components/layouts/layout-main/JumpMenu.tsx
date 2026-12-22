@@ -1,39 +1,32 @@
 import { penguinCue } from "@/utils/penguinCue";
 import { useEffect, useRef, useState } from "react";
 
+import { searchMenu, type SearchResult } from "./search";
 import { sections } from "./sections";
+
 const destinations = sections.map(([id, title]) => ({ id, title }));
-type Result = { id: string; title: string; card?: HTMLElement };
 
 export default function JumpMenu() {
   const navigating = useRef(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [mac, setMac] = useState(false);
-  const [cards, setCards] = useState<Result[]>([]);
-  const term = query
-    .replace(/^[#~\/ ]+/, "")
-    .trim()
-    .toLowerCase();
-  const matches: Result[] = term
-    ? [
-        ...destinations.filter(({ id, title }) =>
-          (id + " " + title).toLowerCase().includes(term),
-        ),
-        ...cards.filter(({ title }) => title.toLowerCase().includes(term)),
-      ]
-    : destinations;
+  const [cards, setCards] = useState<SearchResult[]>([]);
+  const matches = searchMenu(query, destinations, cards);
 
   function open() {
     // Search what is actually on this page. Keep the project and skill
     // content out of the header bundle, and skip indexing until requested.
     setCards(
       Array.from(
-        document.querySelectorAll<HTMLElement>("main [data-topic][data-guide]"),
+        document.querySelectorAll<HTMLElement>(
+          "main :is([data-topic], [data-search])",
+        ),
         (card) => ({
           card,
           id: card.closest("#certifications,section[id]")?.id || "projects",
           title:
+            card.dataset.search ||
             card.querySelector(".credential-title")?.textContent ||
             card.dataset.topic!,
         }),
@@ -43,10 +36,9 @@ export default function JumpMenu() {
   }
 
   function jump(card: HTMLElement) {
-    const target = card.matches("button")
+    const target = card.matches("button, [data-search]")
       ? card
-      : card.querySelector<HTMLElement>("button,a");
-    if (!target) return;
+      : card.querySelector<HTMLElement>("button,a") ?? card;
     card.scrollIntoView({ behavior: "instant", block: "center" });
     // Let the guide finish its scroll update before the new focus selects
     // the topic. Jumping to a result must never activate an external URL.
@@ -111,7 +103,7 @@ export default function JumpMenu() {
         <form method="dialog">
           <span aria-hidden>❯</span>
           <input
-            aria-label="Search sections, projects and skills"
+            aria-label="Search sections, experience, projects, skills and certifications"
             placeholder="Search this page…"
             value={query}
             onInput={(e) => setQuery(e.currentTarget.value)}
@@ -148,7 +140,7 @@ export default function JumpMenu() {
           {matches.map(({ id, title, card }) => (
             <a
               key={id + title}
-              href={"/#" + id}
+              href={(card ? "#" : "/#") + id}
               onClick={(event) => {
                 navigating.current = true;
                 modal.current?.close();
