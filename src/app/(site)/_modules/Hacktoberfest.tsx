@@ -15,9 +15,7 @@ export default function Hacktoberfest() {
             Open source · 2020 &amp; 2021
           </h3>
           <p className="text-gray">
-            Hacktoberfest introduced me to working on a shared codebase. Over
-            two editions, I learned to read unfamiliar code, explain my
-            decisions and respond to feedback from maintainers.
+            I contributed to Hacktoberfest in 2020 and 2021.
           </p>
           <div className="flex flex-wrap gap-2 mt-5">
             <a
