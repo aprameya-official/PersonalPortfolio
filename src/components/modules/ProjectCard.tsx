@@ -85,6 +85,16 @@ export default function ProjectCard({
         {stack && (
           <p className="project-stack text-gray">{stack.join(" · ")}</p>
         )}
+        {project.collegeProject && (
+          <span className="inline-flex items-center gap-2 text-sm font-medium text-gray">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"
+              strokeLinecap="round" aria-hidden="true">
+              <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c4 4 8 4 12 0v-5m4-2v7" />
+            </svg>
+            College project
+          </span>
+        )}
         <p className="text-gray mb-2">{desc}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 text-sm font-medium">
           {link && (

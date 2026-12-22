@@ -20,8 +20,9 @@ export const PROJECTS = [
   },
   {
     title: "Hospital Management",
+    collegeProject: true,
     guide: "Try booking the same doctor twice at the same time in Wardline.",
-    desc: "I built a Spring Boot app to manage patients, doctors and appointments. Wardline, the browser demo, lets you book visits and check in fictional patients without connecting to a hospital database.",
+    desc: "I built a Spring Boot app for patient records and appointments. Try booking a visit, checking in a patient or resolving a scheduling conflict in the Wardline demo.",
     link: "https://wardline-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/HospitalManagement",
     stack: ["Java 17", "Spring Boot", "Thymeleaf", "MySQL"],
@@ -29,8 +30,9 @@ export const PROJECTS = [
   },
   {
     title: "Odia Clinical NER",
+    collegeProject: true,
     guide: "Switch to BIO tags to see where each Odia entity starts and ends.",
-    desc: "I reviewed prior research and documented our team’s Odia clinical NER study. XLM-RoBERTa-large scored 0.89 F1. Explore the results or label sample text with dictionary suggestions in the annotation lab.",
+    desc: "I reviewed the literature and documented our team’s study of Odia clinical text. XLM-RoBERTa-large scored 0.89 F1. Explore the results or annotate sample notes with dictionary suggestions.",
     link: "https://odia-clinical-ner.vercel.app/",
     github: "https://github.com/aprameya-official/Odia-Clinical-NER",
     stack: ["Python", "PyTorch", "Hugging Face Transformers"],

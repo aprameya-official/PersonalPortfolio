@@ -14,8 +14,8 @@ export default function Content() {
         <span className="text-accent">/</span>projects
       </h1>
       <p className="mb-8 max-w-[62ch] text-gray leading-7">
-        Try my web apps, explore the Odia clinical NER study, or see how I
-        built the original Hospital Management project in Java.
+        Try my web apps and explore two of my college projects, Hospital
+        Management and Odia Clinical NER.
       </p>
       <div className="project-grid">
         {PROJECTS.map((project) => (
