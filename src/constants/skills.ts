@@ -51,7 +51,7 @@ export const stack = [
       [
         "Python",
         "python",
-        "I extract résumé text from PDFs and DOCX files, including Word tables.",
+        "In ATS Precision, I adjust image contrast before Tesseract reads the text.",
       ],
       [
         "TypeScript",
@@ -61,7 +61,7 @@ export const stack = [
       [
         "JavaScript",
         "javascript",
-        "TextCraftPro keeps up to 50 recent analyses in this browser.",
+        "TextCraftPro keeps your edits if you change a draft while a scan is loading.",
       ],
       ["Java", "java", "I used a HashSet to find duplicates in LeetCode 217."],
       [
@@ -117,7 +117,7 @@ export const stack = [
       [
         "FastAPI",
         "fastapi-icon",
-        "My résumé API picks the right parser for Word or PDF files.",
+        "My résumé API returns the extracted text and flags pages that OCR missed.",
       ],
       [
         "Node.js",
@@ -237,7 +237,7 @@ export const stack = [
       [
         "API testing",
         "@test",
-        "I test that ATS Precision reads a Word table and exports the edited text.",
+        "I test OCR in ATS Precision with PDF, PNG, JPEG and WebP uploads.",
       ],
     ],
   ],

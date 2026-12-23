@@ -14,7 +14,7 @@ function at(repo: string, revision: string) {
     label: "Code",
   });
 }
-const ats = at("ATS-Precision", "8c3b0e41e30d99252377967b0a4dd872e7cb19c5");
+const ats = at("ATS-Precision", "ac1070d0b2b321a26474bd1d7b67b1c98bcc5ea9");
 const bookmarks = at("SmartBookmarkApp", "1d27063679d5c99d88ca4ce1ef4abbb4e5cdd7d3");
 const odia = at("Odia-Clinical-NER", "d6720e41861ffb0ae01f7d95e4a6c3f2707942fb");
 const wardline = at("HospitalManagement", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
@@ -29,7 +29,7 @@ const hospital = at(
 );
 const textCraft = at(
   "TextCraftPro",
-  "57e5edef544bf6533908eca8e9aac057d37d93b5",
+  "0c226cf915efd83ca97d7bd9fa6f38a58df3f55a",
 );
 const portfolio = at(
   "PersonalPortfolio",
@@ -54,9 +54,9 @@ export const skillSources: Record<Skill, Source> = {
   MCP: showcase,
   OpenAI: showcase,
   Claude: showcase,
-  Python: ats("backend/server.py", 81, 106),
+  Python: ats("backend/scan_reader.py", 81, 104),
   TypeScript: bookmarks("src/lib/bookmarks.ts", 1, 10),
-  JavaScript: textCraft(editor, 219, 220),
+  JavaScript: textCraft(editor, 146, 160),
   Java: at("Java-DSA-Leetcode", "40951a3cd23306a02ecd2f0006ee142cd8d41935")(
     "217-contains-duplicate/contains-duplicate.java",
     2,
@@ -68,7 +68,7 @@ export const skillSources: Record<Skill, Source> = {
     10,
     23,
   ),
-  React: textCraft(editor, 352, 369),
+  React: textCraft(editor, 327, 350),
   "Next.js": bookmarks("src/app/page.tsx", 1, 5),
   "Tailwind CSS": bookmarks("src/components/LocalLibrary.tsx", 182, 186),
   HTML5: hospital(form, 171, 174),
@@ -77,14 +77,14 @@ export const skillSources: Record<Skill, Source> = {
     "67f7ca26b674704fc2b9b1d62b6164ee5d93ae98",
   )("src/app/(site)/_modules/penguinTouch.ts", 12, 34),
   Thymeleaf: hospital(form, 175, 185),
-  FastAPI: ats("backend/server.py", 261, 285),
+  FastAPI: ats("backend/server.py", 261, 272),
   "Node.js": ats("frontend/plugins/visual-edits/dev-server-setup.js", 462, 470),
   "Spring Boot": hospital(
     java + "controller/AppointmentController.java",
     65,
     71,
   ),
-  "REST APIs": textCraft(editor, 326, 345),
+  "REST APIs": textCraft(editor, 300, 318),
   SQLite: odia("server/domain.mjs", 37, 61),
   "Vercel Blob": wardline("wardline/server/workspace.mjs", 111, 122),
   PostgreSQL: legacyBookmarks(schema, 5, 11),
@@ -107,7 +107,7 @@ export const skillSources: Record<Skill, Source> = {
   "GitHub Actions": showcase,
   GitHub: portfolio("src/components/modules/ProjectCard.tsx", 43, 46),
   Playwright: showcase,
-  "API testing": ats("tests/test_review.py", 11, 22),
+  "API testing": ats("tests/test_files.py", 88, 94),
   OAuth: legacyBookmarks("src/app/auth/callback/route.ts", 4, 15),
   "Spring Security": hospital(java + "config/SecurityConfig.java", 38, 48),
   "Cloud security": bookmarks("server/workspace.mjs", 55, 81),
