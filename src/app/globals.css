@@ -1201,13 +1201,13 @@ body {
   .portfolio-story > section {
     width: 100%;
     min-height: 0;
-    scroll-margin-top: calc(100px + min(36.8vw, 180px, max(106px, 25.6vh)));
+    scroll-margin-top: calc(100px + min(24vw, 179.2px, max(76.8px, 12vh)));
   }
   html:has(.portfolio-story) {
     scroll-padding-top: 0;
   }
   :is(.portfolio-story, .hero-copy) :is(input, textarea, button, a) {
-    scroll-margin-top: calc(100px + min(36.8vw, 180px, max(106px, 25.6vh)));
+    scroll-margin-top: calc(100px + min(24vw, 179.2px, max(76.8px, 12vh)));
   }
 }
 
@@ -1258,7 +1258,7 @@ body {
 }
 @media (max-width: 1023px) {
   #certifications {
-    scroll-margin-top: calc(88px + min(36.8vw, 180px, max(106px, 25.6vh)));
+    scroll-margin-top: calc(88px + min(24vw, 179.2px, max(76.8px, 12vh)));
   }
 }
 

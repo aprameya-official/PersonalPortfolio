@@ -313,8 +313,13 @@ export function usePortfolioGuide(correction?: string) {
       const compact = landscape || typing;
       const topInset = offset + (compact ? 10 : 80);
       const toolbar = landscape && !typing ? 222 : 0;
+      // Portrait phones read under a pinned strip: keep the guide small so
+      // it leaves most of the screen to the content. Landscape keeps its
+      // own row beside the header tools. Mirror changes in globals.css.
       const w = narrow
-        ? Math.min(224, viewport * 0.46, Math.max(132, screenHeight * 0.32))
+        ? landscape
+          ? Math.min(224, viewport * 0.46, Math.max(132, screenHeight * 0.32))
+          : Math.min(224, viewport * 0.3, Math.max(96, screenHeight * 0.15))
         : Math.min(330, viewport * 0.235);
       const h = w * 0.8;
       // Pin the top of the model and follow the dance button with its feet.
@@ -587,6 +592,9 @@ export function usePortfolioGuide(correction?: string) {
       if (guiding) {
         anchor.style.setProperty("--guide-height", guideTop + 6 + "px");
         anchor.style.setProperty("--toolbar", toolbar + "px");
+        // 100vw includes a classic scrollbar; size the bubble to the
+        // visible width so its close button is never pushed off-screen.
+        anchor.style.setProperty("--viewport", viewport + "px");
       }
       pet.toggleAttribute(
         "data-tucked",

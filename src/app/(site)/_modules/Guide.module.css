@@ -196,7 +196,10 @@
     top: 50%;
     bottom: auto;
     left: 100%;
-    width: min(calc(100vw - var(--toolbar, 0px) - 100% - 8px), 360px);
+    width: min(
+      calc(var(--viewport, 100vw) - var(--toolbar, 0px) - 100% - 8px),
+      360px
+    );
     transform: translateY(-50%);
     text-align: left;
     padding: 0 8px 0 2px;
