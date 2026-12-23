@@ -293,12 +293,13 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     // Respect the browser's data-saving preference and use the existing static fallback.
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     // Check the actual canvas before downloading Three.js or generating fur.
     afterFirstPaint()
       .then(async () => {
         if (
           !connection?.saveData &&
+          !['slow-2g', '2g'].includes(connection?.effectiveType ?? '') &&
           !controller.signal.aborted &&
           canvas.current &&
           button.current &&
