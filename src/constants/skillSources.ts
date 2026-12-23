@@ -17,14 +17,14 @@ function at(repo: string, revision: string) {
 const ats = at("ATS-Precision", "85dea2c2661975bb3b3c1f01f21eabf1aef7b89a");
 const bookmarks = at("SmartBookmarkApp", "1d27063679d5c99d88ca4ce1ef4abbb4e5cdd7d3");
 const odia = at("Odia-Clinical-NER", "d6720e41861ffb0ae01f7d95e4a6c3f2707942fb");
-const wardline = at("HospitalManagement", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
+const wardline = at("Wardline-HMS", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
 // Preserve the original references for the earlier account-based implementation.
 const legacyBookmarks = at(
   "SmartBookmarkApp",
   "5594242ffaa56c5d1859c77a262e9952695b3a21",
 );
 const hospital = at(
-  "HospitalManagement",
+  "Wardline-HMS",
   "8e5635bd2e0b17cbe7eede552d111c677740f1b1",
 );
 const textCraft = at(
