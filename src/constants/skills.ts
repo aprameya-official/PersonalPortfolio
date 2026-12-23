@@ -132,7 +132,7 @@ export const stack = [
       [
         "REST APIs",
         "@api",
-        "TextCraftPro requests three alternatives for the selected text.",
+        "TextCraftPro requests up to three alternatives for a selected passage.",
       ],
     ],
   ],

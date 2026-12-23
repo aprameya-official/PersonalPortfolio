@@ -14,7 +14,7 @@ function at(repo: string, revision: string) {
     label: "Code",
   });
 }
-const ats = at("ATS-Precision", "ac1070d0b2b321a26474bd1d7b67b1c98bcc5ea9");
+const ats = at("ATS-Precision", "aaea8a286d230a68e9f9ccde8adbb4311f553329");
 const bookmarks = at("SmartBookmarkApp", "1d27063679d5c99d88ca4ce1ef4abbb4e5cdd7d3");
 const odia = at("Odia-Clinical-NER", "d6720e41861ffb0ae01f7d95e4a6c3f2707942fb");
 const wardline = at("HospitalManagement", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
@@ -29,7 +29,7 @@ const hospital = at(
 );
 const textCraft = at(
   "TextCraftPro",
-  "0c226cf915efd83ca97d7bd9fa6f38a58df3f55a",
+  "1f28cb3685c0ff4941ba1aeb81fdd59e302287a5",
 );
 const portfolio = at(
   "PersonalPortfolio",
@@ -54,9 +54,9 @@ export const skillSources: Record<Skill, Source> = {
   MCP: showcase,
   OpenAI: showcase,
   Claude: showcase,
-  Python: ats("backend/scan_reader.py", 81, 104),
+  Python: ats("backend/scan_reader.py", 134, 154),
   TypeScript: bookmarks("src/lib/bookmarks.ts", 1, 10),
-  JavaScript: textCraft(editor, 146, 160),
+  JavaScript: textCraft(editor, 149, 163),
   Java: at("Java-DSA-Leetcode", "40951a3cd23306a02ecd2f0006ee142cd8d41935")(
     "217-contains-duplicate/contains-duplicate.java",
     2,
@@ -77,7 +77,7 @@ export const skillSources: Record<Skill, Source> = {
     "67f7ca26b674704fc2b9b1d62b6164ee5d93ae98",
   )("src/app/(site)/_modules/penguinTouch.ts", 12, 34),
   Thymeleaf: hospital(form, 175, 185),
-  FastAPI: ats("backend/server.py", 261, 272),
+  FastAPI: ats("backend/server.py", 263, 275),
   "Node.js": ats("frontend/plugins/visual-edits/dev-server-setup.js", 462, 470),
   "Spring Boot": hospital(
     java + "controller/AppointmentController.java",
@@ -97,7 +97,7 @@ export const skillSources: Record<Skill, Source> = {
   Docker: showcase,
   "Cloudflare R2": showcase,
   Vercel: ats("vercel.json", 12, 25),
-  "Vercel AI Gateway": ats("backend/gateway.py", 24, 38),
+  "Vercel AI Gateway": ats("backend/gateway.py", 49, 65),
   Git: {
     href:
       github +
@@ -107,7 +107,7 @@ export const skillSources: Record<Skill, Source> = {
   "GitHub Actions": showcase,
   GitHub: portfolio("src/components/modules/ProjectCard.tsx", 43, 46),
   Playwright: showcase,
-  "API testing": ats("tests/test_files.py", 88, 94),
+  "API testing": ats("tests/test_files.py", 89, 96),
   OAuth: legacyBookmarks("src/app/auth/callback/route.ts", 4, 15),
   "Spring Security": hospital(java + "config/SecurityConfig.java", 38, 48),
   "Cloud security": bookmarks("server/workspace.mjs", 55, 81),

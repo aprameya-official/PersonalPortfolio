@@ -11,12 +11,12 @@ export const PROJECTS = [
   {
     title: "ATS Precision",
     guide: "Upload a scanned résumé and job listing, then review the text before comparing terms.",
-    desc: "Upload a résumé or job listing as a scanned PDF or photo. OCR reads printed English so you can check keywords, get AI feedback and export to Word.",
+    desc: "Compare a résumé with a job listing and see which skills match. The new preview adds 27 checks, editable headlines and interview practice.",
     link: "https://ats-precision.vercel.app/",
-    github: "https://github.com/aprameya-official/ATS-Precision",
+    github: "https://github.com/aprameya-official/ATS-Precision/tree/preview/interactive-review",
     stack: ["React", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "python-docx", "Vercel AI Gateway"],
-    previewAlt: "ATS Precision showing editable text from a two-page scanned résumé",
-    img_src: "/images/projects/ATS-Precision-ocr.webp",
+    previewAlt: "ATS Precision preview with a resume upload area and sample report",
+    img_src: "/images/projects/ATS-Precision-review.webp",
   },
   {
     title: "Hospital Management",
@@ -43,12 +43,12 @@ export const PROJECTS = [
   {
     title: "TextCraftPro",
     guide: "Open a photo of a printed page and try a quick edit on the extracted text.",
-    desc: "Turn photos and scanned PDFs of printed English into editable drafts with OCR. Apply quick edits or compare AI rewrites, then export to Word or TXT.",
+    desc: "Turn a scanned page into an editable draft. The new preview offers six writing tones, side-by-side comparisons and a history of recent revisions.",
     link: "https://textcraftpro-pi.vercel.app/",
-    github: "https://github.com/aprameya-official/TextCraftPro",
+    github: "https://github.com/aprameya-official/TextCraftPro/tree/preview/interactive-review",
     stack: ["React", "Tailwind CSS", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "Vercel AI Gateway"],
-    previewAlt: "TextCraftPro showing text extracted from a library notice image next to a suggested edit",
-    img_src: "/images/projects/TextCraftPro-ocr.webp",
+    previewAlt: "TextCraftPro preview with tone controls and side-by-side draft and revision panes",
+    img_src: "/images/projects/TextCraftPro-review.webp",
   },
   {
     title: "SmartBookmark",
