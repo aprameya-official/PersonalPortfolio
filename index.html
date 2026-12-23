@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <script>
+      // Recover once when a release replaces an asset after HTML has loaded.
+      (() => {
+        const recover = async (url) => {
+          if (!url || !url.startsWith(location.origin + "/assets/")) return;
+          try {
+            const key = "portfolio-asset-recovery";
+            if (Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
+            const check = await fetch(url, { method: "HEAD", cache: "no-store" });
+            if (check.status !== 404 || Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
+            sessionStorage.setItem(key, String(Date.now()));
+            location.reload();
+          } catch { /* Keep the prerendered page available when offline. */ }
+        };
+        addEventListener("error", ({ target }) => {
+          if (target instanceof HTMLScriptElement) recover(target.src);
+          if (target instanceof HTMLLinkElement) recover(target.href);
+        }, true);
+        addEventListener("vite:preloadError", ({ payload }) => {
+          const url = payload?.message?.match(/https?:[^\s"']+/)?.[0];
+          recover(url);
+        });
+      })();
+    </script>
     <title>Aprameya Pattnaik</title>
     <meta name="author" content="Aprameya Pattnaik">
     <meta name="keywords" content="Portfolio,Preact,TypeScript,Software Developer,Web Developer,Aprameya Pattnaik">
