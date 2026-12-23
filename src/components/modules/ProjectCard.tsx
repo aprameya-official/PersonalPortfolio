@@ -15,6 +15,7 @@ export default function ProjectCard({
         data-project={title}
         data-topic={title}
         data-guide={project.guide}
+        data-scroll-note={project.scrollNote}
         className="col-span-full grid items-center project-entry gap-6 lg:grid-cols-5"
       >
         <a
@@ -70,6 +71,7 @@ export default function ProjectCard({
       tabIndex={-1}
       data-topic={title}
       data-guide={project.guide}
+      data-scroll-note={project.scrollNote}
       className="flex min-w-0 flex-col project-entry"
     >
       <a href={link} target="_blank" rel="noopener noreferrer"

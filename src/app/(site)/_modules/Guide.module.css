@@ -178,6 +178,10 @@
     visibility: hidden;
     pointer-events: none;
   }
+  .guide[data-chapter="projects"] .explanation + a {
+    margin-top: 4px;
+    min-height: 24px;
+  }
   .slot[data-editing] .words a {
     display: none;
   }

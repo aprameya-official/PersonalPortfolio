@@ -777,7 +777,8 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
               {topic && !feeling && !cue ? (
                 <div className={styles.explanation} key={topic.title}>
                   <strong>{topic.title}</strong>
-                  <p>{dialogue}</p>
+                  {/* Scroll updates should neither retype nor announce every passing card. */}
+                  <p>{topic.automatic ? topic.line : dialogue}</p>
                 </div>
               ) : (
                 <button

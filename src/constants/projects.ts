@@ -2,6 +2,7 @@ export const PROJECTS = [
   {
     title: "ZapCODE",
     guide: "Try asking for a recipe app, then add a shopping list.",
+    scrollNote: "A prompt becomes a live app you can edit and deploy.",
     desc: "Turn a written brief into a working web app. Edit the generated code alongside a live preview, then deploy it from the same workspace.",
     link: "https://getzapcode.org/",
     github: "https://github.com/aprameya-official/ZapCODE-Showcase",
@@ -11,6 +12,7 @@ export const PROJECTS = [
   {
     title: "ATS Precision",
     guide: "Upload a scanned résumé and job listing, then review the text before comparing terms.",
+    scrollNote: "27 checks compare your résumé with a job listing.",
     desc: "Compare a résumé with a job listing and see which skills match. Run 27 checks, refine your headline and practice interview answers based on your experience.",
     link: "https://ats-precision.vercel.app/",
     github: "https://github.com/aprameya-official/ATS-Precision",
@@ -22,6 +24,7 @@ export const PROJECTS = [
     title: "Hospital Management",
     collegeProject: true,
     guide: "Try 9:15 AM with the first doctor to see alternative times.",
+    scrollNote: "When a slot is busy, Wardline finds a free one.",
     desc: "Schedule visits for fictional patients in Wardline. If the doctor or patient is busy, Wardline suggests nearby times when both are free.",
     link: "https://wardline-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/HospitalManagement",
@@ -33,6 +36,7 @@ export const PROJECTS = [
     title: "Odia Clinical NER",
     collegeProject: true,
     guide: "Switch to BIO tags to see where each Odia entity starts and ends.",
+    scrollNote: "The model spots symptoms in Odia notes.",
     desc: "Label names, symptoms and medicines in fictional Odia notes. Review suggestions from a model trained on synthetic text, save corrections or export BIO and JSON.",
     link: "https://odia-clinical-ner.vercel.app/",
     github: "https://github.com/aprameya-official/Odia-Clinical-NER",
@@ -43,6 +47,7 @@ export const PROJECTS = [
   {
     title: "TextCraftPro",
     guide: "Open a photo of a printed page and try a quick edit on the extracted text.",
+    scrollNote: "Scan a page, then edit the text in six tones.",
     desc: "Turn a scanned page into an editable draft. Try six writing tones, compare versions side by side and check whether a rewrite changed numbers or links.",
     link: "https://textcraftpro-pi.vercel.app/",
     github: "https://github.com/aprameya-official/TextCraftPro",
@@ -53,6 +58,7 @@ export const PROJECTS = [
   {
     title: "SmartBookmark",
     guide: "Save two links from one site, then select its name in the chart.",
+    scrollNote: "Group saved links by site without signing in.",
     desc: "Save links without signing in. Search by title or domain, mark favorites and move your library between browsers with a JSON backup.",
     link: "https://smartbookmark-aprameya.vercel.app/",
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
@@ -62,6 +68,7 @@ export const PROJECTS = [
   },
   {
     title: "Personal Portfolio",
+    guide: "Three.js animates my flippers as you scroll.",
     desc: "My Three.js penguin follows you through the site. Select a skill on the home page to see how I used it and open the relevant code on GitHub.",
     link: "https://aprameya-portfolio.vercel.app/",
     github: "https://github.com/aprameya-official/PersonalPortfolio",

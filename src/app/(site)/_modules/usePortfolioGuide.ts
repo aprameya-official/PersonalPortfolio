@@ -1,3 +1,4 @@
+import { readingProject } from "./readingProject";
 import { guideFrame, type GuideFrame } from "./guideFrame";
 import { useEffect, useRef, useState } from "react";
 
@@ -108,6 +109,7 @@ export function usePortfolioGuide(correction?: string) {
     section: number;
     title: string;
     line: string;
+    automatic: boolean;
     source?: string;
     sourceLabel?: string;
   } | null>(null);
@@ -150,6 +152,10 @@ export function usePortfolioGuide(correction?: string) {
     // steps to a readable stop, then wait for fresh travel before leaving.
     let settleTimer = 0;
     let settledAt: number | null = null;
+    const projects = Array.from(
+      sections[0].querySelectorAll<HTMLElement>("[data-project][data-guide]"),
+    );
+    let following = false;
     let selectedIndex = -1;
     function cardAt(target: EventTarget | null) {
       return target instanceof Element
@@ -160,22 +166,26 @@ export function usePortfolioGuide(correction?: string) {
     let hoverTimer = 0;
     let lastPointerX = NaN,
       lastPointerY = NaN;
-    function select(card: HTMLElement | null) {
+    function select(card: HTMLElement | null, automatic = false) {
       window.clearTimeout(hoverTimer);
-      if (card === selected) return;
+      if (card === selected && (!automatic || following)) return;
       selected?.removeAttribute("data-explaining");
       selected = card;
+      following = automatic && !!card;
       selected?.setAttribute("data-explaining", "");
       selectedIndex = card
         ? sections.findIndex((section) => section.contains(card))
         : -1;
-      if (card) setOpen(true);
+      if (card && !automatic) setOpen(true);
       setTopic(
         card
           ? {
               section: selectedIndex,
+              automatic,
               title: card.dataset.topic!,
-              line: card.dataset.guide!,
+              line: automatic
+                ? card.dataset.scrollNote ?? card.dataset.guide!
+                : card.dataset.guide!,
               source: card.dataset.source,
               sourceLabel: card.dataset.sourceLabel,
             }
@@ -237,6 +247,7 @@ export function usePortfolioGuide(correction?: string) {
       )
         return;
       const card = cardAt(event.target);
+      if (!card && following) return;
       if (!card || story?.contains(card)) select(card);
       // Enter/Space on a skill moves focus to its link, outside the story.
       if (card?.dataset.source && event.detail === 0)
@@ -359,15 +370,29 @@ export function usePortfolioGuide(correction?: string) {
           break;
         }
       }
-      if (delta) {
-        // A focused skill keeps keyboard focus, but cannot pin the guide
-        // or reopen a stale explanation once the page moves.
-        window.clearTimeout(hoverTimer);
-        if (selected) select(null);
-      }
-      const card = selected?.getBoundingClientRect();
       const guideTop = narrow ? topInset + h : 80;
       const screenBottom = offset + screenHeight;
+      // Keep deliberate taps and keyboard focus until the page moves.
+      // Read card boxes only while the single-column project list is visible.
+      if (delta || following || !selected) {
+        const track =
+          (viewport < 768 || landscape) &&
+          top[0] - scroll < screenBottom &&
+          top[0] + rects[0].height - scroll > guideTop;
+        const index = track
+          ? readingProject(
+              projects.map((project) => project.getBoundingClientRect()),
+              selected ? projects.indexOf(selected) : -1,
+              guideTop + 6,
+              screenBottom,
+            )
+          : -1;
+        if (delta) window.clearTimeout(hoverTimer);
+        const project = projects[index] ?? null;
+        if (project !== selected || (project && !following))
+          select(project, true);
+      }
+      const card = selected?.getBoundingClientRect();
       if (revealField && focused && typing) {
         const fieldRect = focused.getBoundingClientRect();
         const space = screenHeight < 290 ? offset : guideTop + 6;

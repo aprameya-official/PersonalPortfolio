@@ -795,7 +795,13 @@ body {
     min-height: 3.6em;
   }
 }
-@media (min-width: 530px) and (max-width: 767px) {
+/* Keep one project per row on landscape phones, too. */
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 540px) {
+  .project-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-entry:not(.col-span-full) .project-stack { min-height: 0; }
+}
+@media (min-width: 530px) and (max-width: 767px),
+       (min-width: 768px) and (max-width: 1023px) and (max-height: 540px) {
   .project-entry:not(.col-span-full) {
     display: grid;
     grid-template-columns: 38% minmax(0, 1fr);
@@ -896,6 +902,24 @@ body {
   }
   .hero-copy > :focus-within {
     animation: none;
+  }
+  @keyframes phone-reveal {
+    from {
+      opacity: 0.32;
+      translate: 0 26px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .scroll-reveal:not(:focus-within, :target) {
+    animation: phone-reveal auto ease-out both;
+    animation-timeline: view(block 0px);
+    animation-range: cover 0% cover clamp(72px, 20svh, 160px);
+  }
+  .project-entry > a.scroll-reveal:not(:focus-within) {
+    animation-range-end: cover clamp(96px, 26svh, 210px);
   }
   .waiting:not(:focus-within, :target) {
     opacity: 0.48;
