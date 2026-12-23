@@ -18,7 +18,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/ATS-Precision",
     stack: ["React", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "python-docx", "Vercel AI Gateway"],
     previewAlt: "ATS Precision resume checker and sample report",
-    img_src: "/images/projects/ATS-Precision-live.svg",
+    img_src: "/images/projects/ATS-Precision-live.svg?v=2",
   },
   {
     title: "Wardline HMS",
@@ -30,7 +30,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/Wardline-HMS",
     stack: ["Preact", "Node.js", "SQLite", "Vercel Functions", "Vercel Blob"],
     previewAlt: "Wardline clinic scheduling homepage with appointment planner",
-    img_src: "/images/projects/Wardline-live.svg",
+    img_src: "/images/projects/Wardline-live.svg?v=2",
   },
   {
     title: "Odia Clinical NER",
@@ -42,7 +42,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/Odia-Clinical-NER",
     stack: ["Preact", "JavaScript", "Averaged perceptron", "SQLite", "Vercel Blob"],
     previewAlt: "Odia Clinical NER annotation lab with highlighted clinical entities",
-    img_src: "/images/projects/OdiaNER-live.svg",
+    img_src: "/images/projects/OdiaNER-live.svg?v=2",
   },
   {
     title: "TextCraftPro",
@@ -53,7 +53,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/TextCraftPro",
     stack: ["React", "Tailwind CSS", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "Vercel AI Gateway"],
     previewAlt: "TextCraftPro AI Humanizer with tone controls and writing editor",
-    img_src: "/images/projects/TextCraftPro-live.svg",
+    img_src: "/images/projects/TextCraftPro-live.svg?v=2",
   },
   {
     title: "SmartBookmark",
@@ -64,7 +64,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/SmartBookmarkApp",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "SQLite", "Vercel Blob"],
     previewAlt: "SmartBookmark homepage with a bookmark collection preview",
-    img_src: "/images/projects/SmartBookmark-live.svg",
+    img_src: "/images/projects/SmartBookmark-live.svg?v=2",
   },
   {
     title: "Personal Portfolio",
