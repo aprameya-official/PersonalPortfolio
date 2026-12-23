@@ -14,7 +14,7 @@ function at(repo: string, revision: string) {
     label: "Code",
   });
 }
-const ats = at("ATS-Precision", "aaea8a286d230a68e9f9ccde8adbb4311f553329");
+const ats = at("ATS-Precision", "85dea2c2661975bb3b3c1f01f21eabf1aef7b89a");
 const bookmarks = at("SmartBookmarkApp", "1d27063679d5c99d88ca4ce1ef4abbb4e5cdd7d3");
 const odia = at("Odia-Clinical-NER", "d6720e41861ffb0ae01f7d95e4a6c3f2707942fb");
 const wardline = at("HospitalManagement", "4b82c2a30852e4fe01d6388f0b1d94492270160c");
@@ -29,7 +29,7 @@ const hospital = at(
 );
 const textCraft = at(
   "TextCraftPro",
-  "1f28cb3685c0ff4941ba1aeb81fdd59e302287a5",
+  "74285fc72f3f7dfccde00fefc13fb3c5f9d5507d",
 );
 const portfolio = at(
   "PersonalPortfolio",

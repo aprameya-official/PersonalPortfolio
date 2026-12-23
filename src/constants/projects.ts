@@ -11,9 +11,9 @@ export const PROJECTS = [
   {
     title: "ATS Precision",
     guide: "Upload a scanned résumé and job listing, then review the text before comparing terms.",
-    desc: "Compare a résumé with a job listing and see which skills match. The new preview adds 27 checks, editable headlines and interview practice.",
+    desc: "Compare a résumé with a job listing and see which skills match. Run 27 checks, refine your headline and practice interview answers based on your experience.",
     link: "https://ats-precision.vercel.app/",
-    github: "https://github.com/aprameya-official/ATS-Precision/tree/preview/interactive-review",
+    github: "https://github.com/aprameya-official/ATS-Precision",
     stack: ["React", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "python-docx", "Vercel AI Gateway"],
     previewAlt: "ATS Precision preview with a resume upload area and sample report",
     img_src: "/images/projects/ATS-Precision-review.webp",
@@ -43,9 +43,9 @@ export const PROJECTS = [
   {
     title: "TextCraftPro",
     guide: "Open a photo of a printed page and try a quick edit on the extracted text.",
-    desc: "Turn a scanned page into an editable draft. The new preview offers six writing tones, side-by-side comparisons and a history of recent revisions.",
+    desc: "Turn a scanned page into an editable draft. Try six writing tones, compare versions side by side and check whether a rewrite changed numbers or links.",
     link: "https://textcraftpro-pi.vercel.app/",
-    github: "https://github.com/aprameya-official/TextCraftPro/tree/preview/interactive-review",
+    github: "https://github.com/aprameya-official/TextCraftPro",
     stack: ["React", "Tailwind CSS", "Python", "FastAPI", "Tesseract OCR", "PDFium", "Pillow", "Vercel AI Gateway"],
     previewAlt: "TextCraftPro preview with tone controls and side-by-side draft and revision panes",
     img_src: "/images/projects/TextCraftPro-review.webp",
