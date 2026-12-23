@@ -34,7 +34,12 @@ export async function mountPenguin(
     alpha: true,
     antialias: true,
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Limit GPU fill on dense phone displays without changing the CSS dimensions.
+  const smallScreen = matchMedia("(max-width: 640px)");
+  const updateDensity = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, smallScreen.matches ? 1.5 : 2));
+  };
+  updateDensity();
   await yieldToPage();
   if (signal.aborted) {
     renderer.dispose();
@@ -1409,6 +1414,7 @@ export async function mountPenguin(
   renderer.setSize(canvasWidth, button.clientHeight, false);
   refresh();
   resize.observe(button);
+  smallScreen.addEventListener("change", updateDensity);
   function track(e: PointerEvent) {
     if (!e.isPrimary) return;
     const horizontal = e.clientX - pressX;
@@ -1543,6 +1549,7 @@ export async function mountPenguin(
     button.removeEventListener("guide-cue", react);
     dialogs.disconnect();
     viewport.disconnect();
+    smallScreen.removeEventListener("change", updateDensity);
     resize.disconnect();
     window.removeEventListener("contact-corrected", nod);
     window.removeEventListener("blur", forgetPointer);
