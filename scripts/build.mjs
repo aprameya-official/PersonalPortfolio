@@ -1,4 +1,5 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { build } from "vite";
 import { firstFrame, writePosters } from "./first-frame.mjs";
 
@@ -15,6 +16,10 @@ await build({
 });
 
 const { render, paths } = await import("../.prerender/render.mjs");
+// Never publish HTML whose boot scripts will be blocked by the deployment policy.
+const config = JSON.parse(await readFile("vercel.json", "utf8"));
+const policy = config.headers.find(rule => rule.source === "/(.*)").headers
+  .find(header => header.key === "Content-Security-Policy").value;
 const template = await readFile("out/index.html", "utf8");
 const { output } = Array.isArray(client) ? client[0] : client;
 const sheet = output.find((entry) => entry.fileName.endsWith(".css"));
@@ -35,6 +40,13 @@ for (const path of paths) {
     );
   if (!page.includes(markup) || !page.includes(head)) {
     throw new Error("Incomplete static page " + path);
+  }
+  for (const [, attrs, body] of page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\bsrc=/.test(attrs) || !body.trim()) continue;
+    const hash = createHash("sha256").update(body.replace(/\r\n?/g, "\n")).digest("base64");
+    if (!policy.includes("'sha256-" + hash + "'")) {
+      throw new Error("Unapproved inline script on " + path + ". Review before updating the CSP hash.");
+    }
   }
   await writeFile(`out${home ? "/index" : path}.html`, page);
 }

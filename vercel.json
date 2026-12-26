@@ -48,7 +48,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+          "value": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com/gtag/js 'sha256-8KkaDQD+vijcsa3sTq+XdljdXWXNIuD5KXoHTURRzYY=' 'sha256-Oo0db40p04l/XvcUcdmOrVf7igBDLy5aDSTHFephrCg=' 'sha256-zItvA7SsaFhLJG9OoyQdNMoHSUnhOy4Zhs+PdTcLpTg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.emailjs.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com data: blob:; font-src 'self' data:; media-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests"
         }
       ]
     },

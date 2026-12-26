@@ -1,0 +1,45 @@
+name: Portfolio security checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build
+  production:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify homepage policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          host=https://aprameya-portfolio.vercel.app
+          curl -fsS --retry 2 --max-time 20 "$host/" -D policy-headers -o home.html
+          policy=$(grep -i '^content-security-policy:' policy-headers)
+          grep -Fq "default-src 'none'" <<< "$policy"
+          grep -Fq "script-src-attr 'none'" <<< "$policy"
+          grep -Fq "frame-ancestors 'none'" <<< "$policy"
+          scripts=$(grep -oE 'script-src [^;]+' <<< "$policy")
+          if grep -Eq 'unsafe-inline|unsafe-eval|\*' <<< "$scripts"; then
+            echo "Unsafe script policy on $host"
+            exit 1
+          fi
+          grep -Fq "'sha256-" <<< "$scripts"
+          grep -qi '<title' home.html
