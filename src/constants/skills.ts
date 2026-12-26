@@ -147,7 +147,7 @@ export const stack = [
       [
         "PostgreSQL",
         "postgresql",
-        "An earlier version of SmartBookmark used PostgreSQL to remove links when an account closed.",
+        "SmartBookmark uses Neon PostgreSQL to sync collections between devices.",
       ],
       [
         "Supabase",
@@ -162,7 +162,7 @@ export const stack = [
       [
         "MySQL",
         "mysql-icon",
-        "My original Java hospital project uses MySQL. The live Wardline demo uses SQLite.",
+        "My original Java hospital project uses MySQL. Wardline now uses PostgreSQL.",
       ],
       [
         "Prisma",
@@ -182,7 +182,7 @@ export const stack = [
       [
         "Vercel Blob",
         "vercel-icon",
-        "I keep each visitor’s schedule in a private file that expires 30 days after the last save.",
+        "I keep each visitor’s Odia annotations in a private file that expires 30 days after the last save.",
       ],
       [
         "Google Cloud",

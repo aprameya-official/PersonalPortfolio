@@ -803,12 +803,12 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                   rel="noopener noreferrer"
                   aria-label={
                     topic.title +
-                    " on GitHub — " +
+                    " — " +
                     topic.sourceLabel +
                     " (opens in a new tab)"
                   }
                 >
-                  <span className={styles.github} aria-hidden />
+                  {topic.sourceLabel !== "Live app" && <span className={styles.github} aria-hidden />}
                   {topic.sourceLabel} ↗
                 </a>
               ) : (

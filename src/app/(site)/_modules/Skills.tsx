@@ -88,7 +88,7 @@ export default function Skills() {
                       data-guide={guide}
                       data-source={skillSources[tool].href}
                       data-source-label={skillSources[tool].label}
-                      aria-label={tool + " — view project example on GitHub"}
+                      aria-label={tool + " — view project example"}
                     >
                       <Mark icon={icon} />
                       {tool}

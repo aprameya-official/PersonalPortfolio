@@ -107,10 +107,10 @@ export default function ProjectCard({
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={"Demo of " + title}
+              aria-label={"Open live site for " + title}
               className="action compact primary"
             >
-              Demo ↗
+              Live site ↗
             </a>
           )}
           {github && (
