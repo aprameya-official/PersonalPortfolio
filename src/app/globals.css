@@ -531,12 +531,6 @@ body {
 .hero h1 em {
   font-style: normal;
 }
-.dark .hero h1 span {
-  color: inherit;
-}
-.dark .hero h1 em {
-  color: rgb(var(--accent-rgb));
-}
 .shell-line {
   display: flex;
   align-items: center;

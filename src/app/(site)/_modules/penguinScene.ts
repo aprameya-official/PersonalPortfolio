@@ -61,7 +61,7 @@ export async function mountPenguin(
   head.add(tongue);
   const { rocket, flame } = createRocket();
   rocket.userData.action = true;
-  root.add(rocket);
+  torso.add(rocket);
   head.userData.zone = "head";
   for (const part of [bill, mouth, tongue, chin]) part.userData.zone = "beak";
   torso.userData.zone = "belly";
@@ -74,7 +74,10 @@ export async function mountPenguin(
   const gripOffset = new T.Vector3();
   torso.add(carried);
   const { heart, letter, hinge, note } = keepsakes(carried);
-  const presentProp = sectionProps(carried);
+  const presentProp = sectionProps(carried, () => {
+    // Reduced motion renders on demand, including when the emblem arrives.
+    if (!signal.aborted && motion.matches) refresh();
+  });
   const handoff = createHandoff();
   let highFiveRight = false;
   let scratching = false,
@@ -800,27 +803,6 @@ export async function mountPenguin(
       -0.2 + (explaining ? 0 : Math.PI * 2 * smooth(age, 0.28, 1.3));
     const launch = (1 - point) * show("projects");
     const flight = smooth(age, 0.32, 1.24);
-    rocket.visible = !!launch;
-    rocket.position.set(
-      1.68 + 0.33 * flight,
-      1.88 + 2.44 * flight * flight + 0.032 * Math.sin(t * 4),
-      0.43,
-    );
-    rocket.rotation.z =
-      -0.08 -
-      0.13 * flight +
-      0.055 * envelope(age, 0, 0.58) * Math.sin(44 * age);
-    rocket.scale.setScalar(1.18 * (1 - flight + smooth(age, 1.55, 1.99)));
-    if (age > 1.4) {
-      rocket.position.set(1.68, 1.88 + 0.032 * Math.sin(t * 4), 0.43);
-      rocket.rotation.z = -0.08;
-    }
-    rocket.position.x -= 0.64 * (1 - launch);
-    rocket.position.y -= 1.23 * (1 - launch);
-    rocket.rotation.z -= (1 - launch) * 0.77;
-    rocket.scale.multiplyScalar(smooth(launch, 0, 0.64));
-    flame.visible = age < 1.28;
-    flame.scale.y = 0.19 + 0.07 * Math.sin(t * 47);
     const watch = launch * envelope(age, 0.15, 1.61);
     crouch = still ? 0 : damp(crouch, pressed ? 1 : 0, 16, dt);
     // Keep the last viewport pointer location across scrolls, then aim
@@ -1178,7 +1160,6 @@ export async function mountPenguin(
             sign * (music ? 0.1 : 0.52) * beat +
             hand * (1.61 + 0.36 * Math.sin(waveTime * 7.5)) +
             up * 1.88 +
-            present * 0.99 +
             toss * 0.07 +
             focus * 0.46 -
             0.12 * keyPress),
@@ -1292,6 +1273,19 @@ export async function mountPenguin(
       const width =
         0.96 + 0.12 * open + 0.06 * Math.max(held, contact * up, flutterHand);
       palm.scale.set(width, 1, width);
+      if (present) {
+        // Cup the presenting paw upward and clear the headphone with the wrist.
+        wing.position.x += 0.33 * present;
+        wing.position.y -= 0.18 * present;
+        wing.rotation.z = T.MathUtils.lerp(wing.rotation.z, Math.PI / 2, present);
+        palm.rotation.y = T.MathUtils.lerp(
+          palm.rotation.y,
+          -1.5 * Math.PI,
+          present,
+        );
+        palm.rotation.z *= 1 - present;
+        palm.rotation.x *= 1 - present;
+      }
       const smile = Math.max(
         shy * (sign === side ? 1 - smooth(ageIdle, 0.63, 0.88) : 1),
         sunshine * (1 - smooth(eventAge, 0.48, 0.8)),
@@ -1362,6 +1356,28 @@ export async function mountPenguin(
       coat.setDrawRange(0, 3 * Math.floor((vertices * fraction) / 3));
     }
     for (const { fitArm } of sides) fitArm();
+    rocket.visible = launch > 0;
+    if (rocket.visible) {
+      // fitArm has resolved both local matrices. Follow the pad in torso
+      // space so the rocket stays upright as the wrist rolls underneath it.
+      const { hand, palm, wing } = sides[1];
+      const returning = age >= 1.55;
+      const lift = returning ? 0 : flight;
+      const size = 1.18 * smooth(launch, 0, 0.64);
+      const base = returning ? smooth(age, 1.55, 1.99) : 1;
+      rocket.position.copy(hand.position);
+      rocket.position.z += 0.17;
+      rocket.position.applyMatrix4(palm.matrix).applyMatrix4(wing.matrix);
+      rocket.position.x += 0.33 * lift;
+      rocket.position.y += 0.35 * size * base + 2.44 * lift * lift;
+      rocket.rotation.z =
+        -0.13 * lift -
+        (1 - launch) * 0.77 +
+        0.055 * envelope(age, 0, 0.58) * Math.sin(44 * age);
+      rocket.scale.setScalar(size * base * (1 - lift));
+      flame.visible = lift > 0 && lift < 1;
+      flame.scale.y = 0.19 + 0.07 * Math.sin(t * 47);
+    }
     fitLegs();
     shadow.update(night);
     const slap =

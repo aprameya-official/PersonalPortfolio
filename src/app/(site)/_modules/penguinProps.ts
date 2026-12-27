@@ -1,7 +1,7 @@
 import * as T from "three";
 
 // Build each keepsake on its first visit. All parts share the scene's lights,
-// touch picking and disposal, with no extra image requests or render loop.
+// touch picking and disposal.
 function prop(torso: T.Group) {
   const group = new T.Group();
   group.userData.action = true;
@@ -52,9 +52,7 @@ const gold = 0xffb638,
   ink = 0x1d2146,
   coral = 0xee395c;
 
-// Central pull-request mark from the official 2020 mini logo.
-// https://github.com/Hacktoberfest/hacktoberfest-2020/blob/master/app/assets/images/hacktoberfest-mini-logo.svg
-function medal(torso: T.Group) {
+function medal(torso: T.Group, refresh: () => void) {
   const group = prop(torso);
   // Two continuous satin bands follow the bib, pass under the cheeks,
   // and meet at the nape. The coloured selvedges share the same surface.
@@ -118,46 +116,21 @@ function medal(torso: T.Group) {
   edge.material.metalness = 0.46;
   part(coin, new T.TorusGeometry(0.329, 0.032, 10, 56), 0xffcf63, 0, 0, 0.048);
   part(coin, new T.TorusGeometry(0.284, 0.012, 8, 48), 0xffe3a6, 0, 0, 0.069);
-  const face = disc(coin, 0xffffff, 0.28, 0, 0, 0.05);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 192;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#072540";
-  ctx.fillRect(0, 0, 192, 192);
-  ctx.translate(96, 96);
-  // Gilded sprigs around the enamel face, baked into the badge map.
-  ctx.fillStyle = "#ffda7a";
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 7; i++) {
-      const a = 0.34 + i * 0.274;
-      ctx.beginPath();
-      ctx.ellipse(
-        side * 78 * Math.sin(a),
-        78 * Math.cos(a),
-        5,
-        11,
-        -side * (a + 0.58),
-        0,
-        2 * Math.PI,
-      );
-      ctx.fill();
-    }
-  }
-  ctx.scale(2.24, 2.24);
-  ctx.translate(-101, -79);
-  ctx.fillStyle = "#ff8ae2";
-  ctx.fill(
-    new Path2D(
-      "M106.948 74.0775V66.4347H109.863C112.514 66.4347 114.676 68.6265 114.676 71.3306L114.69 92.2094C111.775 93.2768 109.668 96.0948 109.668 99.4252C109.668 101.517 110.491 103.41 111.83 104.791C113.198 106.214 115.109 107.096 117.215 107.096C121.372 107.096 124.748 103.638 124.748 99.4109C124.748 96.2371 122.851 93.5188 120.159 92.3517L120.145 71.3306C120.145 68.5269 119.015 65.8797 117.131 63.9298C115.192 61.9516 112.612 60.8699 109.877 60.8699H106.962V53.2272L96.7363 63.6594L106.948 74.0775ZM117.201 95.9098C118.164 95.9098 119.029 96.3083 119.656 96.963C120.27 97.5892 120.633 98.4574 120.647 99.4109C120.647 100.35 120.298 101.233 119.643 101.887C118.987 102.556 118.136 102.912 117.215 102.912C115.318 102.912 113.769 101.347 113.769 99.4109C113.769 97.4753 115.304 95.9098 117.201 95.9098ZM95.0902 99.4252C95.0902 96.2514 93.193 93.533 90.5006 92.366L90.4866 70.7187C93.179 69.5516 95.0623 66.8191 95.0623 63.6453C95.0623 59.404 91.6724 55.9598 87.5292 55.9598C83.372 55.9741 79.9961 59.4183 79.9961 63.6595C79.9961 65.6805 80.7634 67.5876 82.1444 69.0393C82.1584 69.0535 82.1863 69.082 82.2002 69.0962C83.0093 69.9217 83.9719 70.5052 85.0182 70.8752L85.0321 92.2236C82.1165 93.2911 80.01 96.1091 80.01 99.4394C80.01 101.532 80.8331 103.424 82.1723 104.819C83.5394 106.242 85.4506 107.125 87.5571 107.125C91.7142 107.111 95.0902 103.666 95.0902 99.4252ZM87.5292 67.1606C86.6085 67.1606 85.7436 66.7906 85.1019 66.1359C84.4602 65.4812 84.0835 64.5988 84.0835 63.6595C84.0835 61.7239 85.618 60.1441 87.5152 60.1441C88.4778 60.1441 89.3427 60.5426 89.9705 61.1973C90.5843 61.8235 90.9609 62.6917 90.9609 63.6453C90.9749 65.5951 89.4264 67.1606 87.5292 67.1606ZM87.5571 102.941C85.6599 102.941 84.1114 101.361 84.1114 99.4394C84.1114 98.5001 84.4602 97.6177 85.1158 96.963C85.7715 96.3083 86.6224 95.9383 87.5431 95.9383C88.5057 95.9383 89.3706 96.3368 89.9984 96.9915C90.6122 97.6177 90.9888 98.4858 90.9888 99.4394C90.9888 101.361 89.4543 102.941 87.5571 102.941Z",
-    ),
+  disc(coin, 0x072540, 0.28, 0, 0, 0.05);
+  // Official 2020 emblem, sized for the enamel inset.
+  // https://github.com/Hacktoberfest/hacktoberfest-2020/blob/master/app/assets/images/favicon.png
+  const logo = new T.TextureLoader().load(
+    "/icons/hacktoberfest-2020.png",
+    refresh,
   );
-  const logo = new T.CanvasTexture(canvas);
   logo.colorSpace = T.SRGBColorSpace;
-  // The front cap maps its U axis to minus Y after tilting the cylinder.
-  face.rotation.order = "ZXY";
-  face.rotation.z = Math.PI / 2;
-  face.material.map = logo;
-  face.material.addEventListener("dispose", () => logo.dispose());
+  const emblem = new T.Mesh(
+    new T.PlaneGeometry(0.56, 0.56),
+    new T.MeshBasicMaterial({ map: logo, transparent: true }),
+  );
+  emblem.position.z = 0.072;
+  emblem.material.addEventListener("dispose", () => logo.dispose());
+  coin.add(emblem);
   return { group, pendant };
 }
 
@@ -397,7 +370,7 @@ function diploma(torso: T.Group) {
   return group;
 }
 
-export function sectionProps(torso: T.Group) {
+export function sectionProps(torso: T.Group, refresh: () => void) {
   let badge: ReturnType<typeof medal> | undefined,
     computer: ReturnType<typeof terminal> | undefined,
     scroll: T.Group | undefined;
@@ -418,7 +391,7 @@ export function sectionProps(torso: T.Group) {
     current = undefined;
     switch (section) {
       case "hacktoberfest":
-        badge ??= medal(torso);
+        badge ??= medal(torso, refresh);
         current = badge.group;
         badge.pendant.rotation.set(
           0,

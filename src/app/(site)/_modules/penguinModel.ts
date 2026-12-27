@@ -309,7 +309,8 @@ export async function createPenguin(
     wing.position.set(sign * 0.922, 1.395, 0.16);
     const palm = new T.Group();
     palm.rotation.order = "XZY";
-    palm.add(handForm.clone());
+    const hand = handForm.clone();
+    palm.add(hand);
     wing.add(palm);
     const fingers = palm.getObjectByName("pads")!;
     // Each wrist has its own bend. Reuse geometry and shader programs.
@@ -380,6 +381,7 @@ export async function createPenguin(
       eye,
       wing,
       palm,
+      hand,
       posePaw,
       fitArm,
       foot,
