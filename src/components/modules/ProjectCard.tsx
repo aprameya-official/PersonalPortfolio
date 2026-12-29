@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { walkthroughs } from "./walkthroughs";
 import Img from "@/components/elements/Img";
 import type { PROJECTS } from "@/constants/projects";
 
@@ -33,6 +35,27 @@ const studies: Record<string, [string, string, string]> = {
     "Filter the projects by FastAPI, then open the command menu with Ctrl + K."
   ],
 };
+
+function Walkthrough({ title }: { title: string }) {
+  const [step,select] = useState(0);
+  const flow = walkthroughs[title];
+  if (!flow) return null;
+  return (
+    <section className="study-flow" aria-label={title+" workflow"}>
+      <ol>
+        {flow.map(([label],i)=><li key={label}>
+          <button type="button" aria-pressed={step===i} onClick={()=>select(i)}>
+            {label}
+          </button>
+        </li>)}
+      </ol>
+      <div aria-live="polite">
+        <strong>{flow[step][1]}</strong>
+        <p key={step}>{flow[step][2]}</p>
+      </div>
+    </section>
+  );
+}
 
 export default function ProjectCard({
   project,
@@ -145,6 +168,7 @@ export default function ProjectCard({
                 </div>
               ))}
             </dl>
+            <Walkthrough title={title}/>
           </details>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-2 text-sm font-medium">

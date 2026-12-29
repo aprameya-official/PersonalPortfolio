@@ -2057,3 +2057,22 @@ html.has-first-frame .sleep-notes > i,
 .project-study dl { display:grid; gap:1rem; padding: .25rem 0 1.25rem; }
 .project-study dt { font-weight:600; }
 .project-study dd { margin: .25rem 0 0; line-height:1.6; }
+
+.gallery-intro {display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.gallery-intro p {max-width:52ch;line-height:1.65}
+.gallery-intro a {min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+.study-flow {margin-bottom:1rem;line-height:1.55;min-width:0}
+.study-flow ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0;margin:0;list-style:none}
+.study-flow button {display:block;width:100%;min-height:48px;border-bottom:2px solid color-mix(in srgb,currentColor 20%,transparent);font-size:.875rem;overflow-wrap:anywhere}
+.study-flow button[aria-pressed=true] {border-color:currentColor;font-weight:700;background:color-mix(in srgb,currentColor 7%,transparent)}
+.study-flow>div {padding:1rem 0;min-height:10rem}
+.study-flow p {margin-top:.5rem}
+@media(max-width:560px){
+ .gallery-intro a {width:100%}
+ .project-study summary {padding:1rem 0}
+ .study-flow button {font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .study-flow p {animation:study-step .22s ease-out}
+ @keyframes study-step {from {opacity:.72;transform:translateY(4px)}}
+}

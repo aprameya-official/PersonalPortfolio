@@ -25,10 +25,10 @@ export default function Content() {
       <h1 className="text-32 font-medium mb-4">
         <span className="text-accent">/</span>projects
       </h1>
-      <p className="mb-8 max-w-[62ch] text-gray leading-7">
-        Try Wardline, Odia Clinical NER and SmartBookmark without signing in.
-        Use fictional data in the healthcare demos.
-      </p>
+      <div className="gallery-intro">
+        <p>Open a case study to explore how the feature works. Use fictional data for healthcare examples.</p>
+        <a className="action compact primary" href="/Aprameya-Pattnaik.pdf" download>Download résumé ↓</a>
+      </div>
       <div className="gallery-tools">
         <label>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
