@@ -1,3 +1,4 @@
+import "./reliability.js";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/manrope/index.css";
 import "./app/globals.css";

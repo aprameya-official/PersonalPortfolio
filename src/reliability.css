@@ -1,0 +1,26 @@
+.network-advisory{
+  position:fixed;z-index:2147483000;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  left:50%;transform:translateX(-50%);width:max-content;max-width:min(590px,calc(100% - 24px));
+  box-sizing:border-box;display:flex;align-items:center;gap:10px;
+  padding:10px 14px 10px 18px;border:1px solid #ffffff32;border-radius:16px;
+  background:#142957;color:#fff;box-shadow:0 8px 30px #07132233;
+  font:500 15px/1.45 system-ui,sans-serif;text-align:left;
+}
+.network-advisory span{flex:1;min-width:0}
+.network-advisory button{cursor:pointer;min-height:44px;padding:6px 8px;border:0;
+  border-radius:8px;background:transparent;color:#A3DCFF;font:inherit;font-weight:700}
+.network-advisory button:hover{background:#ffffff18}
+.network-advisory button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+@media(max-width:600px){
+  .network-advisory{flex-wrap:wrap;justify-content:flex-end;gap:0 8px;padding:14px 14px 4px}
+  .network-advisory span{flex:1 0 100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .network-advisory{animation:notice-in .18s ease-out}
+  @keyframes notice-in{from{opacity:0;transform:translate(-50%,6px)}}
+}
+@media(max-width:820px){
+  :is(main a[target='_blank'].text-sm, footer a) {display:inline-flex;align-items:center;min-height:44px}
+}
+:is(main a[target='_blank'].text-sm, footer a) {text-underline-offset:.22em}
+:is(main a[target='_blank'].text-sm, footer a):focus-visible {outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
