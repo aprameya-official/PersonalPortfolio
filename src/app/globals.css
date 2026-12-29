@@ -2076,3 +2076,24 @@ html.has-first-frame .sleep-notes > i,
  .study-flow p {animation:study-step .22s ease-out}
  @keyframes study-step {from {opacity:.72;transform:translateY(4px)}}
 }
+
+#gallery .project-grid[hidden] {display:none}
+#gallery .project-entry {scroll-margin-top:104px}
+#gallery .gallery-tools {margin-bottom:12px}
+.gallery-views,.gallery-views div,.project-index li {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.gallery-views {border-bottom:1px solid var(--line);margin-bottom:24px;font-size:14px;flex-wrap:wrap}
+.gallery-views span {font-variant-numeric:tabular-nums}
+.gallery-views button {min-height:46px;border-bottom:3px solid transparent;padding:0 .65rem}
+.gallery-views button[aria-pressed=true] {color:rgb(var(--accent-rgb));font-weight:650;border-color:currentColor}
+.project-index {list-style:none;padding:0;margin:0}
+.project-index li {border-bottom:1px solid var(--line);padding-block:12px}
+.project-index button {text-align:left;flex:1;min-height:48px;display:grid;gap:4px}
+.project-index strong {font-size:clamp(18px,4.5vw,23px);letter-spacing:-.03em}
+.project-index span {font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.project-index a {display:flex;min-height:44px;align-items:center;font-size:15px;color:rgb(var(--accent-rgb));font-weight:600}
+.project-index button:hover strong {color:rgb(var(--accent-rgb))}
+#gallery :is(button,a,article):focus-visible {outline:2px solid rgb(var(--accent-rgb));outline-offset:3px}
+@media(max-width:500px){
+  #gallery .gallery-tools button {flex:1;padding-inline:4px}
+  #gallery .gallery-views {font-size:13px}
+}

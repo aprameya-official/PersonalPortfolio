@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProjectCard from "@/components/modules/ProjectCard";
 import { PROJECTS } from "@/constants/projects";
 import SectionReveal from "../../_modules/SectionReveal";
 
 export default function Content() {
   const [query, setQuery] = useState("");
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    try { setCompact(localStorage.getItem("portfolio.gallery") === "index"); } catch { /* In-memory view */ }
+  }, []);
+  function changeView(index: boolean) {
+    setCompact(index);
+    try { localStorage.setItem("portfolio.gallery", index ? "index" : "cards"); } catch { /* In-memory view */ }
+  }
+  function openCard(title: string) {
+    changeView(false);
+    requestAnimationFrame(() => {
+      const card = Array.from(document.querySelectorAll<HTMLElement>("#gallery article[data-project]"))
+        .find((el) => el.dataset.project === title);
+      if (!card) return;
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "start" });
+    });
+  }
   const terms = query.toLowerCase().trim().split(/\s+/);
   const results = PROJECTS.filter((project) => {
     const searchable = [
@@ -42,7 +61,13 @@ export default function Content() {
           <button type="button" key={tag} aria-pressed={query === tag}
             onClick={() => setQuery(query === tag ? "" : tag)}>{tag}</button>
         ))}
-        <span role="status">{results.length} of {PROJECTS.length}</span>
+      </div>
+      <div className="gallery-views">
+        <span role="status">{results.length} of {PROJECTS.length} projects</span>
+        <div role="group" aria-label="Project layout">
+          <button aria-pressed={!compact} onClick={() => changeView(false)}>Cards</button>
+          <button aria-pressed={compact} onClick={() => changeView(true)}>Index</button>
+        </div>
       </div>
       {!results.length && (
         <div className="py-8">
@@ -50,7 +75,20 @@ export default function Content() {
           <button className="section-link" onClick={() => setQuery("")}>Show all projects</button>
         </div>
       )}
-      <div className="project-grid">
+      {compact && results.length > 0 && (
+        <ul className="project-index">
+          {results.map((project) => (
+            <li key={project.title}>
+              <button onClick={() => openCard(project.title)} aria-label={"View details for " + project.title}>
+                <strong>{project.title}</strong>
+                {project.stack && <span>{project.stack.slice(0, 3).join(" · ")}</span>}
+              </button>
+              <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={"Visit " + project.title}>Visit ↗</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="project-grid" hidden={compact}>
         {results.map((project) => (
           <ProjectCard key={project.title} project={project} heading="h2" />
         ))}
