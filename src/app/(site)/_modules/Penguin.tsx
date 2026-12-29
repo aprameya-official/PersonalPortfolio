@@ -777,6 +777,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
         )}
         {stop && (
           <aside className={styles.caption} aria-label="My portfolio notes">
+            <span hidden id="portfolio-guide-action">{stop.action}</span>
             <div key={stop.id} className={styles.words} hidden={!open}>
               {topic && !feeling && !cue ? (
                 <div className={styles.explanation} key={topic.title}>
@@ -788,7 +789,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                 <button
                   className={styles.prompt}
                   type="button"
-                  aria-description={stop.action}
+                  aria-describedby="portfolio-guide-action"
                   onClick={() => button.current?.click()}
                 >
                   {dialogue}
