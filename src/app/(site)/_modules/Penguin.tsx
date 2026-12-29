@@ -298,6 +298,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
     afterFirstPaint()
       .then(async () => {
         if (
+          !matchMedia("(prefers-reduced-motion: reduce)").matches &&
           !connection?.saveData &&
           !['slow-2g', '2g'].includes(connection?.effectiveType ?? '') &&
           !controller.signal.aborted &&
