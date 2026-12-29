@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { galleryLink, gallerySelection } from "@/components/modules/projectLink";
 import ProjectCard from "@/components/modules/ProjectCard";
 import { PROJECTS } from "@/constants/projects";
 import SectionReveal from "../../_modules/SectionReveal";
@@ -6,9 +7,36 @@ import SectionReveal from "../../_modules/SectionReveal";
 export default function Content() {
   const [query, setQuery] = useState("");
   const [compact, setCompact] = useState(false);
+  const [share,setShare]=useState("");
+  const [copied,setCopied]=useState(false);
   useEffect(() => {
-    try { setCompact(localStorage.getItem("portfolio.gallery") === "index"); } catch { /* In-memory view */ }
+    function restore(){
+      const selection=gallerySelection(location.hash);
+      if(selection){
+        setCompact(selection.compact);
+        setQuery(selection.query);
+      }else{
+        try { setCompact(localStorage.getItem("portfolio.gallery") === "index"); } catch { /* In-memory view */ }
+      }
+    }
+    function update(event:StorageEvent){
+      if(event.key==="portfolio.gallery"&&!gallerySelection(location.hash))setCompact(event.newValue==="index");
+    }
+    restore();
+    window.addEventListener("storage",update);
+    window.addEventListener("hashchange",restore);
+    return ()=>{
+      window.removeEventListener("storage",update);
+      window.removeEventListener("hashchange",restore);
+    };
   }, []);
+  useEffect(()=>{setShare("");setCopied(false)},[query,compact]);
+  async function copyView(){
+    const url=galleryLink(location.origin,query,compact);
+    setShare(url);
+    try{await navigator.clipboard.writeText(url);setCopied(true)}
+    catch{setCopied(false)}
+  }
   function changeView(index: boolean) {
     setCompact(index);
     try { localStorage.setItem("portfolio.gallery", index ? "index" : "cards"); } catch { /* In-memory view */ }
@@ -53,7 +81,7 @@ export default function Content() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
           </svg>
-          <input type="search" aria-label="Search projects and technologies"
+          <input type="search" maxLength={120} aria-label="Search projects and technologies"
             placeholder="Search projects or technologies" value={query}
             onInput={(event) => setQuery(event.currentTarget.value)} />
         </label>
@@ -69,6 +97,11 @@ export default function Content() {
           <button aria-pressed={compact} onClick={() => changeView(true)}>Index</button>
         </div>
       </div>
+      {results.length>0&&<div className="project-share">
+        <button onClick={copyView}>Copy view link</button>
+        {share&&<span role="status">{copied?"Link copied":"Select and copy the link"}</span>}
+        {share&&!copied&&<input aria-label="Project view link" readOnly value={share} onFocus={event=>event.currentTarget.select()}/>}
+      </div>}
       {!results.length && (
         <div className="py-8">
           <p>No projects match this search.</p>
