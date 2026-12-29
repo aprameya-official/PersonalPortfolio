@@ -5,7 +5,14 @@ import { firstFrame, writePosters } from "./first-frame.mjs";
 
 // Use the same JSX, CSS module names and Preact runtime for both builds.
 // The server renderer and asset generation stay outside the published folder.
-const client = await build({ build: { outDir: "out" } });
+// Split the optional WebGL runtime without pulling it into the initial page.
+const client = await build({ build: {
+  outDir: "out",
+  rolldownOptions: {output: {codeSplitting: {groups: [
+    {name: "three-core", test: /three[\\/]build[\\/]three\.core\.js$/},
+    {name: "three-renderer", test: /three[\\/]build[\\/]three\.module\.js$/},
+  ]}}},
+} });
 await build({
   build: {
     ssr: "src/prerender.tsx",
