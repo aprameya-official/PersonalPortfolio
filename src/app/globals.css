@@ -2031,3 +2031,29 @@ html.has-first-frame .sleep-notes > i,
   .gallery-tools label { flex-basis: 100%; }
   .gallery-tools button { font-size: 13px; padding-inline: 9px; }
 }
+
+.project-search {display:flex;align-items:center;gap:16px;margin:0 0 24px}
+.project-search input{min-width:0;flex:1;max-width:460px;min-height:48px;border-radius:14px;background:transparent;color:inherit;padding:10px 16px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:16px}
+.project-search input::placeholder{color:inherit;opacity:.75}
+.project-search span{font-size:14px;white-space:nowrap}
+@media(max-width:767px){
+ #home.hero{grid-template-columns:minmax(0,1fr);text-align:center;padding:26px 0 32px;gap:0}
+ #home .hero-copy{grid-row:1}
+ #home .hero-art{grid-row:2;width:min(80%,310px);padding-top:54px;margin:auto}
+ #home .hero-copy p{max-width:38ch;margin:12px auto 20px;line-height:1.5;text-wrap:balance}
+ #home .hero-actions{justify-content:center}
+ #home .hero-actions a{min-height:46px}
+ #home .hero-copy .contributor{margin-top:10px}
+ #home .shell-line{justify-content:center}
+ #home h1{font-size:clamp(45px,13vw,68px);line-height:1.04}
+ .project-grid{gap:32px}
+ .project-search{gap:10px}
+ .project-search input{padding-inline:10px}
+}
+
+.project-study { border-block: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.project-study summary { padding: .85rem 0; cursor: pointer; font-weight: 600; }
+.project-study summary::marker { color: currentColor; }
+.project-study dl { display:grid; gap:1rem; padding: .25rem 0 1.25rem; }
+.project-study dt { font-weight:600; }
+.project-study dd { margin: .25rem 0 0; line-height:1.6; }

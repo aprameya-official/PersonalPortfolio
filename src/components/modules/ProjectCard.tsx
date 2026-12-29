@@ -1,6 +1,39 @@
 import Img from "@/components/elements/Img";
 import type { PROJECTS } from "@/constants/projects";
 
+const studies: Record<string, [string, string, string]> = {
+  "ATS Precision": [
+    "A score alone leaves applicants guessing which line to change.",
+    "The browser checks the résumé against the role and keeps the original beside the edited version. Applicants can save the job without leaving the report.",
+    "Paste a résumé and a role, save the application and reload to check its stage."
+  ],
+  "TextCraftPro": [
+    "A rewrite can erase a sentence that already sounded right.",
+    "Individual edits can be accepted or undone. Named versions keep earlier drafts available, and library sync asks which copy to keep if two devices disagree.",
+    "Accept one edit, undo it and restore a saved draft from Documents."
+  ],
+  "SmartBookmark": [
+    "A saved article is easy to lose when you remember the topic but forget its title.",
+    "Search combines tags, reading status and dates. The public sample lets visitors try the same browsing patterns without exposing a private library.",
+    "Search for NASA in the sample, switch to list view and check Favorites."
+  ],
+  "Wardline HMS": [
+    "An invoice can show the wrong balance when a partial payment is followed by a refund.",
+    "The ledger records each payment and refund separately. The balance and net collections are calculated from the same entries.",
+    "With fictional data, record ₹500 against an ₹800 bill and refund ₹50. The balance should be ₹350."
+  ],
+  "Odia Clinical NER": [
+    "A correct label on the wrong characters still produces a bad annotation.",
+    "The browser compares both span boundaries and labels against reviewed Odia examples. A batch can be checked locally and exported as JSON.",
+    "Load a fictional note, inspect the highlighted entities and compare the exported offsets with the original text."
+  ],
+  "Personal Portfolio": [
+    "A recruiter looking for a particular tool should be able to skip the visual tour.",
+    "The project list supports technology search, and a keyboard menu provides direct navigation alongside the illustrated experience.",
+    "Filter the projects by FastAPI, then open the command menu with Ctrl + K."
+  ],
+};
+
 export default function ProjectCard({
   project,
   heading: Heading = "h3",
@@ -101,6 +134,19 @@ export default function ProjectCard({
           </span>
         )}
         <p className="text-gray mb-2">{desc}</p>
+        {studies[title] && (
+          <details className="project-study">
+            <summary>Inside {title}</summary>
+            <dl>
+              {studies[title].map((paragraph, index) => (
+                <div key={index}>
+                  <dt>{["The problem", "Design decision", "Try it"][index]}</dt>
+                  <dd>{paragraph}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
         <div className="mt-auto flex flex-wrap items-center gap-2 text-sm font-medium">
           {link && (
             <a

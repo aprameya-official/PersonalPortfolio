@@ -1,7 +1,14 @@
+import { useState } from "preact/hooks";
 import ProjectCard from "@/components/modules/ProjectCard";
 import { PROJECTS } from "@/constants/projects";
 
 const Project = () => {
+  const [query, search] = useState("");
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const matches = PROJECTS.filter((entry) => {
+    const text = [entry.title, entry.desc, ...(entry.stack ?? [])].join(" ").toLowerCase();
+    return terms.every((word) => text.includes(word));
+  });
   return (
     <section id="projects" className="scroll-mt-[6rem] relative">
       <div>
@@ -22,12 +29,14 @@ const Project = () => {
           </a>
         </div>
 
-        <p className="text-gray mb-7 max-w-[62ch] leading-7">
-          Explore my developer tools, hospital scheduling demo and work on
-          clinical language research in Odia.
-        </p>
+        <div className="project-search">
+          <input type="search" placeholder="Find a project or technology" aria-label="Search projects and technologies"
+            value={query} onInput={(event) => search(event.currentTarget.value)} />
+          <span aria-live="polite">{matches.length} of {PROJECTS.length}</span>
+        </div>
+        {!matches.length && <p>No projects found. <button className="text-accent" onClick={() => search("")}>Clear search</button></p>}
         <div className="project-grid">
-          {PROJECTS.slice(0, 7).map((project) => (
+          {matches.map((project) => (
             <ProjectCard key={project.title} project={project} />
           ))}
         </div>

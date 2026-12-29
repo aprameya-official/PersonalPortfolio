@@ -788,7 +788,7 @@ export default function Penguin({ contact }: { contact: ContactCue }) {
                 <button
                   className={styles.prompt}
                   type="button"
-                  aria-label={line + " — " + stop.action}
+                  aria-description={stop.action}
                   onClick={() => button.current?.click()}
                 >
                   {dialogue}
