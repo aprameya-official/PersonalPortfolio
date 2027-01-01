@@ -44,9 +44,9 @@ const Img: React.FC<Props> = ({
       width={width}
       height={height}
       style={style}
-      sizes={previewSizes && !isError ? "auto, " + previewSizes : undefined}
+      sizes={previewSizes && src.endsWith(".webp") && !isError ? "auto, " + previewSizes : undefined}
       srcSet={
-        previewSizes && !isError
+        previewSizes && src.endsWith(".webp") && !isError
           ? [384, 768, 1440]
               .map((width) => {
                 const url =
