@@ -1,5 +1,10 @@
 type Step = [string, string, string];
 export const walkthroughs: Record<string, [Step, Step, Step]> = {
+  "Logic Arena": [
+    ["Roadmap","Onboarding → 6 stages","A short diagnostic places learners across 6 ordered stages—Foundations, DSA, Core CS, Software Dev, Data & AI, and System Design—without locking away prerequisites."],
+    ["Practice","Editor → isolated judge","Solutions in JS, Python, Java, C++, and C run against server-side test cases with hidden case redaction, diffs, and spaced-repetition review scheduling."],
+    ["Labs","Concept → simulation","OS CPU scheduling, LRU paging, CIDR subnetting, in-memory Linux/Git terminals, and an arithmetic AST compiler run deterministically in the browser."]
+  ],
   "ATS Precision": [
     ["Import","File → editable text","A text file opens locally. The FastAPI service extracts text from PDFs, Word files and images for review."],
     ["Compare","Browser → matched terms","For a posting asking for SQL, Python and Tableau, a draft containing only SQL and Python covers two of three terms. The report rounds that to 67%."],

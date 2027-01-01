@@ -4,6 +4,11 @@ import Img from "@/components/elements/Img";
 import type { PROJECTS } from "@/constants/projects";
 
 const studies: Record<string, [string, string, string]> = {
+  "Logic Arena": [
+    "Jumping between disconnected tutorials, judges, and simulators makes Computer Science feel overwhelming.",
+    "Everything sits under four calm destinations with one sequential 6-stage roadmap linking lessons, visualizers, 150 runnable challenges, 6 CS labs, and guided builds.",
+    "Open the workspace, expand Stage 03, launch the OS Lab, and step through Round Robin scheduling."
+  ],
   "ATS Precision": [
     "A score alone leaves applicants guessing which line to change.",
     "The browser checks the résumé against the role and keeps the original beside the edited version. Applicants can save the job without leaving the report.",
