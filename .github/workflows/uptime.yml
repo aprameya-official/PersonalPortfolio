@@ -1,7 +1,7 @@
 name: Public site availability
 on:
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "0 9 * * 1"
   workflow_dispatch:
 permissions:
   contents: read
