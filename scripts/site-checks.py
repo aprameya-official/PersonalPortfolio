@@ -5,12 +5,12 @@ import time
 from playwright.async_api import async_playwright, expect
 
 sites = {
-    "ats-precision": ("résumé", "/api/cloud", 401),
-    "textcraftpro-pi": ("rewrite", "/api/cloud", 401),
-    "smartbookmark-aprameya": ("save", "/api/workspace", 401),
-    "wardline-aprameya": ("clinic", "/api/workspace", 401),
+    "atsprecision": ("résumé", "/api/cloud", 401),
+    "textcraftpro-app": ("rewrite", "/api/cloud", 401),
+    "smartbookmark": ("save", "/api/workspace", 401),
+    "wardlinehms": ("clinic", "/api/workspace", 401),
     "odia-clinical-ner": ("annotation", "/api/workspace", 200),
-    "aprameya-portfolio": ("aprameya", "/projects", 200),
+    "aprameya-pattnaik": ("aprameya", "/projects", 200),
 }
 
 
