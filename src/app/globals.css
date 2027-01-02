@@ -752,8 +752,9 @@ body {
    Direct links, keyboard focus and pages without JS keep native lazy loading. */
 @media screen {
   .defer-previews #projects:not(:target, :focus-within) {
-    & .project-entry img { display: none; }
-    & a.project-preview { aspect-ratio: 1440 / 682; }
+    & .project-entry img,
+    & .project-thumbnail { display: none; }
+    & a.project-preview:not(.project-thumbnail) { aspect-ratio: 1440 / 682; }
     & .project-entry:not(.col-span-full)::before {
       content: "";
       width: 100%;
@@ -1703,11 +1704,20 @@ body:has(dialog[open]) {
   .life-entry {
     animation: glide-in 0.38s ease-out both;
   }
-  .project-entry img {
+  .project-entry img:not(.project-scroll-img) {
     transition: transform 0.5s ease;
   }
-  .project-entry:hover img {
+  .project-entry:hover img:not(.project-scroll-img) {
     transform: scale(1.018);
+  }
+  .project-scroll-img {
+    transition: transform 0.9s ease-out;
+  }
+  @media (hover: hover) {
+    .project-entry:is(:hover, :focus-within) .project-scroll-img {
+      transform: translateY(min(0px, calc(100cqh - 100%)));
+      transition: transform var(--scroll-dur, 16s) cubic-bezier(0.25, 0.05, 0.25, 1);
+    }
   }
   @supports (animation-timeline: scroll()) {
     .site-header .reading-progress {
@@ -2026,6 +2036,20 @@ html.has-first-frame .sleep-notes > i,
 .gallery-tools button[aria-pressed="true"] { color: rgb(var(--accent-rgb)); }
 .gallery-tools span { margin-left: auto; font-variant-numeric: tabular-nums; }
 .project-thumbnail { display: block; border-radius: 16px; }
+.project-scroll-frame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  container-type: size;
+  position: relative;
+}
+.project-scroll-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(0);
+  will-change: transform;
+}
 @media (max-width: 600px) {
   .gallery-tools { gap: 6px; }
   .gallery-tools label { flex-basis: 100%; }

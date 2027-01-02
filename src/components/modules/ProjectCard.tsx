@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { CSSProperties, useState } from "react";
 import { walkthroughs } from "./walkthroughs";
 import Img from "@/components/elements/Img";
 import type { PROJECTS } from "@/constants/projects";
@@ -126,6 +126,8 @@ export default function ProjectCard({
     );
   }
 
+  const scrollDur = "scrollDuration" in project ? project.scrollDuration : undefined;
+
   return (
     <article
       data-project={title}
@@ -135,15 +137,21 @@ export default function ProjectCard({
       data-scroll-note={project.scrollNote}
       className="flex min-w-0 flex-col project-entry"
     >
-      <a href={link} target="_blank" rel="noopener noreferrer"
-        className="project-thumbnail" aria-label={"Open " + title}>
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={scrollDur ? ({ "--scroll-dur": `${scrollDur}s` } as CSSProperties) : undefined}
+        className={scrollDur ? "project-thumbnail project-preview project-scroll-frame" : "project-thumbnail"}
+        aria-label={"Open " + title}
+      >
       <Img
         src={img_src}
         width="1440"
         height="810"
         previewSizes="(min-width: 530px) 310px, calc(100vw - 30px)"
         alt={project.previewAlt ?? title + " preview"}
-        className="project-preview w-full h-auto rounded-2xl aspect-video object-cover object-top"
+        className={scrollDur ? "project-scroll-img" : "project-preview w-full h-auto rounded-2xl aspect-video object-cover object-top"}
       />
       </a>
       <div className="flex flex-1 flex-col gap-3 pt-3">

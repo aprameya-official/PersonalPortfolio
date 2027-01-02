@@ -17,7 +17,8 @@ export const PROJECTS = [
     link: "https://logic-arena-chi.vercel.app/",
     stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "CodeMirror", "Firebase", "Node.js", "Express"],
     previewAlt: "Logic Arena homepage showing 29 visual-to-lab tracks, 150 coding challenges, 8 system design chapters, and 6 blueprints",
-    img_src: "/images/projects/LogicArena.gif",
+    img_src: "/images/projects/LogicArena-full.webp",
+    scrollDuration: 15.7,
   },
   {
     title: "ATS Precision",
@@ -27,7 +28,8 @@ export const PROJECTS = [
     link: "https://ats-precision.vercel.app/",
     stack: ["React", "Python", "FastAPI", "PostgreSQL", "Tesseract OCR", "PDFium", "libvips", "Vercel AI Gateway"],
     previewAlt: "ATS Precision résumé checker comparing job term coverage across multiple roles",
-    img_src: "/images/projects/ATS-Precision-live.gif",
+    img_src: "/images/projects/ATS-Precision-live-full.webp",
+    scrollDuration: 27.3,
   },
   {
     title: "Wardline HMS",
@@ -38,7 +40,8 @@ export const PROJECTS = [
     link: "https://wardline-aprameya.vercel.app/",
     stack: ["Preact", "Node.js", "PostgreSQL", "Neon Auth", "Java 17", "Spring Boot", "MySQL"],
     previewAlt: "Wardline clinic scheduling homepage showing dashboard overview preview",
-    img_src: "/images/projects/Wardline-live.gif",
+    img_src: "/images/projects/Wardline-live-full.webp",
+    scrollDuration: 15.5,
   },
   {
     title: "Odia Clinical NER",
@@ -50,7 +53,8 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/Odia-Clinical-NER",
     stack: ["Python", "PyTorch", "NLP", "BIO Tagging", "Preact", "JavaScript", "SQLite"],
     previewAlt: "Odia Clinical NER annotation lab with highlighted clinical entities and BIO toggle",
-    img_src: "/images/projects/OdiaNER-live.gif",
+    img_src: "/images/projects/OdiaNER-live-full.webp",
+    scrollDuration: 3,
   },
   {
     title: "TextCraftPro",
@@ -60,7 +64,8 @@ export const PROJECTS = [
     link: "https://textcraftpro-pi.vercel.app/",
     stack: ["React", "Tailwind CSS", "Python", "FastAPI", "Tesseract OCR", "PDFium", "libvips", "Vercel AI Gateway"],
     previewAlt: "TextCraftPro AI writing workspace showing inline rewrite diff controls",
-    img_src: "/images/projects/TextCraftPro-live.gif",
+    img_src: "/images/projects/TextCraftPro-live-full.webp",
+    scrollDuration: 16.3,
   },
   {
     title: "SmartBookmark",
@@ -70,7 +75,8 @@ export const PROJECTS = [
     link: "https://smartbookmark-aprameya.vercel.app/",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Neon Auth"],
     previewAlt: "SmartBookmark homepage with link search bar and sample bookmark collections",
-    img_src: "/images/projects/SmartBookmark-live.gif",
+    img_src: "/images/projects/SmartBookmark-live-full.webp",
+    scrollDuration: 17.3,
   },
   {
     title: "Personal Portfolio",
@@ -80,6 +86,7 @@ export const PROJECTS = [
     github: "https://github.com/aprameya-official/PersonalPortfolio",
     stack: ["Preact", "TypeScript", "Vite", "Tailwind CSS", "Three.js"],
     previewAlt: "Aprameya Pattnaik personal portfolio hero featuring interactive 3D penguin and floating navigation",
-    img_src: "/images/projects/portfolio.gif",
+    img_src: "/images/projects/portfolio-full.webp",
+    scrollDuration: 24,
   },
 ];
