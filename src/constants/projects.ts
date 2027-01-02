@@ -18,7 +18,7 @@ export const PROJECTS = [
     stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "CodeMirror", "Firebase", "Node.js", "Express"],
     previewAlt: "Logic Arena homepage showing 29 visual-to-lab tracks, 150 coding challenges, 8 system design chapters, and 6 blueprints",
     img_src: "/images/projects/LogicArena-full.webp",
-    scrollDuration: 15.7,
+    scrollDuration: 15.3,
   },
   {
     title: "ATS Precision",
