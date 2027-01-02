@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          host=https://aprameya-portfolio.vercel.app
+          host=https://aprameya-pattnaik.vercel.app
           curl -fsS --retry 2 --max-time 20 "$host/" -D policy-headers -o home.html
           policy=$(grep -i '^content-security-policy:' policy-headers)
           grep -Fq "default-src 'none'" <<< "$policy"

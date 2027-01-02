@@ -50,7 +50,7 @@ function PosterHints() {
 
 export async function render(path: keyof typeof pages) {
   const { title, description } = pages[path];
-  const url = "https://aprameya-portfolio.vercel.app" + path;
+  const url = "https://aprameya-pattnaik.vercel.app" + path;
   const missing = path === "/404";
   return {
     head: renderToString(
@@ -68,7 +68,7 @@ export async function render(path: keyof typeof pages) {
             <meta property="og:url" content={url} />
             <meta property="og:type" content="website" />
             <meta property="og:locale" content="en_US" />
-            <meta property="og:image" content="https://aprameya-portfolio.vercel.app/project-preview.png" />
+            <meta property="og:image" content="https://aprameya-pattnaik.vercel.app/project-preview.png" />
             <meta property="og:image:type" content="image/png" />
             <meta property="og:image:width" content="1440" />
             <meta property="og:image:height" content="900" />
@@ -76,7 +76,7 @@ export async function render(path: keyof typeof pages) {
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content={title} />
             <meta name="twitter:description" content={description} />
-            <meta name="twitter:image" content="https://aprameya-portfolio.vercel.app/project-preview.png" />
+            <meta name="twitter:image" content="https://aprameya-pattnaik.vercel.app/project-preview.png" />
             <meta name="twitter:image:alt" content="Aprameya Pattnaik portfolio homepage preview" />
           </>
         )}
